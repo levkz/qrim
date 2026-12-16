@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run openapi:generate
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - name: Check OpenAPI breaking changes
+        if: github.event_name == 'pull_request'
+        run: |
+          if git show "origin/${{ github.base_ref }}:apps/api/openapi.json" > /tmp/base-openapi.json 2>/dev/null; then
+            curl -fsSL https://github.com/oasdiff/oasdiff/releases/latest/download/oasdiff_linux_amd64.tar.gz | tar -xz -C /usr/local/bin oasdiff
+            oasdiff breaking /tmp/base-openapi.json apps/api/openapi.json
+          else
+            echo "No apps/api/openapi.json on base branch; skipping breaking-change diff."
+          fi

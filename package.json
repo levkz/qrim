@@ -1,0 +1,21 @@
+{
+  "name": "qrim",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "bun --filter @qrim/api dev",
+    "dev:web": "bun --filter @qrim/web dev",
+    "typecheck": "bun --filter '*' typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "bun test packages apps/api",
+    "openapi:generate": "bun run --filter @qrim/api openapi:emit && bun run --filter @qrim/client generate",
+    "db:generate": "bun --filter @qrim/api db:generate",
+    "db:migrate": "bun --filter @qrim/api db:migrate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/bun": "^1.2.0",
+    "typescript": "^5.7.3"
+  }
+}

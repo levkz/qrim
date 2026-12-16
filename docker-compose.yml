@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: qrim-postgres
+    environment:
+      POSTGRES_USER: qrim
+      POSTGRES_PASSWORD: qrim
+      POSTGRES_DB: qrim
+    ports:
+      - "5432:5432"
+    volumes:
+      - qrim_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qrim -d qrim"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s3:
+    image: rustfs/rustfs:latest
+    container_name: qrim-s3
+    environment:
+      RUSTFS_ACCESS_KEY: qrimminio
+      RUSTFS_SECRET_KEY: qrimminio123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - qrim_s3:/data
+
+volumes:
+  qrim_pgdata:
+  qrim_s3:
