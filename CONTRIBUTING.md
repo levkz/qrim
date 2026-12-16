@@ -14,7 +14,7 @@ Thank you for helping build Qrim! Before opening a pull request, please read the
 ### Prerequisites
 
 - **Bun** (`>= 1.4`)
-- **Docker** (PostgreSQL 17 with `pgvector` + MinIO)
+- **Docker** (PostgreSQL 17 with `pgvector` + RustFS S3)
 
 ### Commands
 
@@ -46,3 +46,9 @@ By contributing to Qrim, you agree that your contributions are licensed under th
 - `apps/*` → **AGPL-3.0-or-later**
 - `packages/*` → **MIT**
 - Community courses & lexicon contributions → **CC BY-SA 4.0** (unless explicitly marked otherwise)
+
+## 5. Branching & Release Workflow
+
+Qrim follows a **trunk-based continuous release** model on `main`:
+- **`main` is always green and releasable.** Work on short-lived `feat/*` or `fix/*` branches and merge via pull request after CI passes (`openapi:generate`, `typecheck`, `lint`, `test`, `oasdiff`).
+- **No long-lived `release/*` branches.** Releases are cut directly from `main` using annotated **SemVer 2.0.0** tags (`v0.1.0-alpha.1`, `v0.1.0-beta.1`, `v0.1.0`, `v1.0.0`).
