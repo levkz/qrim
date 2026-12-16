@@ -1,9 +1,18 @@
-# Go
-bin/
-.coverprofile
+# Dependencies
+node_modules/
 
-# Frontend
-frontend/node_modules/
+# Build & Framework Outputs
+dist/
+.nuxt/
+.output/
+.astro/
+.turbo/
+coverage/
+
+# Environment
+.env
+.env.local
+.env.*.local
 
 # IDE
 .vscode/
@@ -11,7 +20,3 @@ frontend/node_modules/
 
 # OS
 .DS_Store
-
-# Environment
-.env
-.env.local
