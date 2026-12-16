@@ -16,6 +16,7 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 
 | Scope | Required Reading |
 |---|---|
+| **Current progress & next slice** | [`docs/status.md`](docs/status.md) |
 | **Any code or config** | [`docs/conventions/typescript.md`](docs/conventions/typescript.md) |
 | **`apps/api/**`** | [`docs/conventions/backend.md`](docs/conventions/backend.md) |
 | **`apps/web/**`** | [`docs/conventions/frontend.md`](docs/conventions/frontend.md) |
@@ -56,4 +57,4 @@ Before finishing any code change (once Phase 0 workspace scripts exist):
 2. `bun run lint` — Biome formatting and lint rules pass with zero warnings/errors.
 3. `bun test` — unit and integration tests pass.
 4. If API contracts changed: regenerate OpenAPI spec / `@qrim/client` and verify `oasdiff` passes without unintended breaking changes.
-5. Update relevant documentation in `docs/` in the **same commit** as the architectural or behavioral change it describes.
+5. Update [`docs/status.md`](docs/status.md) (when completing a slice) and relevant documentation in `docs/` in the **same commit** as the architectural or behavioral change it describes.
