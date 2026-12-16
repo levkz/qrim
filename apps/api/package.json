@@ -1,0 +1,29 @@
+{
+  "name": "@qrim/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "openapi:emit": "bun run src/scripts/emit-openapi.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^0.18.3",
+    "@qrim/input-mapping": "workspace:*",
+    "@qrim/markdown": "workspace:*",
+    "@qrim/shared": "workspace:*",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.38.3",
+    "hono": "^4.6.20",
+    "pg": "^8.13.1",
+    "pino": "^9.6.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.30.1"
+  }
+}
