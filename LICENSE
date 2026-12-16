@@ -1,0 +1,39 @@
+Qrim — Multi-Layer Licensing (ADR-0001)
+========================================
+
+Unless otherwise noted in a subdirectory or asset metadata file, Qrim uses the
+following licenses by layer:
+
+1. Server & Web Application (`apps/api`, `apps/web`)
+   GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)
+   https://www.gnu.org/licenses/agpl-3.0.html
+
+2. Shared Packages, SDKs, OpenAPI Spec & Plugin Contracts
+   (`packages/shared`, `packages/client`, `packages/markdown`, `packages/input-mapping`)
+   MIT License (see `packages/client/LICENSE`)
+
+3. Default Community Courses, Theory Nodes & Lexicon Content
+   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+   https://creativecommons.org/licenses/by-sa/4.0/
+   (Paid marketplace courses and imported open datasets retain their explicitly
+   declared per-asset licenses.)
+
+---
+
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2026 Qrim Contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.

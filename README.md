@@ -1,233 +1,54 @@
 # Qrim
 
-A community-driven language learning platform where anyone can create, share, and complete interactive language courses.
+A community-driven, open-source language learning platform where anyone can create, share, annotate, and complete structured language courses—combining CEFR curricula, FSRS spaced repetition, personal notes/overlays, and GitHub-style collaboration, with first-class support for less-taught languages.
 
 ## Tech Stack
 
-### Backend
+- **Runtime & Language:** TypeScript (**Bun**)
+- **API:** Hono + Zod OpenAPI 3.1 (REST + JSON + SSE for AI streaming)
+- **Database & Queue:** PostgreSQL 17 (`pgvector`, `pg_trgm`), **Drizzle**, `pg-boss` background worker
+- **Auth:** **Better Auth** (sessions, OAuth, scoped API/bot tokens)
+- **SRS & Content:** `ts-fsrs` / `fsrs-rs` (WASM) for FSRS-6 scheduling & optimization, `unified`/`remark` (Extended Markdown)
+- **Frontend:** Thin **Nuxt 4** (Vue 3, hybrid SSR/SPA), **TipTap** (MIT core), IndexedDB offline review queue, generated `@qrim/client` SDK
 
-- Go
-- ConnectRPC
-- Protocol Buffers
-- PostgreSQL
-- sqlc
-- pgx
-- Goose
-- Buf
-- slog
-
-### Frontend
-
-- Nuxt 4
-- TypeScript
-- ConnectRPC TypeScript client
-- Vue 3
-
-## Project Structure
+## Planned Monorepo Structure
 
 ```text
 .
-├── cmd/
-│   └── api/
-│       └── main.go          # Application entrypoint
-│
-├── internal/
-│   ├── app/                 # Application bootstrap
-│   ├── platform/            # Shared infrastructure
-│   │   ├── db/
-│   │   ├── logger/
-│   │   ├── auth/
-│   │   └── storage/
-│   │
-│   ├── auth/
-│   ├── users/
-│   ├── courses/
-│   ├── lessons/
-│   ├── exercises/
-│   └── progress/
-│
-├── proto/                   # API definitions
-│   └── language/
-│       └── v1/
-│
-├── sql/
-│   ├── migrations/          # Goose migrations
-│   ├── queries/             # sqlc queries
-│   └── sqlc.yaml
-│
-├── gen/
-│   ├── go/                  # Generated protobuf Go code
-│   ├── ts/                  # Generated TypeScript client
-│   └── sqlc/                # Generated database code
-│
-├── frontend/                # Nuxt application
-│
-├── buf.yaml
-├── buf.gen.yaml
-├── go.mod
-└── README.md
-```
-
-## Architecture
-
-The project follows a feature-oriented structure rather than organizing code by technical layers.
-
-Instead of:
-
-```text
-handlers/
-services/
-repositories/
-models/
-```
-
-each feature owns its own implementation:
-
-```text
-courses/
-    handler.go
-    service.go
-    repository.go
-    model.go
-
-users/
-    handler.go
-    service.go
-    repository.go
-```
-
-This keeps business logic localized and makes the codebase easier to navigate as it grows.
-
-## API
-
-The API is defined using Protocol Buffers.
-
-Source files live in:
-
-```text
-proto/
-```
-
-Generated artifacts include:
-
-- Go server types
-- ConnectRPC handlers
-- TypeScript client for the frontend
-
-Generate code with:
-
-```bash
-buf generate
-```
-
-## Database
-
-The project uses PostgreSQL.
-
-### Migrations
-
-Database schema changes are managed with Goose.
-
-```text
-sql/migrations/
-```
-
-Apply migrations:
-
-```bash
-goose -dir sql/migrations up
-```
-
-### Queries
-
-Application queries are written by hand in SQL.
-
-```text
-sql/queries/
-```
-
-`sqlc` generates type-safe Go code from these queries.
-
-Generate database code:
-
-```bash
-sqlc generate -f sql/sqlc.yaml
-```
-
-No ORM is used.
-
-## Logging
-
-Logging uses Go's standard `log/slog` package.
-
-Logs should be structured and include useful contextual fields whenever possible.
-
-Example:
-
-```go
-slog.Info(
-    "course created",
-    "course_id", course.ID,
-    "author_id", course.AuthorID,
-)
-```
-
-## Development
-
-### Generate code
-
-```bash
-buf generate
-sqlc generate -f sql/sqlc.yaml
-```
-
-### Run migrations
-
-```bash
-goose -dir sql/migrations up
-```
-
-### Run the backend
-
-```bash
-go run ./cmd/api
-```
-
-### Run the frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
+├── apps/
+│   ├── api/                 # Hono + OpenAPI 3.1 modular monolith & pg-boss workers
+│   └── web/                 # Thin frontend app (SSR for public SEO + local-first study SPA)
+├── packages/
+│   ├── shared/              # Shared Zod schemas, domain types, and validation rules
+│   ├── markdown/            # Extended Markdown parser/compiler (remark <-> ProseMirror)
+│   ├── input-mapping/       # Layered compose trigger engine (e/ -> é)
+│   └── client/              # Generated typed OpenAPI client (@qrim/client)
+└── docs/                    # Product vision, architecture, feature catalog, and roadmap
 ```
 
 ## Design Principles
 
-- Feature-oriented project structure
-- Contract-first API development
-- SQL-first database access
-- Type-safe generated clients
-- Minimal dependencies
-- Keep business logic in services
-- Keep repositories focused on persistence
-- Prefer composition over inheritance
-- Use the Go standard library whenever practical
+- **Feature-oriented modular monolith:** Strict module boundaries inside `apps/api/src/modules/` communicating via service interfaces and a transactional outbox.
+- **Contract-first OpenAPI 3.1:** Single source of truth via Zod schemas, generated SDKs, native HTTP `GET` caching, and `oasdiff` breaking-change checks.
+- **Strict API / client separation:** The official web app has zero privileged access; third-party clients (mobile, `crds` TUI, MCP agents) use the same public API.
+- **Local-first offline SRS sync:** Append-only `review_log` queued in IndexedDB and synced idempotently via `POST /v1/reviews/batch` behind thin Vue composables.
+- **SQL-first persistence:** Direct relational modeling and explicit migrations on PostgreSQL without heavy ORM magic.
+- **Content as code:** Versioned course repositories, explicit attribution/licensing, and bidirectional theory ↔ exercise linking.
 
-## Future Features
+## Documentation
 
-- User authentication
-- Community-created courses
-- Lesson editor
-- Interactive exercises
-- Flashcards
-- Progress tracking
-- Course ratings and reviews
-- Discussions
-- Search
-- Course versioning
-- Media uploads
-- Notifications
+- [Agent & Contributor Rules](AGENTS.md) — strict TypeScript rules, monorepo boundaries, and verification checklist
+- [Coding Conventions](docs/conventions/typescript.md) — [TypeScript](docs/conventions/typescript.md), [Backend (Hono + Drizzle)](docs/conventions/backend.md), [Frontend (Nuxt 4 + TanStack Query + Pinia)](docs/conventions/frontend.md)
+- [Product Vision](docs/vision.md) — problem statement, principles, hypotheses, and sustainability options
+- [System Architecture](docs/architecture.md) — Unified TypeScript modular monolith, lexicon model, FSRS, plugins, and AI gateway
+- [Feature Catalog](docs/features.md) — full feature breakdown organized by domain and phase
+- [Execution & Validation Plan](docs/plan.md) — validation experiments, phased roadmap, and open decisions
+- [Evidence-Based Language Learning Research](docs/research/language-learning-techniques.md) — SLA/cognitive science literature summary
 
 ## License
 
-TBD
+- Server & Web App: **AGPL-3.0**
+- SDKs, OpenAPI Spec & Plugin API: **MIT**
+- Default Community Courses & Lexicon: **CC BY-SA 4.0**
+
+See [Licensing](docs/vision.md#9-licensing) for details.
