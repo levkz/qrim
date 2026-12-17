@@ -11,7 +11,7 @@ A community-driven, open-source language learning platform where anyone can crea
 - **SRS & Content:** `ts-fsrs` / `fsrs-rs` (WASM) for FSRS-6 scheduling & optimization, `unified`/`remark` (Extended Markdown)
 - **Frontend:** Thin **Nuxt 4** (Vue 3, hybrid SSR/SPA), **TipTap** (MIT core), IndexedDB offline review queue, generated `@qrim/client` SDK
 
-## Planned Monorepo Structure
+## Monorepo Structure
 
 ```text
 .
@@ -37,6 +37,8 @@ A community-driven, open-source language learning platform where anyone can crea
 
 ## Documentation
 
+- [Project Status](docs/status.md) — current implementation state, verified baseline, and next slice
+- [API Reference](docs/api.md) — implemented `/v1` REST endpoints, auth, caching, and `crds` YAML import format
 - [Agent & Contributor Rules](AGENTS.md) — strict TypeScript rules, monorepo boundaries, and verification checklist
 - [Coding Conventions](docs/conventions/typescript.md) — [TypeScript](docs/conventions/typescript.md), [Backend (Hono + Drizzle)](docs/conventions/backend.md), [Frontend (Nuxt 4 + TanStack Query + Pinia)](docs/conventions/frontend.md)
 - [Product Vision](docs/vision.md) — problem statement, principles, hypotheses, and sustainability options

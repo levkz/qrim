@@ -82,17 +82,17 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 **Goal:** Deliver a rock-solid personal vocabulary and SRS workspace that replaces `crds` for daily study and validates **H4**.
 
 - **Backend:**
-  - `identity` + `users` (**Better Auth** with Drizzle/PostgreSQL: email/magic-link + OAuth login, scoped PATs, user timezone/day-cutoff).
-  - `lexicon`-lite (`language` with variety/script + NFC normalization, `lexeme`, `form`, `sense`, `concept`, `example`, `pronunciation`).
-  - `decks` + typed `facets` (`pos`, `cefr`, `topic:*` hierarchical core + per-language extensions, `user:*`), smart tags, and materialized `deck_facets` aggregates.
-  - `srs`: FSRS-6 (`ts-fsrs` + `fsrs-rs` WASM) scheduler, direction-separated cards, sibling burying, and full append-only `review_log` ([Architecture §7](./architecture.md#7-cards-spaced-repetition--append-only-review-log)).
-  - `loadouts`: one-click training presets + built-in "Today" loadout.
-  - `input`: layered compose mappings (`e/` → `é`) via `@qrim/input-mapping`, served over OpenAPI 3.1 REST.
-  - Importers/Exporters: `crds` deck YAML importer (preserving variant expansion syntax `mang[er/ez]`), CSV import, and full JSON/Markdown/revlog export.
+  - [x] `identity` + `users` (**Better Auth** with Drizzle/PostgreSQL: email/password + session auth, user timezone/day-cutoff, `user_profiles`, `outbox_events`). *(OAuth & scoped PATs pending.)*
+  - [x] `lexicon`-lite (`language` with variety/script + NFC normalization, `lexeme`, `form`, `sense`, `concept`, `example`, `pronunciation`).
+  - [x] `decks` + typed `facets` (`pos`, `cefr`, `topic:*` hierarchical core + per-language extensions, `grammar:*`, `user:*`), smart tags (boolean query parser & AST), and materialized `deck_facets` aggregates.
+  - [ ] `srs`: FSRS-6 (`ts-fsrs` + `fsrs-rs` WASM) scheduler, direction-separated cards, sibling burying, and full append-only `review_log` ([Architecture §7](./architecture.md#7-cards-spaced-repetition--append-only-review-log)).
+  - [ ] `loadouts`: one-click training presets + built-in "Today" loadout.
+  - [x] `input`: layered compose mappings (`e/` → `é`) via `@qrim/input-mapping`, served over OpenAPI 3.1 REST (`GET /v1/input-mappings`).
+  - [x] Importers/Exporters: `crds` deck YAML importer (`POST /v1/decks/import/crds`, preserving variant expansion syntax `mang[er/ez]` and `petit(e)`). *(CSV import and full JSON/Markdown/revlog export pending.)*
 - **Frontend & SDK:**
-  - Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, **IndexedDB** offline review queue isolated behind thin Vue composables).
-  - Keyboard-first flashcard (4-grade) and typing quiz (synonym + Levenshtein + accent modes + compose legend/toggle), loadout launcher, faceted search UI, and basic retention stats.
-  - *Stretch goal:* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
+  - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
+  - [ ] IndexedDB offline review queue, keyboard-first flashcard (4-grade) and typing quiz (synonym + Levenshtein + accent modes + compose legend/toggle), loadout launcher, faceted search UI, and basic retention stats.
+  - [ ] *Stretch goal:* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
 
 **Phase 1 Exit Criteria:**
 - Author completely replaces `crds` with Qrim for daily language reviews.
