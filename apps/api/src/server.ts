@@ -2,7 +2,10 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createLogger } from './lib/logger';
+import { createDecksRepository, createDecksService } from './modules/decks';
 import { createAuth } from './modules/identity';
+import { createInputService } from './modules/input';
+import { createLexiconRepository, createLexiconService } from './modules/lexicon';
 import { DEFAULT_CAPABILITIES } from './modules/system';
 import { createUsersRepository, createUsersService } from './modules/users';
 
@@ -19,6 +22,9 @@ const auth = createAuth({
 
 const usersRepo = createUsersRepository();
 const usersService = createUsersService({ db, repo: usersRepo });
+const inputService = createInputService();
+const lexiconService = createLexiconService({ db, repo: createLexiconRepository() });
+const decksService = createDecksService({ db, repo: createDecksRepository() });
 
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
@@ -26,6 +32,9 @@ const app = createApp({
   capabilities: DEFAULT_CAPABILITIES,
   auth,
   usersService,
+  inputService,
+  lexiconService,
+  decksService,
 });
 
 const server = Bun.serve({

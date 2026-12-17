@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { ProblemDetailsSchema, ServerCapabilitiesSchema } from '@qrim/shared';
+import {
+  InputMappingResponseSchema,
+  ProblemDetailsSchema,
+  ServerCapabilitiesSchema,
+} from '@qrim/shared';
 import { z } from 'zod';
 import { createApp } from './app';
 import { createLogger } from './lib/logger';
@@ -67,5 +71,24 @@ describe('Qrim API app', () => {
     expect(problem.status).toBe(404);
     expect(problem.code).toBe('NOT_FOUND');
     expect(problem.requestId.length).toBeGreaterThan(0);
+  });
+
+  test('GET /v1/input-mappings returns 200 with ETag and supports If-None-Match 304', async () => {
+    const app = makeTestApp();
+    const res = await app.request('/v1/input-mappings?language=fr');
+
+    expect(res.status).toBe(200);
+    const etag = res.headers.get('etag');
+    expect(etag).toBeTruthy();
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300');
+
+    const body = InputMappingResponseSchema.parse(await res.json());
+    expect(body.language).toBe('fr');
+    expect(body.rules['e/']).toBe('é');
+
+    const cachedRes = await app.request('/v1/input-mappings?language=fr', {
+      headers: etag ? { 'If-None-Match': etag } : {},
+    });
+    expect(cachedRes.status).toBe(304);
   });
 });

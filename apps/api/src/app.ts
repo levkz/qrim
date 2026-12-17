@@ -7,7 +7,10 @@ import { secureHeaders } from 'hono/secure-headers';
 import { ZodError } from 'zod';
 import { AppError, type AppErrorStatus } from './lib/errors';
 import type { Logger } from './lib/logger';
+import { type DecksService, createDecksRoutes } from './modules/decks';
 import { type AppEnv, type QrimAuth, createAuthResolverMiddleware } from './modules/identity';
+import { type InputService, createInputRoutes, createInputService } from './modules/input';
+import { type LexiconService, createLexiconRoutes } from './modules/lexicon';
 import { createSystemRoutes } from './modules/system';
 import { type UsersService, createUsersRoutes } from './modules/users';
 
@@ -17,6 +20,9 @@ export type CreateAppOptions = {
   capabilities: ServerCapabilities;
   auth?: QrimAuth;
   usersService?: UsersService;
+  inputService?: InputService;
+  lexiconService?: LexiconService;
+  decksService?: DecksService;
 };
 
 const unconfiguredUsersService: UsersService = {
@@ -27,6 +33,20 @@ const unconfiguredUsersService: UsersService = {
     throw new AppError(500, 'SERVICE_UNCONFIGURED', 'Users service is not configured');
   },
 };
+
+function unconfiguredService<T extends object>(name: string): T {
+  return new Proxy({} as T, {
+    get(_target, prop) {
+      return async () => {
+        throw new AppError(
+          500,
+          'SERVICE_UNCONFIGURED',
+          `${name} service is not configured (called ${String(prop)})`,
+        );
+      };
+    },
+  });
+}
 
 function problemResponse(problem: ProblemDetails, status: ProblemDetails['status']): Response {
   return new Response(JSON.stringify(problem), {
@@ -97,6 +117,15 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
 
   app.route('/', createSystemRoutes(options.capabilities));
   app.route('/', createUsersRoutes(options.usersService ?? unconfiguredUsersService));
+  app.route('/', createInputRoutes(options.inputService ?? createInputService()));
+  app.route(
+    '/',
+    createLexiconRoutes(options.lexiconService ?? unconfiguredService<LexiconService>('Lexicon')),
+  );
+  app.route(
+    '/',
+    createDecksRoutes(options.decksService ?? unconfiguredService<DecksService>('Decks')),
+  );
 
   app.doc31('/openapi.json', {
     openapi: '3.1.0',

@@ -17,20 +17,16 @@
   - Better Auth `identity` module (`users`, `sessions`, `accounts`, `verifications`) and `users` module (`user_profiles`, `GET /v1/me`, `PATCH /v1/me/profile`, `user.profile_updated` transactional `outbox_events`), Drizzle migrations `0000` & `0001`.
   - OpenAPI 3.1 emission (`apps/api/openapi.json`) and generated `@qrim/client` SDK.
   - Thin Nuxt 4 `useSession()` and `useProfile()` composables, `/login`, and `/app/settings` pages.
-- **Verified Baseline:** `bun run typecheck` (6 workspaces), `bun run lint` (Biome), and `bun run test` (43 tests across 5 files, including live-Postgres `routes.int.test.ts`) all pass.
+- **Phase 1, Slice 2 (`lexicon`-lite + `decks`/facets + `input` + `crds` importer):**
+  - `input` module: `GET /v1/input-mappings` layered resolution backed by `@qrim/input-mapping` with `ETag` / `304` and `Cache-Control`.
+  - `lexicon`-lite module: `languages` (with `variety` + `script` + NFC normalization), `concepts`, `lexemes`, `forms`, `senses`, `examples`, `example_senses`, and `pronunciations`, plus `/v1/lexicon/*` routes and `lexicon.lexeme_created` outbox events.
+  - `decks` & typed facets: `decks`, `deck_cards`, materialized `deck_facets`, `smart_tags` (boolean query parser & AST evaluator in `@qrim/shared`), and `POST /v1/decks/import/crds` (`crds` YAML importer with `mang[er/ez]` and `petit(e)` variant expansion).
+  - Drizzle migration `0002_lowly_dormammu.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
+- **Verified Baseline:** `bun run typecheck` (6 workspaces), `bun run lint` (Biome, 90 files), and 59 unit/app tests across 8 files pass (live-Postgres `routes.int.test.ts` requires `docker compose up -d && bun run db:migrate`).
 
 ---
 
-## Next Up: Phase 1, Slice 2
-
-1. **`lexicon`-lite:** `languages` (with `variety` + `script` + NFC normalization), `lexemes`, `forms`, `senses`, `concepts` (cross-lingual & same-language synonyms), `examples`, and `pronunciations`.
-2. **`decks` & Typed Facets:** `decks`, `deck_cards`, schema-validated linguistic facets (`pos`, `cefr`, `topic:*` hierarchical core + per-language extensions, `user:*`), materialized `deck_facets`, and smart tags (saved queries).
-3. **`input` API:** `GET /v1/input-mappings` layered resolution backed by `@qrim/input-mapping`.
-4. **`crds` YAML Importer:** Parse `crds` YAML decks (including `mang[er/ez]` variant expansion syntax) to import the author's French decks from `/Users/lkuzan/dev/lev/crds`.
-
----
-
-## Followed By: Phase 1, Slice 3
+## Next Up: Phase 1, Slice 3
 
 - `srs` (`cards`, `ts-fsrs` scheduling, direction separation + sibling burying, append-only `review_log`, idempotent `POST /v1/reviews/batch`), `loadouts` ("Today" auto-loadout + saved presets), and Nuxt `/app/**` flashcard (4-grade) + synonym-aware typing quiz with IndexedDB offline queue.
 
