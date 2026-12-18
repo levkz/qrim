@@ -501,7 +501,9 @@ function cmdSyncProject(repo: string): void {
     );
   }
   const project = ensureProjectV2(repo);
-  const tasks = classifyIssues(fetchAllIssues(repo));
+  const tasks = classifyIssues(fetchAllIssues(repo)).filter(
+    (t) => !(t.isEpic && t.state === 'CLOSED'),
+  );
   console.log(`[pm] Syncing ${tasks.length} issues to ${PROJECT_TITLE} (${project.url})...`);
   for (const task of tasks) {
     syncTaskToProjectV2(repo, project, task);
