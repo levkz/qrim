@@ -83,6 +83,329 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List enabled OAuth providers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Enabled OAuth providers configured on the server */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            providers: ("github" | "google")[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List personal access tokens for the authenticated user */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description User personal access tokens (metadata only) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                prefix: string;
+                                scopes: ("profile:read" | "profile:write" | "decks:read" | "decks:write" | "srs:read" | "srs:write" | "lexicon:read" | "lexicon:write" | "loadouts:read" | "loadouts:write" | "tokens:manage")[];
+                                /** Format: date-time */
+                                lastUsedAt: string | null;
+                                /** Format: date-time */
+                                expiresAt: string | null;
+                                /** Format: date-time */
+                                revokedAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Token lacks required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a scoped personal access token (returns plaintext secret once) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        scopes: ("profile:read" | "profile:write" | "decks:read" | "decks:write" | "srs:read" | "srs:write" | "lexicon:read" | "lexicon:write" | "loadouts:read" | "loadouts:write" | "tokens:manage")[];
+                        expiresInDays?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created personal access token */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            token: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                prefix: string;
+                                scopes: ("profile:read" | "profile:write" | "decks:read" | "decks:write" | "srs:read" | "srs:write" | "lexicon:read" | "lexicon:write" | "loadouts:read" | "loadouts:write" | "tokens:manage")[];
+                                /** Format: date-time */
+                                lastUsedAt: string | null;
+                                /** Format: date-time */
+                                expiresAt: string | null;
+                                /** Format: date-time */
+                                revokedAt: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            plaintextToken: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Token lacks required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a personal access token */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Personal access token revoked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Personal access token not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -2385,6 +2708,2344 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/srs/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List due SRS cards (excluding suspended cards and buried siblings) */
+        get: {
+            parameters: {
+                query?: {
+                    deckId?: string;
+                    skillTemplate?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                    direction?: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                    includeNew?: "true" | "false";
+                    asOf?: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated due SRS cards ordered by dueAt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/srs/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List SRS cards owned by the authenticated user */
+        get: {
+            parameters: {
+                query?: {
+                    deckId?: string;
+                    targetItemType?: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                    targetItemId?: string;
+                    skillTemplate?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                    direction?: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                    state?: "new" | "learning" | "review" | "relearning";
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated SRS cards */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a direction-separated SRS card with initial FSRS-6 state */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id?: string;
+                        /** Format: uuid */
+                        deckId?: string | null;
+                        /** @enum {string} */
+                        targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                        /** Format: uuid */
+                        targetItemId: string;
+                        targetRevision?: string | null;
+                        /** Format: uuid */
+                        senseId?: string | null;
+                        /** Format: uuid */
+                        lexemeId?: string | null;
+                        siblingGroupKey?: string | null;
+                        /** @enum {string} */
+                        skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                        /** @enum {string} */
+                        direction?: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                        /** @default 0.9 */
+                        desiredRetention?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created SRS card */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            userId: string;
+                            /** Format: uuid */
+                            deckId: string | null;
+                            /** @enum {string} */
+                            targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                            /** Format: uuid */
+                            targetItemId: string;
+                            targetRevision: string | null;
+                            /** Format: uuid */
+                            senseId: string | null;
+                            /** Format: uuid */
+                            lexemeId: string | null;
+                            siblingGroupKey: string | null;
+                            /** @enum {string} */
+                            skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                            /** @enum {string} */
+                            direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                            /** @enum {string} */
+                            state: "new" | "learning" | "review" | "relearning";
+                            stability: number;
+                            difficulty: number;
+                            reps: number;
+                            lapses: number;
+                            scheduledDays: number;
+                            learningStep: number;
+                            /** Format: date-time */
+                            dueAt: string;
+                            /** Format: date-time */
+                            lastReviewAt: string | null;
+                            /** Format: date-time */
+                            buriedUntil: string | null;
+                            suspended: boolean;
+                            /** @enum {string} */
+                            schedulerId: "fsrs-6";
+                            paramsHash: string;
+                            desiredRetention: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Card already exists for target item, skill template, and direction */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/srs/cards/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently enroll a target item into direction-separated SRS cards */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        deckId?: string | null;
+                        /** @enum {string} */
+                        targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                        /** Format: uuid */
+                        targetItemId: string;
+                        targetRevision?: string | null;
+                        /** Format: uuid */
+                        senseId?: string | null;
+                        /** Format: uuid */
+                        lexemeId?: string | null;
+                        siblingGroupKey?: string | null;
+                        /** @default 0.9 */
+                        desiredRetention?: number;
+                        /**
+                         * @default [
+                         *       {
+                         *         "skillTemplate": "receptive_recall",
+                         *         "direction": "l2_to_l1"
+                         *       },
+                         *       {
+                         *         "skillTemplate": "productive_typed",
+                         *         "direction": "l1_to_l2"
+                         *       }
+                         *     ]
+                         */
+                        templates?: {
+                            /** @enum {string} */
+                            skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                            /** @enum {string} */
+                            direction?: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Existing and newly enrolled direction-separated SRS cards */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            cards: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            createdCount: number;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/srs/cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an SRS card with current FSRS-6 retrievability and 4-grade interval preview */
+        get: {
+            parameters: {
+                query?: {
+                    asOf?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description SRS card detail and interval preview */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            userId: string;
+                            /** Format: uuid */
+                            deckId: string | null;
+                            /** @enum {string} */
+                            targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                            /** Format: uuid */
+                            targetItemId: string;
+                            targetRevision: string | null;
+                            /** Format: uuid */
+                            senseId: string | null;
+                            /** Format: uuid */
+                            lexemeId: string | null;
+                            siblingGroupKey: string | null;
+                            /** @enum {string} */
+                            skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                            /** @enum {string} */
+                            direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                            /** @enum {string} */
+                            state: "new" | "learning" | "review" | "relearning";
+                            stability: number;
+                            difficulty: number;
+                            reps: number;
+                            lapses: number;
+                            scheduledDays: number;
+                            learningStep: number;
+                            /** Format: date-time */
+                            dueAt: string;
+                            /** Format: date-time */
+                            lastReviewAt: string | null;
+                            /** Format: date-time */
+                            buriedUntil: string | null;
+                            suspended: boolean;
+                            /** @enum {string} */
+                            schedulerId: "fsrs-6";
+                            paramsHash: string;
+                            desiredRetention: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            retrievability: number;
+                            preview: {
+                                again: {
+                                    /** @enum {string} */
+                                    state: "new" | "learning" | "review" | "relearning";
+                                    scheduledDays: number;
+                                    /** Format: date-time */
+                                    dueAt: string;
+                                    stability: number;
+                                    difficulty: number;
+                                };
+                                hard: {
+                                    /** @enum {string} */
+                                    state: "new" | "learning" | "review" | "relearning";
+                                    scheduledDays: number;
+                                    /** Format: date-time */
+                                    dueAt: string;
+                                    stability: number;
+                                    difficulty: number;
+                                };
+                                good: {
+                                    /** @enum {string} */
+                                    state: "new" | "learning" | "review" | "relearning";
+                                    scheduledDays: number;
+                                    /** Format: date-time */
+                                    dueAt: string;
+                                    stability: number;
+                                    difficulty: number;
+                                };
+                                easy: {
+                                    /** @enum {string} */
+                                    state: "new" | "learning" | "review" | "relearning";
+                                    scheduledDays: number;
+                                    /** Format: date-time */
+                                    dueAt: string;
+                                    stability: number;
+                                    difficulty: number;
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Card not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Soft-delete an SRS card (preserving append-only review_log history) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Card soft-deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Card not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update SRS card settings (suspend, desired retention, or manual unbury) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        suspended?: boolean;
+                        desiredRetention?: number;
+                        /** Format: date-time */
+                        buriedUntil?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated SRS card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            userId: string;
+                            /** Format: uuid */
+                            deckId: string | null;
+                            /** @enum {string} */
+                            targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                            /** Format: uuid */
+                            targetItemId: string;
+                            targetRevision: string | null;
+                            /** Format: uuid */
+                            senseId: string | null;
+                            /** Format: uuid */
+                            lexemeId: string | null;
+                            siblingGroupKey: string | null;
+                            /** @enum {string} */
+                            skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                            /** @enum {string} */
+                            direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                            /** @enum {string} */
+                            state: "new" | "learning" | "review" | "relearning";
+                            stability: number;
+                            difficulty: number;
+                            reps: number;
+                            lapses: number;
+                            scheduledDays: number;
+                            learningStep: number;
+                            /** Format: date-time */
+                            dueAt: string;
+                            /** Format: date-time */
+                            lastReviewAt: string | null;
+                            /** Format: date-time */
+                            buriedUntil: string | null;
+                            suspended: boolean;
+                            /** @enum {string} */
+                            schedulerId: "fsrs-6";
+                            paramsHash: string;
+                            desiredRetention: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Card not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/reviews/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit offline or live SRS reviews idempotently with FSRS-6 scheduling and sibling burying */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reviews: {
+                            /** Format: uuid */
+                            reviewId: string;
+                            /** Format: uuid */
+                            cardId: string;
+                            rating: 1 | 2 | 3 | 4;
+                            /** Format: date-time */
+                            reviewTime: string;
+                            /**
+                             * @default scheduled
+                             * @enum {string}
+                             */
+                            reviewType?: "scheduled" | "cram" | "filtered" | "reset";
+                            /** @default 0 */
+                            durationMs?: number;
+                            answerGiven?: string | null;
+                            correct?: boolean | null;
+                            /** @default false */
+                            hintUsed?: boolean;
+                            clientId?: string | null;
+                            timezone?: string;
+                            dayCutoffOffsetMins?: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Batch review results with deduplication status, updated cards, and buried siblings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            results: {
+                                /** Format: uuid */
+                                reviewId: string;
+                                /** Format: uuid */
+                                cardId: string;
+                                /** @enum {string} */
+                                status: "applied" | "deduplicated";
+                                review: {
+                                    /** Format: uuid */
+                                    reviewId: string;
+                                    userId: string;
+                                    /** Format: uuid */
+                                    cardId: string;
+                                    /** @enum {string} */
+                                    targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                    /** Format: uuid */
+                                    targetItemId: string;
+                                    targetRevision: string | null;
+                                    /** Format: date-time */
+                                    reviewTime: string;
+                                    dayCutoffOffsetMins: number;
+                                    timezone: string;
+                                    rating: 1 | 2 | 3 | 4;
+                                    /** @enum {string} */
+                                    stateBefore: "new" | "learning" | "review" | "relearning";
+                                    /** @enum {string} */
+                                    stateAfter: "new" | "learning" | "review" | "relearning";
+                                    /** @enum {string} */
+                                    reviewType: "scheduled" | "cram" | "filtered" | "reset";
+                                    elapsedSeconds: number;
+                                    scheduledIntervalDays: number;
+                                    dBefore: number;
+                                    sBefore: number;
+                                    dAfter: number;
+                                    sAfter: number;
+                                    /** @enum {string} */
+                                    schedulerId: "fsrs-6";
+                                    paramsHash: string;
+                                    /** @enum {string} */
+                                    skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @enum {string} */
+                                    direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                    durationMs: number;
+                                    answerGiven: string | null;
+                                    correct: boolean | null;
+                                    hintUsed: boolean;
+                                    clientId: string | null;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                };
+                            }[];
+                            updatedCards: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            buriedSiblingIds: string[];
+                            appliedCount: number;
+                            deduplicatedCount: number;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Card not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List append-only review_log history for the authenticated user */
+        get: {
+            parameters: {
+                query?: {
+                    cardId?: string;
+                    since?: string;
+                    until?: string;
+                    order?: "asc" | "desc";
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated append-only review log entries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                reviewId: string;
+                                userId: string;
+                                /** Format: uuid */
+                                cardId: string;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: date-time */
+                                reviewTime: string;
+                                dayCutoffOffsetMins: number;
+                                timezone: string;
+                                rating: 1 | 2 | 3 | 4;
+                                /** @enum {string} */
+                                stateBefore: "new" | "learning" | "review" | "relearning";
+                                /** @enum {string} */
+                                stateAfter: "new" | "learning" | "review" | "relearning";
+                                /** @enum {string} */
+                                reviewType: "scheduled" | "cram" | "filtered" | "reset";
+                                elapsedSeconds: number;
+                                scheduledIntervalDays: number;
+                                dBefore: number;
+                                sBefore: number;
+                                dAfter: number;
+                                sAfter: number;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                durationMs: number;
+                                answerGiven: string | null;
+                                correct: boolean | null;
+                                hintUsed: boolean;
+                                clientId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/srs/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get SRS queue counts, review totals, and FSRS-6 parameter optimization readiness */
+        get: {
+            parameters: {
+                query?: {
+                    asOf?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description SRS user statistics */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            totalCards: number;
+                            dueCards: number;
+                            buriedCards: number;
+                            suspendedCards: number;
+                            cardsByState: {
+                                new: number;
+                                learning: number;
+                                review: number;
+                                relearning: number;
+                            };
+                            totalReviews: number;
+                            scheduledReviews: number;
+                            optimizationReady: boolean;
+                            optimizationThreshold: number;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/loadouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved training loadouts for the authenticated user */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated user loadouts */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                userId: string;
+                                slug: string | null;
+                                name: string;
+                                description: string;
+                                isBuiltin: boolean;
+                                isPinned: boolean;
+                                isPublic: boolean;
+                                sources: {
+                                    /** @default [] */
+                                    deckIds: string[];
+                                    /** @default [] */
+                                    smartTagIds: string[];
+                                    /** @default [] */
+                                    smartTagQueries: string[];
+                                };
+                                filters: {
+                                    /** @default [] */
+                                    includeFacets: string[];
+                                    /** @default [] */
+                                    excludeTags: string[];
+                                };
+                                session: {
+                                    /** @default [] */
+                                    modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                    /** @default [] */
+                                    directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                    /** @default false */
+                                    interleaveContrasts: boolean;
+                                    /** @default true */
+                                    includeNew: boolean;
+                                    /** @default 20 */
+                                    maxNew: number;
+                                    /** @default 100 */
+                                    maxReviews: number;
+                                    /** @default null */
+                                    desiredRetention: number | null;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a named training loadout preset */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        slug?: string | null;
+                        name: string;
+                        /** @default  */
+                        description?: string;
+                        /** @default false */
+                        isPinned?: boolean;
+                        /** @default false */
+                        isPublic?: boolean;
+                        /** @default {} */
+                        sources?: {
+                            /** @default [] */
+                            deckIds?: string[];
+                            /** @default [] */
+                            smartTagIds?: string[];
+                            /** @default [] */
+                            smartTagQueries?: string[];
+                        };
+                        /** @default {} */
+                        filters?: {
+                            /** @default [] */
+                            includeFacets?: string[];
+                            /** @default [] */
+                            excludeTags?: string[];
+                        };
+                        /** @default {} */
+                        session?: {
+                            /** @default [] */
+                            modes?: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                            /** @default [] */
+                            directions?: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                            /** @default false */
+                            interleaveContrasts?: boolean;
+                            /** @default true */
+                            includeNew?: boolean;
+                            /** @default 20 */
+                            maxNew?: number;
+                            /** @default 100 */
+                            maxReviews?: number;
+                            /** @default null */
+                            desiredRetention?: number | null;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Created loadout */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            userId: string;
+                            slug: string | null;
+                            name: string;
+                            description: string;
+                            isBuiltin: boolean;
+                            isPinned: boolean;
+                            isPublic: boolean;
+                            sources: {
+                                /** @default [] */
+                                deckIds: string[];
+                                /** @default [] */
+                                smartTagIds: string[];
+                                /** @default [] */
+                                smartTagQueries: string[];
+                            };
+                            filters: {
+                                /** @default [] */
+                                includeFacets: string[];
+                                /** @default [] */
+                                excludeTags: string[];
+                            };
+                            session: {
+                                /** @default [] */
+                                modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                /** @default [] */
+                                directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                /** @default false */
+                                interleaveContrasts: boolean;
+                                /** @default true */
+                                includeNew: boolean;
+                                /** @default 20 */
+                                maxNew: number;
+                                /** @default 100 */
+                                maxReviews: number;
+                                /** @default null */
+                                desiredRetention: number | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Duplicate loadout slug */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/loadouts/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the built-in Today auto-loadout configuration */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Built-in Today auto-loadout */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            userId: string;
+                            slug: string | null;
+                            name: string;
+                            description: string;
+                            isBuiltin: boolean;
+                            isPinned: boolean;
+                            isPublic: boolean;
+                            sources: {
+                                /** @default [] */
+                                deckIds: string[];
+                                /** @default [] */
+                                smartTagIds: string[];
+                                /** @default [] */
+                                smartTagQueries: string[];
+                            };
+                            filters: {
+                                /** @default [] */
+                                includeFacets: string[];
+                                /** @default [] */
+                                excludeTags: string[];
+                            };
+                            session: {
+                                /** @default [] */
+                                modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                /** @default [] */
+                                directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                /** @default false */
+                                interleaveContrasts: boolean;
+                                /** @default true */
+                                includeNew: boolean;
+                                /** @default 20 */
+                                maxNew: number;
+                                /** @default 100 */
+                                maxReviews: number;
+                                /** @default null */
+                                desiredRetention: number | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/loadouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a loadout by ID or slug */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Loadout configuration */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            userId: string;
+                            slug: string | null;
+                            name: string;
+                            description: string;
+                            isBuiltin: boolean;
+                            isPinned: boolean;
+                            isPublic: boolean;
+                            sources: {
+                                /** @default [] */
+                                deckIds: string[];
+                                /** @default [] */
+                                smartTagIds: string[];
+                                /** @default [] */
+                                smartTagQueries: string[];
+                            };
+                            filters: {
+                                /** @default [] */
+                                includeFacets: string[];
+                                /** @default [] */
+                                excludeTags: string[];
+                            };
+                            session: {
+                                /** @default [] */
+                                modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                /** @default [] */
+                                directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                /** @default false */
+                                interleaveContrasts: boolean;
+                                /** @default true */
+                                includeNew: boolean;
+                                /** @default 20 */
+                                maxNew: number;
+                                /** @default 100 */
+                                maxReviews: number;
+                                /** @default null */
+                                desiredRetention: number | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Loadout not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a saved loadout */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Loadout deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Loadout not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update a saved loadout */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        slug?: string | null;
+                        name?: string;
+                        description?: string;
+                        isPinned?: boolean;
+                        isPublic?: boolean;
+                        sources?: {
+                            /** @default [] */
+                            deckIds?: string[];
+                            /** @default [] */
+                            smartTagIds?: string[];
+                            /** @default [] */
+                            smartTagQueries?: string[];
+                        };
+                        filters?: {
+                            /** @default [] */
+                            includeFacets?: string[];
+                            /** @default [] */
+                            excludeTags?: string[];
+                        };
+                        session?: {
+                            /** @default [] */
+                            modes?: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                            /** @default [] */
+                            directions?: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                            /** @default false */
+                            interleaveContrasts?: boolean;
+                            /** @default true */
+                            includeNew?: boolean;
+                            /** @default 20 */
+                            maxNew?: number;
+                            /** @default 100 */
+                            maxReviews?: number;
+                            /** @default null */
+                            desiredRetention?: number | null;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated loadout */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            userId: string;
+                            slug: string | null;
+                            name: string;
+                            description: string;
+                            isBuiltin: boolean;
+                            isPinned: boolean;
+                            isPublic: boolean;
+                            sources: {
+                                /** @default [] */
+                                deckIds: string[];
+                                /** @default [] */
+                                smartTagIds: string[];
+                                /** @default [] */
+                                smartTagQueries: string[];
+                            };
+                            filters: {
+                                /** @default [] */
+                                includeFacets: string[];
+                                /** @default [] */
+                                excludeTags: string[];
+                            };
+                            session: {
+                                /** @default [] */
+                                modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                /** @default [] */
+                                directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                /** @default false */
+                                interleaveContrasts: boolean;
+                                /** @default true */
+                                includeNew: boolean;
+                                /** @default 20 */
+                                maxNew: number;
+                                /** @default 100 */
+                                maxReviews: number;
+                                /** @default null */
+                                desiredRetention: number | null;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Loadout not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Duplicate loadout slug */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/loadouts/{id}/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assemble due SRS cards matching a loadout (use id="today" for the Today auto-loadout) */
+        get: {
+            parameters: {
+                query?: {
+                    asOf?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resolved loadout and filtered due SRS cards */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            loadout: {
+                                id: string;
+                                userId: string;
+                                slug: string | null;
+                                name: string;
+                                description: string;
+                                isBuiltin: boolean;
+                                isPinned: boolean;
+                                isPublic: boolean;
+                                sources: {
+                                    /** @default [] */
+                                    deckIds: string[];
+                                    /** @default [] */
+                                    smartTagIds: string[];
+                                    /** @default [] */
+                                    smartTagQueries: string[];
+                                };
+                                filters: {
+                                    /** @default [] */
+                                    includeFacets: string[];
+                                    /** @default [] */
+                                    excludeTags: string[];
+                                };
+                                session: {
+                                    /** @default [] */
+                                    modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                    /** @default [] */
+                                    directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                    /** @default false */
+                                    interleaveContrasts: boolean;
+                                    /** @default true */
+                                    includeNew: boolean;
+                                    /** @default 20 */
+                                    maxNew: number;
+                                    /** @default 100 */
+                                    maxReviews: number;
+                                    /** @default null */
+                                    desiredRetention: number | null;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            cards: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            counts: {
+                                total: number;
+                                newCount: number;
+                                reviewCount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Loadout not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

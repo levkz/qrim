@@ -1,5 +1,5 @@
-import { OpenAPIHono } from '@hono/zod-openapi';
-import type { ProblemDetails, ServerCapabilities } from '@qrim/shared';
+import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { OAuthProvider, ProblemDetails, ServerCapabilities } from '@qrim/shared';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { requestId } from 'hono/request-id';
@@ -7,10 +7,19 @@ import { secureHeaders } from 'hono/secure-headers';
 import { ZodError } from 'zod';
 import { AppError, type AppErrorStatus } from './lib/errors';
 import type { Logger } from './lib/logger';
+import { createOpenApiRouter } from './lib/openapi';
 import { type DecksService, createDecksRoutes } from './modules/decks';
-import { type AppEnv, type QrimAuth, createAuthResolverMiddleware } from './modules/identity';
+import {
+  type AppEnv,
+  type IdentityService,
+  type QrimAuth,
+  createAuthResolverMiddleware,
+  createIdentityRoutes,
+} from './modules/identity';
 import { type InputService, createInputRoutes, createInputService } from './modules/input';
 import { type LexiconService, createLexiconRoutes } from './modules/lexicon';
+import { type LoadoutsService, createLoadoutsRoutes } from './modules/loadouts';
+import { type SrsService, createSrsRoutes } from './modules/srs';
 import { createSystemRoutes } from './modules/system';
 import { type UsersService, createUsersRoutes } from './modules/users';
 
@@ -19,10 +28,14 @@ export type CreateAppOptions = {
   logger: Logger;
   capabilities: ServerCapabilities;
   auth?: QrimAuth;
+  identityService?: IdentityService;
+  oauthProviders?: OAuthProvider[];
   usersService?: UsersService;
   inputService?: InputService;
   lexiconService?: LexiconService;
   decksService?: DecksService;
+  srsService?: SrsService;
+  loadoutsService?: LoadoutsService;
 };
 
 const unconfiguredUsersService: UsersService = {
@@ -76,15 +89,7 @@ function toAppStatus(status: number): AppErrorStatus {
  * Assembles the Hono OpenAPI application with middleware, routes, and RFC 9457 error handling.
  */
 export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
-  const app = new OpenAPIHono<AppEnv>({
-    defaultHook: (result) => {
-      if (!result.success) {
-        throw new AppError(422, 'VALIDATION_ERROR', 'Request validation failed', {
-          issues: result.error.issues,
-        });
-      }
-    },
-  });
+  const app = createOpenApiRouter<AppEnv>();
 
   app.use('*', requestId());
 
@@ -108,7 +113,7 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
 
   app.use('*', secureHeaders());
   app.use('*', cors({ origin: options.corsOrigin, credentials: true }));
-  app.use('*', createAuthResolverMiddleware(options.auth));
+  app.use('*', createAuthResolverMiddleware(options.auth, options.identityService));
 
   if (options.auth) {
     const auth = options.auth;
@@ -116,6 +121,13 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
   }
 
   app.route('/', createSystemRoutes(options.capabilities));
+  app.route(
+    '/',
+    createIdentityRoutes({
+      identityService: options.identityService ?? unconfiguredService<IdentityService>('Identity'),
+      oauthProviders: options.oauthProviders,
+    }),
+  );
   app.route('/', createUsersRoutes(options.usersService ?? unconfiguredUsersService));
   app.route('/', createInputRoutes(options.inputService ?? createInputService()));
   app.route(
@@ -125,6 +137,13 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
   app.route(
     '/',
     createDecksRoutes(options.decksService ?? unconfiguredService<DecksService>('Decks')),
+  );
+  app.route('/', createSrsRoutes(options.srsService ?? unconfiguredService<SrsService>('Srs')));
+  app.route(
+    '/',
+    createLoadoutsRoutes(
+      options.loadoutsService ?? unconfiguredService<LoadoutsService>('Loadouts'),
+    ),
   );
 
   app.doc31('/openapi.json', {

@@ -10,7 +10,7 @@ import {
   SenseDetailSchema,
   SensePageSchema,
 } from '@qrim/shared';
-import { type AppEnv, requireAuth } from '../identity';
+import { type AppEnv, requireAuth, requireScope } from '../identity';
 import type { LexiconService } from './service';
 
 const IdParamSchema = z.object({
@@ -39,7 +39,7 @@ const createLanguageRoute = createRoute({
   path: '/v1/lexicon/languages',
   tags: ['Lexicon'],
   summary: 'Register a language, variety, and script',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('lexicon:write')] as const,
   request: {
     body: {
       content: {
@@ -125,7 +125,7 @@ const createLexemeRoute = createRoute({
   path: '/v1/lexicon/lexemes',
   tags: ['Lexicon'],
   summary: 'Create a lexeme with forms, senses, examples, and pronunciations',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('lexicon:write')] as const,
   request: {
     body: {
       content: {

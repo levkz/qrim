@@ -4,7 +4,7 @@ import { type ServerCapabilities, ServerCapabilitiesSchema } from '@qrim/shared'
 export const DEFAULT_CAPABILITIES: ServerCapabilities = {
   version: '0.1.0',
   apiVersion: 'v1',
-  modules: ['system', 'identity', 'users', 'input', 'lexicon', 'decks'],
+  modules: ['system', 'identity', 'users', 'input', 'lexicon', 'decks', 'srs', 'loadouts'],
   aiModes: [],
   pluginApiVersion: '1.0',
   maxBatchReviews: 500,

@@ -16,7 +16,7 @@ import {
   UpdateDeckSchema,
 } from '@qrim/shared';
 import { UnauthorizedError } from '../../lib/errors';
-import { type AppEnv, requireAuth } from '../identity';
+import { type AppEnv, requireAuth, requireScope } from '../identity';
 import type { DecksService } from './service';
 
 const IdParamSchema = z.object({ id: z.string().uuid() });
@@ -30,7 +30,7 @@ const listDecksRoute = createRoute({
   path: '/v1/decks',
   tags: ['Decks'],
   summary: 'List decks owned by the user or marked public',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:read')] as const,
   request: { query: CursorQuerySchema },
   responses: {
     200: {
@@ -49,7 +49,7 @@ const createDeckRoute = createRoute({
   path: '/v1/decks',
   tags: ['Decks'],
   summary: 'Create a new deck',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     body: { content: { 'application/json': { schema: CreateDeckSchema } } },
   },
@@ -74,7 +74,7 @@ const getDeckRoute = createRoute({
   path: '/v1/decks/{id}',
   tags: ['Decks'],
   summary: 'Get deck detail with materialized facets',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:read')] as const,
   request: { params: IdParamSchema },
   responses: {
     200: {
@@ -101,7 +101,7 @@ const updateDeckRoute = createRoute({
   path: '/v1/decks/{id}',
   tags: ['Decks'],
   summary: 'Update deck metadata',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     params: IdParamSchema,
     body: { content: { 'application/json': { schema: UpdateDeckSchema } } },
@@ -131,7 +131,7 @@ const deleteDeckRoute = createRoute({
   path: '/v1/decks/{id}',
   tags: ['Decks'],
   summary: 'Soft-delete a deck',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: { params: IdParamSchema },
   responses: {
     204: { description: 'Deck deleted' },
@@ -155,7 +155,7 @@ const listDeckCardsRoute = createRoute({
   path: '/v1/decks/{id}/cards',
   tags: ['Decks'],
   summary: 'List cards in a deck (optionally filtered by a saved smart tag)',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:read')] as const,
   request: {
     params: IdParamSchema,
     query: CursorQuerySchema.extend({
@@ -187,7 +187,7 @@ const addDeckCardRoute = createRoute({
   path: '/v1/decks/{id}/cards',
   tags: ['Decks'],
   summary: 'Add a card with typed facets to a deck',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     params: IdParamSchema,
     body: { content: { 'application/json': { schema: CreateDeckCardSchema } } },
@@ -217,7 +217,7 @@ const updateDeckCardRoute = createRoute({
   path: '/v1/decks/{id}/cards/{cardId}',
   tags: ['Decks'],
   summary: 'Update a deck card and recompute deck facets',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     params: CardParamsSchema,
     body: { content: { 'application/json': { schema: UpdateDeckCardSchema } } },
@@ -247,7 +247,7 @@ const deleteDeckCardRoute = createRoute({
   path: '/v1/decks/{id}/cards/{cardId}',
   tags: ['Decks'],
   summary: 'Soft-delete a card from a deck and recompute facets',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: { params: CardParamsSchema },
   responses: {
     204: { description: 'Card deleted' },
@@ -271,7 +271,7 @@ const listSmartTagsRoute = createRoute({
   path: '/v1/smart-tags',
   tags: ['Decks'],
   summary: 'List saved smart tag queries for the authenticated user',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:read')] as const,
   responses: {
     200: {
       content: {
@@ -291,7 +291,7 @@ const createSmartTagRoute = createRoute({
   path: '/v1/smart-tags',
   tags: ['Decks'],
   summary: 'Create a saved smart tag query',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     body: { content: { 'application/json': { schema: CreateSmartTagSchema } } },
   },
@@ -316,7 +316,7 @@ const deleteSmartTagRoute = createRoute({
   path: '/v1/smart-tags/{id}',
   tags: ['Decks'],
   summary: 'Delete a saved smart tag',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: { params: IdParamSchema },
   responses: {
     204: { description: 'Smart tag deleted' },
@@ -340,7 +340,7 @@ const importCrdsRoute = createRoute({
   path: '/v1/decks/import/crds',
   tags: ['Decks'],
   summary: 'Import a crds YAML deck with mang[er/ez] variant expansion',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
   request: {
     body: { content: { 'application/json': { schema: CrdsImportRequestSchema } } },
   },

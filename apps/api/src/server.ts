@@ -3,9 +3,17 @@ import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createLogger } from './lib/logger';
 import { createDecksRepository, createDecksService } from './modules/decks';
-import { createAuth } from './modules/identity';
+import {
+  buildSocialProvidersConfig,
+  createAuth,
+  createIdentityService,
+  createPatRepository,
+  getEnabledOAuthProviders,
+} from './modules/identity';
 import { createInputService } from './modules/input';
 import { createLexiconRepository, createLexiconService } from './modules/lexicon';
+import { createLoadoutsRepository, createLoadoutsService } from './modules/loadouts';
+import { createFsrs6Scheduler, createSrsRepository, createSrsService } from './modules/srs';
 import { DEFAULT_CAPABILITIES } from './modules/system';
 import { createUsersRepository, createUsersService } from './modules/users';
 
@@ -13,11 +21,20 @@ const config = loadConfig();
 const logger = createLogger(config.NODE_ENV);
 const { db, pool } = createDb(config.DATABASE_URL);
 
+const socialProviders = buildSocialProvidersConfig(config);
+const oauthProviders = getEnabledOAuthProviders(socialProviders);
+
 const auth = createAuth({
   db,
   secret: config.BETTER_AUTH_SECRET,
   baseUrl: config.BETTER_AUTH_URL,
   trustedOrigins: [config.CORS_ORIGIN],
+  socialProviders,
+});
+
+const identityService = createIdentityService({
+  db,
+  repo: createPatRepository(),
 });
 
 const usersRepo = createUsersRepository();
@@ -25,16 +42,32 @@ const usersService = createUsersService({ db, repo: usersRepo });
 const inputService = createInputService();
 const lexiconService = createLexiconService({ db, repo: createLexiconRepository() });
 const decksService = createDecksService({ db, repo: createDecksRepository() });
+const srsService = createSrsService({
+  db,
+  repo: createSrsRepository(),
+  scheduler: createFsrs6Scheduler(),
+  usersService,
+});
+const loadoutsService = createLoadoutsService({
+  db,
+  repo: createLoadoutsRepository(),
+  srsService,
+  decksService,
+});
 
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   logger,
   capabilities: DEFAULT_CAPABILITIES,
   auth,
+  identityService,
+  oauthProviders,
   usersService,
   inputService,
   lexiconService,
   decksService,
+  srsService,
+  loadoutsService,
 });
 
 const server = Bun.serve({

@@ -1,5 +1,11 @@
 export { deckCards, deckFacets, decks, smartTags } from '../modules/decks/schema';
-export { accounts, sessions, users, verifications } from '../modules/identity/schema';
+export {
+  accounts,
+  personalAccessTokens,
+  sessions,
+  users,
+  verifications,
+} from '../modules/identity/schema';
 export {
   concepts,
   exampleSenses,
@@ -10,5 +16,7 @@ export {
   pronunciations,
   senses,
 } from '../modules/lexicon/schema';
+export { cards, reviewLog } from '../modules/srs/schema';
+export { loadouts } from '../modules/loadouts/schema';
 export { userProfiles } from '../modules/users/schema';
 export { outboxEvents } from './outbox';

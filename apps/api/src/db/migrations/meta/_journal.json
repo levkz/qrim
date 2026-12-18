@@ -22,6 +22,27 @@
       "when": 1797445308013,
       "tag": "0002_lowly_dormammu",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797508689008,
+      "tag": "0003_abandoned_sway",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797577624266,
+      "tag": "0004_neat_green_goblin",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797598065228,
+      "tag": "0005_nosy_solo",
+      "breakpoints": true
     }
   ]
 }

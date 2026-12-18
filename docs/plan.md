@@ -2,7 +2,10 @@
 
 > Phased roadmap combining early market validation with incremental engineering delivery—starting from a working single-player tool before expanding into courses, community collaboration, plugins, and a marketplace.
 
-Related documents: [Product Vision](./vision.md) · [System Architecture](./architecture.md) · [Feature Catalog](./features.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+Related documents: [Product Vision](./vision.md) · [System Architecture](./architecture.md) · [Feature Catalog](./features.md) · [Project Status](./status.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+
+> **Task Markers (for contributors & scheduled automations — see [`AGENTS.md`](../AGENTS.md#plan--automation-task-markers)):**
+> `- [ ] [difficult]` → complex/multi-module/algorithmic (`pro`) · `- [ ] [minor]` → small/isolated (`flash`) · `- [ ]` (untagged) → standard (default model) · `- [ ] [human]` → discovery/external/manual (skip in automated coding runs).
 
 ---
 
@@ -85,14 +88,19 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [x] `identity` + `users` (**Better Auth** with Drizzle/PostgreSQL: email/password + session auth, user timezone/day-cutoff, `user_profiles`, `outbox_events`). *(OAuth & scoped PATs pending.)*
   - [x] `lexicon`-lite (`language` with variety/script + NFC normalization, `lexeme`, `form`, `sense`, `concept`, `example`, `pronunciation`).
   - [x] `decks` + typed `facets` (`pos`, `cefr`, `topic:*` hierarchical core + per-language extensions, `grammar:*`, `user:*`), smart tags (boolean query parser & AST), and materialized `deck_facets` aggregates.
-  - [ ] `srs`: FSRS-6 (`ts-fsrs` + `fsrs-rs` WASM) scheduler, direction-separated cards, sibling burying, and full append-only `review_log` ([Architecture §7](./architecture.md#7-cards-spaced-repetition--append-only-review-log)).
-  - [ ] `loadouts`: one-click training presets + built-in "Today" loadout.
+  - [x] [difficult] `srs`: FSRS-6 (`ts-fsrs` + `fsrs-rs` WASM) scheduler, direction-separated cards, sibling burying, append-only `review_log`, Drizzle migration, and idempotent `POST /v1/reviews/batch` ([Architecture §7](./architecture.md#7-cards-spaced-repetition--append-only-review-log)).
+  - [x] `loadouts`: one-click training presets + built-in "Today" auto-loadout (`/v1/loadouts*` endpoints, Drizzle migration, and `@qrim/client` regen).
   - [x] `input`: layered compose mappings (`e/` → `é`) via `@qrim/input-mapping`, served over OpenAPI 3.1 REST (`GET /v1/input-mappings`).
-  - [x] Importers/Exporters: `crds` deck YAML importer (`POST /v1/decks/import/crds`, preserving variant expansion syntax `mang[er/ez]` and `petit(e)`). *(CSV import and full JSON/Markdown/revlog export pending.)*
+  - [x] Importers/Exporters: `crds` deck YAML importer (`POST /v1/decks/import/crds`, preserving variant expansion syntax `mang[er/ez]` and `petit(e)`).
+  - [x] `identity` follow-up: OAuth provider wiring and scoped Personal Access Tokens (PATs) extending Better Auth.
+  - [ ] [minor] `decks` / `exporters` follow-up: CSV deck import and full JSON / Markdown / `review_log` export endpoints.
 - **Frontend & SDK:**
   - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
-  - [ ] IndexedDB offline review queue, keyboard-first flashcard (4-grade) and typing quiz (synonym + Levenshtein + accent modes + compose legend/toggle), loadout launcher, faceted search UI, and basic retention stats.
-  - [ ] *Stretch goal:* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
+  - [ ] [difficult] Web offline review queue: IndexedDB review queue + sync flush composable behind TanStack Query and `@qrim/client`.
+  - [ ] Web study workspace (`/app/**`): keyboard-first 4-grade flashcard session UI and loadout launcher.
+  - [ ] [difficult] Web typing quiz (`/app/**`): synonym + Levenshtein + accent-mode grading with `@qrim/input-mapping` compose legend/toggle.
+  - [ ] [minor] Web faceted search & retention stats (`/app/**`): deck/smart-tag facet filter UI and basic retention stats.
+  - [ ] [human] *Stretch goal (external `crds` repo):* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
 
 **Phase 1 Exit Criteria:**
 - Author completely replaces `crds` with Qrim for daily language reviews.
@@ -105,15 +113,16 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 **Goal:** Ship the core differentiator—Babbel-grade structured courses seamlessly bridged with personal note-taking, local edits, and bidirectional theory navigation.
 
 - **Course Engine:**
-  - `qrim.yaml` manifest, Extended Markdown dialect (`remark-directive` + `{#id}`), and shared `@qrim/markdown` compiler storing compiled lessons/theory in Postgres/S3.
-  - CEFR can-do course tree tracking *covered* vs. *demonstrated* competence.
-  - Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes; `Practice this` launcher from theory pages).
-  - Cloze exercises, scaffolding ladder (MC → word bank → typed), prompt-first corrective feedback, and on-screen accent/script bar.
+  - [ ] [difficult] `qrim.yaml` manifest, Extended Markdown dialect (`remark-directive` + `{#id}`), and shared `@qrim/markdown` compiler storing compiled lessons/theory in Postgres/S3.
+  - [ ] CEFR can-do course tree tracking *covered* vs. *demonstrated* competence.
+  - [ ] Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes; `Practice this` launcher from theory pages).
+  - [ ] Cloze exercises, scaffolding ladder (MC → word bank → typed), prompt-first corrective feedback, and on-screen accent/script bar.
 - **Personal Workspace:**
-  - **TipTap (MIT core)** ProseMirror editor (with Milkdown as fallback if a quick spike hits markdown round-tripping issues).
-  - Anchored bookmarks, highlights, and bidirectional backlinked notes (`#block-id` + Web Annotation `TextQuoteSelector`).
-  - **Local theory overlays** with 3-way merge on course updates + **own chapters** pinned into course outlines.
-- **Content Milestone:** Publish the pilot A1 course(s) co-created with Phase 0 partner creators. *(Optional showcase: embed a lightweight static IPA/vowel-chart widget for the pilot language.)*
+  - [ ] [difficult] **TipTap (MIT core)** ProseMirror editor (with Milkdown as fallback if a quick spike hits markdown round-tripping issues).
+  - [ ] [difficult] Anchored bookmarks, highlights, and bidirectional backlinked notes (`#block-id` + Web Annotation `TextQuoteSelector`).
+  - [ ] [difficult] **Local theory overlays** with 3-way merge on course updates + **own chapters** pinned into course outlines.
+- **Content Milestone:**
+  - [ ] [human] Publish the pilot A1 course(s) co-created with Phase 0 partner creators. *(Optional showcase: embed a lightweight static IPA/vowel-chart widget for the pilot language.)*
 
 **Phase 2 Exit Criteria:**
 - At least 1–2 complete A1 pilot courses published and actively studied by ≥50 learners using notes, overlays, and bidirectional theory navigation.
@@ -124,11 +133,11 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 **Goal:** Unlock GitHub-style open-source collaboration, quality scoring, and low-resource corpus bootstrapping.
 
-- **Git Collaboration:** Import public Git course repositories via URL + webhooks; in-app "Suggest Edit" and "Propose Upstream" flows opening real PRs/Change Requests with line diffs; discussions per lesson/unit.
-- **Lexicon Collaboration:** Database-native suggested edits, up/down voting on translations & examples, per-language scoped reputation, Discourse-style trust levels (`TL0–TL3`), native-speaker verification, and moderation queues.
-- **First-Class Bot Accounts:** Scoped tokens, owner attribution, and rate limits.
-- **Open Corpus Connectors:** Attribution-preserving importers for Wikidata Lexemes, Wiktionary (`kaikki.org`), Tatoeba, Lingua Libre, and Mozilla Common Voice.
-- **Advanced Practice & Motivation:** Interleaved contrast sets, retention dashboard, FSRS-6 per-user parameter optimizer (`≥ 1,000` reviews), easy days, error journal, weekly competence goals, gentle grace-day streaks, peer-correction feed, and CARE access-controlled community spaces.
+- [ ] [difficult] **Git Collaboration:** Import public Git course repositories via URL + webhooks; in-app "Suggest Edit" and "Propose Upstream" flows opening real PRs/Change Requests with line diffs; discussions per lesson/unit.
+- [ ] [difficult] **Lexicon Collaboration:** Database-native suggested edits, up/down voting on translations & examples, per-language scoped reputation, Discourse-style trust levels (`TL0–TL3`), native-speaker verification, and moderation queues.
+- [ ] [minor] **First-Class Bot Accounts:** Scoped tokens, owner attribution, and rate limits.
+- [ ] [difficult] **Open Corpus Connectors:** Attribution-preserving importers for Wikidata Lexemes, Wiktionary (`kaikki.org`), Tatoeba, Lingua Libre, and Mozilla Common Voice.
+- [ ] [difficult] **Advanced Practice & Motivation:** Interleaved contrast sets, retention dashboard, FSRS-6 per-user parameter optimizer (`≥ 1,000` reviews), easy days, error journal, weekly competence goals, gentle grace-day streaks, peer-correction feed, and CARE access-controlled community spaces.
 
 **Phase 3 Exit Criteria:**
 - External community contributors submit and merge ≥20 accepted course PRs or ≥200 reviewed lexicon edits per month without founder intervention.
@@ -139,9 +148,9 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 **Goal:** Add high-leverage AI assistance with strict provenance and zero runaway token subsidies.
 
-- **MCP Server first:** Expose Qrim's lexicon, decks, courses, and loadouts via Model Context Protocol so learners use existing Claude/Gemini/IDE agents at zero platform inference cost.
-- **AI Gateway (BYOK + Ollama):** Encrypted/session-forwarded user API keys and local Ollama endpoints supporting in-app chat to search theory/lexicon (`pgvector` + `pg_trgm` RAG), assemble loadouts, and generate schema-validated interactive exercises.
-- **Lexicon Gap-Filling:** On-demand AI example generation cached in the lexicon with `unverified_ai` badges routed to community review—**disabled by default for Tier 0–2 low-resource languages**.
+- [ ] [difficult] **MCP Server first:** Expose Qrim's lexicon, decks, courses, and loadouts via Model Context Protocol so learners use existing Claude/Gemini/IDE agents at zero platform inference cost.
+- [ ] [difficult] **AI Gateway (BYOK + Ollama):** Encrypted/session-forwarded user API keys and local Ollama endpoints supporting in-app chat to search theory/lexicon (`pgvector` + `pg_trgm` RAG), assemble loadouts, and generate schema-validated interactive exercises.
+- [ ] **Lexicon Gap-Filling:** On-demand AI example generation cached in the lexicon with `unverified_ai` badges routed to community review—**disabled by default for Tier 0–2 low-resource languages**.
 
 ---
 
@@ -149,9 +158,9 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 **Goal:** Empower creators to build custom interactive exercises and language-specific tooling safely.
 
-- **Tier 1 Declarative Blocks:** Schema-validated JSON content blocks inside lessons.
-- **Tier 2 Sandboxed UI / Exercise Plugins:** Web Components in sandboxed `<iframe>`s communicating via versioned `postMessage` JSON-RPC (`ExercisePlugin` v1). Dogfood the contract by migrating at least one built-in exercise type onto it.
-- **Tier 3 Server WASM Plugins (WebAssembly / Extism):** Capability-gated tokenizers, lemmatizers, transliterators, custom answer graders, and alternative SRS schedulers (SM-2/Leitner).
+- [ ] **Tier 1 Declarative Blocks:** Schema-validated JSON content blocks inside lessons.
+- [ ] [difficult] **Tier 2 Sandboxed UI / Exercise Plugins:** Web Components in sandboxed `<iframe>`s communicating via versioned `postMessage` JSON-RPC (`ExercisePlugin` v1). Dogfood the contract by migrating at least one built-in exercise type onto it.
+- [ ] [difficult] **Tier 3 Server WASM Plugins (WebAssembly / Extism):** Capability-gated tokenizers, lemmatizers, transliterators, custom answer graders, and alternative SRS schedulers (SM-2/Leitner).
 
 ---
 
@@ -159,9 +168,9 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 **Goal:** Enable sustainable creator income and platform hosting revenue once content and community loops are healthy.
 
-- Free, pay-what-you-want, and paid course/plugin listings with free unit previews and verified learner reviews.
-- Private course repository / bundle entitlement gating.
-- Payment integration (Merchant of Record or Stripe Connect, per open decision), automated creator payouts, and optional Qrim Cloud hosted sync/AI tier.
+- [ ] Free, pay-what-you-want, and paid course/plugin listings with free unit previews and verified learner reviews.
+- [ ] Private course repository / bundle entitlement gating.
+- [ ] [difficult] Payment integration (Merchant of Record or Stripe Connect, per open decision), automated creator payouts, and optional Qrim Cloud hosted sync/AI tier.
 
 ---
 
@@ -169,8 +178,8 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 **Goal:** Complete the all-in-one acquisition loop for intermediate learners and phonetic mastery.
 
-- **Pronunciation Lab:** Full per-language phoneme inventory pages, interactive vowel trapezoid + parametric sagittal mouth SVG, WebAudio formant vowel synthesis, **HVPT minimal-pair trainer** powered by multi-speaker community audio (`≥4–6` talkers), record-and-compare pitch/DTW overlays, shadowing mode, and optional ASR/GOP confidence-hint plugins.
-- **Input Library:** Graded reader and listening player with known-word vocabulary tracking, `95% / 98%` coverage badges, sentence looping, pitch-preserving speed control, dictation diffs, and `i+1` sentence mining.
+- [ ] [difficult] **Pronunciation Lab:** Full per-language phoneme inventory pages, interactive vowel trapezoid + parametric sagittal mouth SVG, WebAudio formant vowel synthesis, **HVPT minimal-pair trainer** powered by multi-speaker community audio (`≥4–6` talkers), record-and-compare pitch/DTW overlays, shadowing mode, and optional ASR/GOP confidence-hint plugins.
+- [ ] [difficult] **Input Library:** Graded reader and listening player with known-word vocabulary tracking, `95% / 98%` coverage badges, sentence looping, pitch-preserving speed control, dictation diffs, and `i+1` sentence mining.
 
 ---
 
@@ -178,18 +187,18 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 Actionable sprint tasks to launch **Phase 0**:
 
-- [ ] **Week 1 (Repo & Local Dev):**
+- [x] **Week 1 (Repo & Local Dev):**
   - [x] Initialize **Bun** TypeScript monorepo (`apps/api`, `apps/web`, `packages/*`) with **Drizzle** (`ADR-0003`; wire **Better Auth** `ADR-0009` next).
   - [x] Stand up Hono + `@hono/zod-openapi` server with `/v1/capabilities` and `/openapi.json` generation.
   - [x] Add `docker-compose.yml` (Postgres 17 + `pgvector`, MinIO), generate initial Drizzle SQL migration, and smoke-test live API boot *(run `docker compose up -d && bun run db:migrate` when Docker is running)*.
-- [ ] **Week 1–2 (Contracts, CI & Docs):**
+- **Week 1–2 (Contracts, CI & Docs):**
   - [x] Add `LICENSE` & `packages/client/LICENSE` (**AGPL-3.0 / MIT / CC BY-SA 4.0**), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `@qrim/client` OpenAPI codegen (`ADR-0002`).
   - [x] Configure GitHub Actions workflow running `typecheck`, `lint`, tests, and `oasdiff` breaking-change checks.
-  - [ ] Publish landing page + waitlist (language selector + fake-door pricing questions).
-- [ ] **Week 2–4 (Discovery & Design):**
-  - [ ] Conduct first 10 learner problem interviews and 5 creator interviews using the Phase 0 script.
-  - [ ] Draft Phase 1 database migrations (`users`, `lexicon`, `decks`, `srs_cards`, `review_log`, `loadouts`, `input_mappings`).
-  - [ ] Sign up 1 pilot creator for the concierge A1 Markdown + YAML course test.
+  - [ ] [human] Publish landing page + waitlist (language selector + fake-door pricing questions).
+- **Week 2–4 (Discovery & Design):**
+  - [ ] [human] Conduct first 10 learner problem interviews and 5 creator interviews using the Phase 0 script.
+  - [x] Draft Phase 1 Slice 1–2 database migrations (`users`, `lexicon`, `decks`, `input_mappings` — shipped in `0000`–`0002`; remaining `srs` & `loadouts` migrations are tracked in [§3 Phase 1](#3-phase-1-single-player-mvp)).
+  - [ ] [human] Sign up 1 pilot creator for the concierge A1 Markdown + YAML course test.
 
 ---
 

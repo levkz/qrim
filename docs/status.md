@@ -22,13 +22,22 @@
   - `lexicon`-lite module: `languages` (with `variety` + `script` + NFC normalization), `concepts`, `lexemes`, `forms`, `senses`, `examples`, `example_senses`, and `pronunciations`, plus `/v1/lexicon/*` routes and `lexicon.lexeme_created` outbox events.
   - `decks` & typed facets: `decks`, `deck_cards`, materialized `deck_facets`, `smart_tags` (boolean query parser & AST evaluator in `@qrim/shared`), and `POST /v1/decks/import/crds` (`crds` YAML importer with `mang[er/ez]` and `petit(e)` variant expansion).
   - Drizzle migration `0002_lowly_dormammu.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
-- **Verified Baseline:** `bun run typecheck` (6 workspaces), `bun run lint` (Biome, 90 files), and 59 unit/app tests across 8 files pass (live-Postgres `routes.int.test.ts` requires `docker compose up -d && bun run db:migrate`).
+- **Phase 1, Slice 3 (`srs` + `loadouts`):**
+  - `srs` module: FSRS-6 (`ts-fsrs@6.0.1`, 21-parameter DSR model) scheduler + `fsrs-rs` WASM optimizer adapter, direction-separated `cards`, timezone/day-cutoff sibling burying, append-only `review_log`, `/v1/srs/*` & `/v1/reviews*` OpenAPI routes (including idempotent `POST /v1/reviews/batch`), Drizzle migration `0003_abandoned_sway.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
+  - `loadouts` module: saved training presets (`loadouts` table, slug/UUID lookup, smart-tag & facet filtering, `maxNew`/`maxReviews` caps, contrast interleaving), built-in `"Today"` auto-loadout (`/v1/loadouts/today`, `/v1/loadouts/{id}/due`), Drizzle migration `0004_neat_green_goblin.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
+- **Phase 1, Slice 3+ (`identity` follow-up — OAuth + Scoped PATs):**
+  - Better Auth `socialProviders` wiring (`github`, `google` via `GITHUB_CLIENT_ID`/`SECRET` and `GOOGLE_CLIENT_ID`/`SECRET`) + `bearer()` plugin, plus `GET /v1/auth/providers`.
+  - Scoped Personal Access Tokens (`personal_access_tokens` table, Drizzle migration `0005_nosy_solo.sql`, `qrim_pat_` SHA-256 hashed tokens, `requireScope(...)` enforcement across `/v1/*`, `/v1/me/tokens*` CRUD, and `identity.pat_created` / `identity.pat_revoked` outbox events).
+- **Verified Baseline:** `bun run typecheck` (6 workspaces), `bun run lint` (Biome, 119 files), and 85 unit/app tests across 15 files pass (live-Postgres `routes.int.test.ts` requires `docker compose up -d && bun run db:migrate`).
 
 ---
 
-## Next Up: Phase 1, Slice 3
+## Next Up: Phase 1, Slice 3+
 
-- `srs` (`cards`, `ts-fsrs` scheduling, direction separation + sibling burying, append-only `review_log`, idempotent `POST /v1/reviews/batch`), `loadouts` ("Today" auto-loadout + saved presets), and Nuxt `/app/**` flashcard (4-grade) + synonym-aware typing quiz with IndexedDB offline queue.
+> See [`docs/plan.md`](plan.md) for full task markers (`[difficult]`, `[minor]`, untagged, `[human]`) and [`AGENTS.md`](../AGENTS.md#plan--automation-task-markers) for automation handoff rules.
+
+- `decks` / `exporters` follow-up (`[minor]`): CSV deck import and full JSON / Markdown / `review_log` export endpoints.
+- Web Slice 3+ (`apps/web`): IndexedDB offline review queue (`[difficult]`), `/app/**` flashcard session + loadout launcher, typing quiz (`[difficult]`), and faceted search / retention stats (`[minor]`).
 
 ---
 

@@ -10,7 +10,7 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 
 - **Errors:** All errors return RFC 9457 `application/problem+json` (`ProblemDetailsSchema` in `@qrim/shared`) with `code`, `status`, `detail`, and `requestId`.
 - **Pagination:** List endpoints accept `?cursor=<uuid>&limit=50` (`1..100`) and return `{ items: T[], nextCursor: string | null }`.
-- **Authentication:** Better Auth session cookies mounted at `/api/auth/*`. Protected `/v1/*` endpoints return `401` when unauthenticated.
+- **Authentication:** Better Auth session cookies mounted at `/api/auth/*`, bearer session tokens, and scoped Personal Access Tokens (`Authorization: Bearer qrim_pat_...`) enforced via `requireAuth()` and `requireScope(...)`. Protected `/v1/*` endpoints return `401` when unauthenticated or `403` when a PAT lacks the required scope.
 - **Unicode Normalization:** All lexicon and deck text inputs are normalized to Unicode `NFC` on ingest and search.
 
 ---
@@ -30,9 +30,13 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| `GET` / `POST` | `/api/auth/*` | Public / Session | Better Auth sign-up, sign-in, sign-out, and session endpoints |
-| `GET` | `/v1/me` | Required | Caller identity + lazily created `user_profiles` record |
-| `PATCH` | `/v1/me/profile` | Required | Update display name, timezone, day cutoff, and language declarations |
+| `GET` / `POST` | `/api/auth/*` | Public / Session | Better Auth sign-up, sign-in, sign-out, OAuth callbacks, and session endpoints |
+| `GET` | `/v1/auth/providers` | Public | List enabled OAuth providers (`github`, `google`, `Cache-Control: public, max-age=60`) |
+| `GET` | `/v1/me` | Required (`profile:read`) | Caller identity + lazily created `user_profiles` record |
+| `PATCH` | `/v1/me/profile` | Required (`profile:write`) | Update display name, timezone, day cutoff, and language declarations |
+| `GET` | `/v1/me/tokens` | Required (`tokens:manage`) | List caller's scoped Personal Access Tokens (metadata only) |
+| `POST` | `/v1/me/tokens` | Required (`tokens:manage`) | Create a scoped Personal Access Token (`qrim_pat_*`, plaintext returned once) |
+| `DELETE` | `/v1/me/tokens/{id}` | Required (`tokens:manage`) | Revoke a Personal Access Token |
 
 ---
 
@@ -93,3 +97,32 @@ cards:
 
 - Bracket (`[a/b]`) and parenthesis (`(e)`) groups expand via `expandVariants()` into `acceptedAnswers`.
 - Recognized `pos:*`, `cefr:*`, `topic:*`, and `grammar:*` tags map to structured `CardFacets`; unrecognized tags are preserved under `user:<tag>`.
+
+---
+
+## SRS (FSRS-6 Scheduling, Sibling Burying & Append-Only `review_log`)
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| `GET` | `/v1/srs/due` | Required | List due SRS cards ordered by `dueAt` (excludes suspended cards and buried siblings; supports `?deckId=`, `?skillTemplate=`, `?direction=`, `?includeNew=`, `?asOf=`, `?cursor=`, `?limit=`) |
+| `GET` | `/v1/srs/cards` | Required | List caller's SRS cards with cursor pagination and filters |
+| `POST` | `/v1/srs/cards` | Required | Create a direction-separated SRS card (`409` on duplicate `(targetItemType, targetItemId, skillTemplate, direction)`) |
+| `POST` | `/v1/srs/cards/enroll` | Required | Idempotently enroll a target item into direction-separated SRS cards (defaults to `receptive_recall` `l2_to_l1` + `productive_typed` `l1_to_l2`) |
+| `GET` | `/v1/srs/cards/{id}` | Required | Get card FSRS-6 state, current retrievability, and 4-grade interval preview |
+| `PATCH` | `/v1/srs/cards/{id}` | Required | Update card `suspended`, `desiredRetention`, or manual `buriedUntil` |
+| `DELETE` | `/v1/srs/cards/{id}` | Required | Soft-delete a card while preserving immutable `review_log` history |
+| `POST` | `/v1/reviews/batch` | Required | Idempotent batch review submission deduplicated on `reviewId` (`ON CONFLICT (review_id) DO NOTHING`), applying FSRS-6 updates and burying siblings until next study day |
+| `GET` | `/v1/reviews` | Required | List append-only `review_log` history (`?cardId=`, `?since=`, `?until=`, `?order=asc\|desc`, `?cursor=`, `?limit=`) |
+| `GET` | `/v1/srs/stats` | Required | Queue counts, state breakdown, and `fsrs-rs` WASM optimization readiness (`>= 1,000` scheduled reviews) |
+
+### Loadouts
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| `GET` | `/v1/loadouts` | Required | List saved training loadouts for the authenticated user (cursor-paginated, pinned first) |
+| `GET` | `/v1/loadouts/today` | Required | Get the built-in `"Today"` auto-loadout configuration |
+| `POST` | `/v1/loadouts` | Required | Create a named training loadout preset (`sources`, `filters`, `session` config; validates smart-tag/facet expressions) |
+| `GET` | `/v1/loadouts/{id}` | Required | Get a loadout by UUID or slug (private loadouts require ownership; public loadouts are readable by any authenticated user) |
+| `PATCH` | `/v1/loadouts/{id}` | Required | Update a saved loadout |
+| `DELETE` | `/v1/loadouts/{id}` | Required | Soft-delete a saved loadout |
+| `GET` | `/v1/loadouts/{id}/due` | Required | Assemble due SRS cards matching a loadout (pass `id=today` for the built-in `"Today"` auto-loadout; applies deck, mode, direction, smart-tag/facet filters, `maxNew`/`maxReviews`, and optional contrast interleaving) |

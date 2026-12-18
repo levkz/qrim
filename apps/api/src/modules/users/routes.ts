@@ -6,7 +6,7 @@ import {
   UserProfileSchema,
 } from '@qrim/shared';
 import { UnauthorizedError } from '../../lib/errors';
-import { type AppEnv, requireAuth } from '../identity';
+import { type AppEnv, requireAuth, requireScope } from '../identity';
 import type { UsersService } from './service';
 
 const getMeRoute = createRoute({
@@ -14,7 +14,7 @@ const getMeRoute = createRoute({
   path: '/v1/me',
   tags: ['Users'],
   summary: 'Get authenticated caller identity and study profile',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('profile:read')] as const,
   responses: {
     200: {
       content: {
@@ -40,7 +40,7 @@ const updateMyProfileRoute = createRoute({
   path: '/v1/me/profile',
   tags: ['Users'],
   summary: 'Update authenticated caller study profile',
-  middleware: [requireAuth()] as const,
+  middleware: [requireAuth(), requireScope('profile:write')] as const,
   request: {
     body: {
       content: {

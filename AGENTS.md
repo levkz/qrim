@@ -49,12 +49,32 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 
 ---
 
+## Plan & Automation Task Markers
+
+Roadmap tasks in [`docs/plan.md`](docs/plan.md) use GitHub-style checkboxes (`- [ ]` / `- [x]`) with optional marker tags immediately after the checkbox:
+
+| Marker | Meaning | Automation Model Routing |
+|---|---|---|
+| `[difficult]` | Complex architectural, algorithmic, schema/migration, or multi-module work | Delegate via `invoke_subagent` with `Model: "pro"` |
+| `[minor]` | Small, isolated, or mechanical changes | Delegate via `invoke_subagent` with `Model: "flash"` |
+| *(untagged)* | Standard engineering task | Handle directly on the active/default model |
+| `[human]` | Discovery interviews, creator outreach, external-repo tasks, or manual ops | **Skip** in automated coding runs |
+
+When picking up work (manually or via scheduled automation):
+
+1. Check `git status` and `git diff` first; if unfinished in-progress work exists, resume and complete it before starting a new item.
+2. Cross-reference [`docs/status.md`](docs/status.md) (`## Next Up`) and select the next unchecked (`- [ ]`) non-`[human]` item in [`docs/plan.md`](docs/plan.md).
+3. Mark the item `- [x]` in [`docs/plan.md`](docs/plan.md) and update [`docs/status.md`](docs/status.md) (plus [`docs/api.md`](docs/api.md) if HTTP routes changed) **only after** all verification checks pass.
+
+---
+
 ## Verification Checklist
 
 Before finishing any code change (once Phase 0 workspace scripts exist):
 
 1. `bun run typecheck` — zero TypeScript errors across all workspaces.
 2. `bun run lint` — Biome formatting and lint rules pass with zero warnings/errors.
-3. `bun test` — unit and integration tests pass.
-4. If API contracts changed: regenerate OpenAPI spec / `@qrim/client` and verify `oasdiff` passes without unintended breaking changes.
-5. Update [`docs/status.md`](docs/status.md) (when completing a slice) and relevant documentation in `docs/` in the **same commit** as the architectural or behavioral change it describes.
+3. `bun run test` — unit and integration tests pass (`bun test packages apps/api`).
+4. If Drizzle schemas changed: run `bun run db:generate` and commit the SQL migration.
+5. If API contracts changed: run `bun run openapi:generate`, verify `oasdiff` passes without unintended breaking changes, and update [`docs/api.md`](docs/api.md).
+6. Update [`docs/status.md`](docs/status.md) (when completing a slice), [`docs/plan.md`](docs/plan.md), and relevant documentation in `docs/` in the **same commit** as the architectural or behavioral change it describes.
