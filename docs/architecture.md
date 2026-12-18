@@ -642,3 +642,4 @@ Significant architectural decisions will be recorded in `docs/adr/NNNN-<slug>.md
 | ADR-0009 | Identity strategy (**Better Auth**) & first-class bot accounts | **Decided** (§18) |
 | ADR-0010 | Sandboxed iframe exercise plugin `postMessage` v1 contract | Proposed (§13) |
 | ADR-0011 | AI gateway policy (MCP/BYOK default, low-resource provenance) | Proposed (§16) |
+| ADR-0012 | Frontend UI library & styling (**Nuxt UI v4** + Tailwind CSS v4, Reka UI for bespoke primitives) | **Decided** ([ADR-0012](./adr/0012-frontend-ui-library.md)) |

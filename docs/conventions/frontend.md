@@ -2,7 +2,7 @@
 
 > Architecture and coding standards for Qrim's frontend. Built around **thin Vue composables**, deterministic **TanStack Query cache invalidation**, **UI-only Pinia stores**, and an **IndexedDB offline review queue** so components stay clean and future local-first upgrades stay isolated.
 
-Related documents: [AGENTS.md](../../AGENTS.md) · [Global TypeScript Conventions](./typescript.md) · [System Architecture](../architecture.md)
+Related documents: [AGENTS.md](../../AGENTS.md) · [Global TypeScript Conventions](./typescript.md) · [System Architecture](../architecture.md) · [ADR-0012: Frontend UI Library](../adr/0012-frontend-ui-library.md)
 
 ---
 
@@ -19,7 +19,7 @@ Related documents: [AGENTS.md](../../AGENTS.md) · [Global TypeScript Convention
 apps/web/app/
 ├── pages/                    # Thin route views (layout + wiring composables only)
 ├── components/
-│   ├── ui/                   # Reusable headless/styled primitives (Button, Modal, Badge)
+│   ├── ui/                   # Thin Qrim wrappers over Nuxt UI v4 / Reka UI primitives
 │   ├── practice/             # Flashcard, TypingQuiz, ComposeLegend
 │   ├── courses/              # CourseTree, TheorySplitPane
 │   └── plugins/              # PluginFrame (sandboxed iframe host)
@@ -212,3 +212,15 @@ export function useDecks(filters: MaybeRefOrGetter<DeckFilters>) {
 - **Tier 2 Plugin Isolation (`<PluginFrame>`):**
   - Third-party UI/exercise plugins render **only** inside `<iframe sandbox="allow-scripts">` with strict CSP (`no allow-same-origin` unless explicitly required and verified).
   - Communicate exclusively via typed `postMessage` JSON-RPC envelopes validated with Zod schemas from `@qrim/shared`.
+
+---
+
+## 6. UI Components & Styling (Nuxt UI v4 + Tailwind CSS v4)
+
+Per [ADR-0012](../adr/0012-frontend-ui-library.md), `apps/web` uses **Nuxt UI v4 (`@nuxt/ui`)** and **Tailwind CSS v4** as its default UI system:
+
+- **Default to Nuxt UI v4** for standard application chrome, forms (with Zod validation), dialogs/drawers, command palettes, tables, and layouts—do not copy-paste vendor component libraries into `components/ui/`.
+- **Reserve `components/ui/`** for thin Qrim-specific wrappers (e.g., FSRS grading buttons, keyboard shortcut badges) and domain-agnostic helpers. Put language-learning widgets (`Flashcard`, `TypingQuiz`, `ComposeLegend`, `TheorySplitPane`) under `components/practice/` and `components/courses/`.
+- **Escape hatch:** Drop down directly to **Reka UI** (the headless primitive layer behind Nuxt UI v4) + Tailwind CSS v4 only when a bespoke interactive widget cannot be cleanly built with Nuxt UI components.
+- **Zero raw JS config:** Register Tailwind CSS v4 via `@tailwindcss/vite` in `apps/web/nuxt.config.ts` and configure design tokens (including multi-script/IPA font stacks) using CSS `@theme` directives—never create `tailwind.config.js` or `postcss.config.js`.
+- **Keep data access out of UI primitives:** Components in `components/ui/` stay purely presentational; data fetching and mutations live in `app/composables/use*.ts`.
