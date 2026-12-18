@@ -643,3 +643,5 @@ Significant architectural decisions will be recorded in `docs/adr/NNNN-<slug>.md
 | ADR-0010 | Sandboxed iframe exercise plugin `postMessage` v1 contract | Proposed (§13) |
 | ADR-0011 | AI gateway policy (MCP/BYOK default, low-resource provenance) | Proposed (§16) |
 | ADR-0012 | Frontend UI library & styling (**Nuxt UI v4** + Tailwind CSS v4, Reka UI for bespoke primitives) | **Decided** ([ADR-0012](./adr/0012-frontend-ui-library.md)) |
+| ADR-0013 | Touch-first responsive layouts with desktop keyboard shortcuts layered on top | **Decided** ([ADR-0013](./adr/0013-touch-first-keyboard-layered-ux.md)) |
+| ADR-0014 | Non-modal `TheorySplitPane` & side-by-side personal notes (inline 3-way overlays parked in `IDEA-002`) | **Decided** ([ADR-0014](./adr/0014-side-by-side-notes-and-theory-split-pane.md)) |

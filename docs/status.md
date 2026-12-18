@@ -35,17 +35,19 @@
 
 > Run `bun run pm:list` (or `bun run pm:next --agent=antigravity` / `--agent=opencode`) for real-time dependency and claim state. High-level phase goals live in [`docs/plan.md`](plan.md).
 
-1. **Phase 1 Completion (Single-Player MVP):**
-   - Auto-enroll `receptive_recall` + `productive_typed` SRS cards on deck card create/import (`enrollSrs` default `true`, plus `POST /v1/decks/{id}/enroll`) and hydrate card content in `GET /v1/loadouts/{id}/due`.
-   - CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
-   - Web UI & test foundation (`ADR-0012` Nuxt UI v4 + Tailwind CSS v4 + Vitest & `fake-indexeddb`).
-   - IndexedDB offline review queue + `ts-fsrs` local grading with intra-session `< 1 day` learning-step re-queuing (`tier:difficult`).
-   - Full `/app/**` MVP study workspace: `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend), `/app/decks` (import/export, facet filter bar, smart tags, card CRUD), and `/app/stats` (`tier:minor`).
-2. **Phase 2 Foundations (Courses & Personal Workspace):**
-   - `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
-   - `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence).
-   - `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` anchors, block-level 3-way theory overlay merge, learner-pinned custom chapters).
-   - Web TipTap MIT core editor (`VueNodeViewRenderer` directive node views) and course reader / bidirectional `Theory <-> Exercise` split-pane UI.
+1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
+   - `#1`: Auto-enroll `receptive_recall` + `productive_typed` SRS cards on deck card create/import (`enrollSrs` default `true`, plus `POST /v1/decks/{id}/enroll`) and hydrate card content in `GET /v1/loadouts/{id}/due`.
+   - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
+   - `#3`: Web UI & test foundation (`ADR-0012` Nuxt UI v4 + Tailwind CSS v4, `ADR-0013` touch-first + keyboard-layered layout, `docs/design-system.md` `@theme` tokens, Vitest & `fake-indexeddb`).
+   - `#18`: Interactive `/dev/ui-preview` 4-screen prototype (`docs/specs/01..04/` with mock French A1 data for mobile thumb-zone + desktop shortcut testing).
+   - `#4`: IndexedDB offline review queue + `ts-fsrs` local grading with intra-session `< 1 day` learning-step re-queuing (`tier:difficult`).
+   - `#5`–`#7`: Full `/app/**` MVP study workspace (`Spec 01` & `Spec 02`): `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend, `AccentScriptBar`, and non-auto-advancing `DiffFeedback`), `/app/decks`, and `/app/stats`.
+2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
+   - `#8`: `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
+   - `#9`: `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence).
+   - `#10`: `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` bookmarks, highlights, **side-by-side personal notes** per `ADR-0014`, backlinks, and personal notebook chapters — inline 3-way overlays parked in `IDEA-002`).
+   - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes.
+3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-013`) with explicit risk factors and unlock triggers.
 
 ---
 

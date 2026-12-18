@@ -2,7 +2,15 @@
 
 > An open-source, community-built platform combining structured language courses, spaced-repetition mastery, personal study notes, and GitHub-style collaboration—with first-class support for less-taught languages and their communities.
 
-Related documents: [System Architecture](./architecture.md) · [Feature Catalog](./features.md) · [Execution & Validation Plan](./plan.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+Related documents: [System Architecture](./architecture.md) · [Design System](./design-system.md) · [Screen Specs](./specs/README.md) · [Execution & Validation Plan](./plan.md) · [Parked Ideas & Risk Registry](./ideas/README.md) · [Feature Catalog](./features.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+
+> **v1 Focus vs. Long-Term Horizon:** This document captures Qrim's full north-star vision. For **v1**, Qrim ships a ruthlessly focused, **mobile-ready single-player & pilot-course experience**:
+> 1. **Core Study Loop:** Touch-first + keyboard-enhanced FSRS-6 reviews, synonym/typo-aware typed recall, quick-tap mobile fallbacks, and accent compose (`e/` → `é`).
+> 2. **Bidirectional Theory ↔ Practice:** Jump from any missed exercise straight to the explaining grammar rule (`"Why?"` split-pane / bottom sheet), and launch targeted drills from any chapter (`"Practice this"`).
+> 3. **Conflict-Free Personal Workspace:** Bookmarks, personal notes sitting **beside** canonical text (`ADR-0014`), saved Loadouts, and full JSON/CSV/Markdown export.
+> 4. **One Curated Pilot Course (French A1):** Authored as clean Markdown + YAML under the hood, rendered in an effortless editorial web UI with zero Git/YAML complexity exposed to learners.
+>
+> High-complexity post-v1 bets (visual course IDE, inline 3-way overlays, Git PR workflows, public 3rd-party/self-hosted ecosystems, sandboxed plugins, paid marketplace, community moderation/CARE spaces, AI/MCP, and pronunciation DSP) are preserved with explicit risk factors and unlock triggers in **[`docs/ideas/`](./ideas/README.md)**.
 
 ---
 
@@ -25,8 +33,8 @@ Qrim is an **all-in-one, open-source language learning platform** where:
 
 1. **Structured courses and spaced repetition live in one graph.** Every exercise links bidirectionally to grammar/phonology theory nodes and a shared community lexicon.
 2. **Courses are developed like open-source software.** Public projects support forks, issues, diffs, pull requests, maintainers, and licensing—alongside an optional marketplace where creators can offer courses for free or sell paid courses.
-3. **Learners own their workspace and data.** Study sessions allow bookmarks, linked notes, local edits (overlays) to theory, custom chapters, one-click deck **loadouts**, and complete export of cards and review logs.
-4. **Everything is API-first and extensible.** The backend exposes a strict, documented contract so third-party clients (web, mobile, terminal apps like `crds`, AI agents) and sandboxed plugins share the exact same platform capabilities.
+3. **Learners own their workspace and data.** Study sessions allow bookmarks, personal notes anchored beside canonical blocks (`ADR-0014`), custom notebook pages, one-click deck **loadouts**, and complete export of cards and review logs.
+4. **Clean contract-first architecture.** The backend maintains a strict internal OpenAPI 3.1 boundary powering the first-party responsive web/PWA and future official mobile app (while public 3rd-party clients, self-hosting federation, and sandboxed plugins remain parked in [`IDEA-004`](./ideas/IDEA-004-public-api-self-hosting-and-third-party-clients.md) & [`IDEA-005`](./ideas/IDEA-005-sandboxed-plugin-runtime.md) until core UX retention is proven).
 5. **Less-popular languages are first-class citizens.** Varieties, scripts, custom keyboard compose mappings, and cultural stewardship are modeled natively rather than treated as edge cases.
 
 ---

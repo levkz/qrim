@@ -14,9 +14,10 @@ coverage/
 .env.local
 .env.*.local
 
-# IDE
+# IDE & Local Markdown Vault
 .vscode/
 .idea/
+.obsidian/
 
 # Agent Worktrees
 .worktrees/

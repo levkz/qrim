@@ -2,7 +2,7 @@
 
 > Architecture and coding standards for Qrim's frontend. Built around **thin Vue composables**, deterministic **TanStack Query cache invalidation**, **UI-only Pinia stores**, and an **IndexedDB offline review queue** so components stay clean and future local-first upgrades stay isolated.
 
-Related documents: [AGENTS.md](../../AGENTS.md) · [Global TypeScript Conventions](./typescript.md) · [System Architecture](../architecture.md) · [ADR-0012: Frontend UI Library](../adr/0012-frontend-ui-library.md)
+Related documents: [AGENTS.md](../../AGENTS.md) · [Global TypeScript Conventions](./typescript.md) · [Design System](../design-system.md) · [Screen Specs](../specs/README.md) · [ADR-0012: UI Library](../adr/0012-frontend-ui-library.md) · [ADR-0013: Touch-First + Keyboard UX](../adr/0013-touch-first-keyboard-layered-ux.md) · [ADR-0014: Side-by-Side Notes & Split-Pane](../adr/0014-side-by-side-notes-and-theory-split-pane.md)
 
 ---
 
@@ -104,7 +104,7 @@ Configure global TanStack Query defaults in `app/plugins/vue-query.ts`:
 | `updateDeck` / `addCardToDeck` | Yes on title/tags (rollback on error) | `queryKeys.decks.detail(deckId)`, `queryKeys.decks.lists()` |
 | `saveLoadout` | No | `queryKeys.loadouts.list()`, `queryKeys.loadouts.due(loadoutId)` |
 | `submitReviewBatch` | **Yes** (advance local session immediately via IndexedDB + `ts-fsrs`) | `queryKeys.loadouts.all`, `queryKeys.reviews.all`, `queryKeys.decks.lists()` |
-| `upsertNote` / `saveOverlay` | Yes (instant local editor feedback) | `queryKeys.notes.byTarget(targetId)` |
+| `upsertNote` / `deleteNote` | Yes (instant local `SideNoteCard` feedback) | `queryKeys.notes.byTarget(targetId)` |
 
 **Optimistic update rule:** Whenever `onMutate` patches the cache optimistically, it **must** call `cancelQueries`, snapshot `previous`, and restore `previous` in `onError`, then `invalidateQueries` in `onSettled`.
 
@@ -203,15 +203,12 @@ export function useDecks(filters: MaybeRefOrGetter<DeckFilters>) {
 
 ---
 
-## 5. Keyboard Shortcuts, TipTap & Plugin Isolation
+## 5. Touch-First + Keyboard-Layered Ergonomics & TipTap
 
-- **Keyboard-first ergonomics (`app/lib/shortcuts.ts`):** Preserve `crds`'s fast keyboard flow (`a/h/g/e` grades, `Ctrl+P` compose toggle, `Ctrl+/` theory drawer). Global shortcuts must automatically yield when focus is inside `<input>`, `<textarea>`, or `.ProseMirror` (unless explicitly marked `allowInInput`, such as `Ctrl+P` or `Escape`).
-- **TipTap (MIT core) in `app/editor/`:**
+- **Touch-first layouts + layered keyboard shortcuts (`ADR-0013`, `app/lib/shortcuts.ts`):** Design mobile-ready thumb zones (`>= 44x44px` hit areas, bottom action docks, tappable `AccentScriptBar`, bottom-sheet drawers on `< 1024px`) first, then layer desktop shortcuts (`1-4` / `a/h/g/e` grades, `Ctrl+P` compose toggle, `Ctrl+/` `TheorySplitPane`) on top with `hidden md:inline-flex` `<kbd>` hints. Global shortcuts must yield when focus is inside `<input>`, `<textarea>`, or `.ProseMirror` (unless `allowInInput: true`, such as `Ctrl+P`, `Ctrl+/`, or `Escape`).
+- **TipTap (MIT core) in `app/editor/` (`ADR-0014`):**
   - Use **strictly MIT extensions** (never `@tiptap-pro/*`).
-  - Custom interactive blocks (`:word`, `:theory`, `::audio`, `:::exercise`) use `VueNodeViewRenderer` and serialize cleanly to/from Extended Markdown via `@qrim/markdown`.
-- **Tier 2 Plugin Isolation (`<PluginFrame>`):**
-  - Third-party UI/exercise plugins render **only** inside `<iframe sandbox="allow-scripts">` with strict CSP (`no allow-same-origin` unless explicitly required and verified).
-  - Communicate exclusively via typed `postMessage` JSON-RPC envelopes validated with Zod schemas from `@qrim/shared`.
+  - Canonical course blocks render read-only via `QrimDocumentRenderer` (`:word`, `:theory`, `::audio`, `:::exercise`) hiding raw Markdown/YAML from learners; personal notes sit **beside** canonical blocks in `SideNoteCard` (inline canonical overlays & Tier 2 `<iframe>` plugins are parked in `docs/ideas/IDEA-002` & `IDEA-005`).
 
 ---
 

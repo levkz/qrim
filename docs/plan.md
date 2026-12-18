@@ -2,7 +2,7 @@
 
 > Phased roadmap combining early market validation with incremental engineering delivery—starting from a working single-player tool before expanding into courses, community collaboration, plugins, and a marketplace.
 
-Related documents: [Product Vision](./vision.md) · [System Architecture](./architecture.md) · [Feature Catalog](./features.md) · [Project Status](./status.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+Related documents: [Product Vision](./vision.md) · [Design System](./design-system.md) · [Screen Specs](./specs/README.md) · [Parked Ideas & Risk Registry (`docs/ideas/`)](./ideas/README.md) · [System Architecture](./architecture.md) · [Project Status](./status.md)
 
 > **Hybrid Roadmap & Agent Queue (see [`AGENTS.md`](../AGENTS.md#hybrid-roadmap--automated-agent-workflow-scriptspmts)):**
 > This document tracks **Phases (`P0`–`P7`), validation hypotheses, and Epics**. Atomic, single-PR engineering slices live in **[GitHub Issues](https://github.com/levkz/qrim/issues) + GitHub Projects v2 (`Qrim Agent Roadmap`)** (`bun run pm:list`) using strict tier routing:
@@ -19,14 +19,9 @@ Related documents: [Product Vision](./vision.md) · [System Architecture](./arch
 
 ```mermaid
 flowchart LR
-    P0["Phase 0: Validation & Foundations"] --> P1["Phase 1: Single-Player MVP"]
-    P1 --> P2["Phase 2: Courses & Personal Workspace"]
-    P2 --> P3["Phase 3: Community & Connectors"]
-    P3 --> P4["Phase 4: AI Assistant & MCP"]
-    P3 --> P5["Phase 5: Plugin Runtime"]
-    P4 --> P6["Phase 6: Marketplace"]
-    P5 --> P6
-    P6 --> P7["Phase 7: Pronunciation Lab & Input Library"]
+    P0["Phase 0: Validation & Foundations"] --> P1["Phase 1: Core Study Loop (Touch + Keyboard)"]
+    P1 --> P2["Phase 2: Bidirectional Theory, Side Notes & Pilot Course"]
+    P2 -.->|"Unlock Triggers Met"| Ideas["Parked Horizon (docs/ideas/ IDEA-001..013)"]
 ```
 
 ---
@@ -98,12 +93,13 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [ ] [minor] `decks` / `exporters` follow-up: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` *(Anki `.apkg` deferred post-Phase 1)*.
 - **Frontend & SDK:**
   - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
-  - [ ] Web UI & test foundation (`ADR-0012`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), `<UApp>` workspace layout, and **Vitest + `fake-indexeddb`** composable test harness.
+  - [ ] Web UI & test foundation (`ADR-0012`, `ADR-0013`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), touch-first + keyboard-layered `<UApp>` layout, and **Vitest + `fake-indexeddb`** test harness.
+  - [ ] Interactive UI prototype (`/dev/ui-preview`): static/mocked French A1 walkthrough of all 4 core v1 screens (`docs/specs/01..04/`) to validate mobile thumb zones and desktop keyboard flow early.
   - [ ] [difficult] Web offline review queue: IndexedDB `active_cards` + `pending_reviews` queue, local `ts-fsrs` grading with **intra-session `< 1 day` learning-step re-queuing**, and idempotent `POST /v1/reviews/batch` sync flusher behind TanStack Query (`queryKeys`).
-  - [ ] Web study workspace (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`): Today launcher, Loadouts CRUD manager, and keyboard-first 4-grade flashcard session UI (`Space` flip, `1-4` / `a/h/g/e` grade).
-  - [ ] [difficult] Web typing quiz (`/app/study/[loadoutId]`): shared synonym + Levenshtein + `strict`/`approximate` accent-mode grading (`@qrim/shared`) with `@qrim/input-mapping` live compose legend and `Ctrl+P` toggle.
+  - [ ] Web study workspace (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `Spec 01` & `Spec 02`): Today launcher, Loadouts CRUD manager, and touch-first + keyboard-enhanced 4-grade flashcard session UI (`Space` flip, `1-4` / `a/h/g/e` grade).
+  - [ ] [difficult] Web typing quiz (`/app/study/[loadoutId]`, `Spec 02`): shared synonym + Levenshtein + `strict`/`approximate` accent-mode grading (`@qrim/shared`), `@qrim/input-mapping` live compose legend (`Ctrl+P`), touch `AccentScriptBar` + mobile flip fallback, and non-auto-advancing `DiffFeedback`.
   - [ ] [minor] Web decks manager & stats (`/app/decks`, `/app/decks/[id]`, `/app/stats`): `crds` YAML & CSV import/export UI, card CRUD, multi-facet + Smart Tag filter bar, SRS retention/queue stats, and one-click portability exports.
-  - [ ] [human] *Stretch goal (external `crds` repo):* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
+  - *(Parked in [`IDEA-004`](./ideas/IDEA-004-public-api-self-hosting-and-third-party-clients.md): external `crds` Go TUI client sync & public 3rd-party client ecosystem.)*
 
 **Phase 1 Exit Criteria:**
 - Author completely replaces `crds` with Qrim for daily language reviews.
@@ -120,69 +116,34 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [ ] CEFR can-do course tree tracking *covered* (lesson walkthrough + inline exercises attempted) vs. *demonstrated* (`>= 80%` linked SRS items reaching FSRS `review` state with `stability >= 3d` or next-day recall `>= Good`) competence.
   - [ ] Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes via `Ctrl+/`; `Practice this` launcher from theory pages).
   - [ ] Cloze exercises, scaffolding ladder (MC → word bank → typed), prompt-first corrective feedback, and on-screen accent/script bar.
-- **Personal Workspace:**
-  - [ ] [difficult] **TipTap (MIT core)** ProseMirror editor (`ADR-0007`) with `VueNodeViewRenderer` custom directive views (`:word`, `:theory`, `::audio`, `:::exercise`) round-tripping through `@qrim/markdown`.
-  - [ ] [difficult] Anchored bookmarks, highlights, and bidirectional backlinked notes (`{#block-id}` primary + W3C Web Annotation `TextQuoteSelector` fallback).
-  - [ ] [difficult] **Local theory overlays** with block-level 3-way merge keyed by `{#block-id}` on upstream course updates + **own chapters** pinned into course outlines.
+- **Personal Workspace (Conflict-Free Side-by-Side Model per `ADR-0014`):**
+  - [ ] [difficult] **TipTap (MIT core)** personal note editor (`QrimEditor`) & clean block-anchored course renderer (`QrimDocumentRenderer`, hiding raw Markdown/YAML from learners) round-tripping through `@qrim/markdown`.
+  - [ ] [difficult] Anchored bookmarks, highlights, **side-by-side personal notes (`SideNoteCard` sitting beside canonical `{#block-id}` blocks + `TextQuoteSelector` fallback)**, bidirectional backlinks, and standalone personal notebook chapters. *(Inline canonical theory overlays & 3-way merge parked in [`IDEA-002`](./ideas/IDEA-002-inline-theory-overlays-3way-merge.md).)*
 - **Content Milestone:**
-  - [ ] [human] Publish the pilot A1 course(s) co-created with Phase 0 partner creators. *(Optional showcase: embed a lightweight static IPA/vowel-chart widget for the pilot language.)*
+  - [ ] [human] Publish the pilot French A1 course authored as Markdown + YAML under the hood and rendered cleanly in `/app/courses/[slug]`.
 
-**Phase 2 Exit Criteria:**
-- At least 1–2 complete A1 pilot courses published and actively studied by ≥50 learners using notes, overlays, and bidirectional theory navigation.
-
----
-
-## 5. Phase 3: Community & Open Corpora
-
-**Goal:** Unlock GitHub-style open-source collaboration, quality scoring, and low-resource corpus bootstrapping.
-
-- [ ] [difficult] **Git Collaboration:** Import public Git course repositories via URL + webhooks; in-app "Suggest Edit" and "Propose Upstream" flows opening real PRs/Change Requests with line diffs; discussions per lesson/unit.
-- [ ] [difficult] **Lexicon Collaboration:** Database-native suggested edits, up/down voting on translations & examples, per-language scoped reputation, Discourse-style trust levels (`TL0–TL3`), native-speaker verification, and moderation queues.
-- [ ] [minor] **First-Class Bot Accounts:** Scoped tokens, owner attribution, and rate limits.
-- [ ] [difficult] **Open Corpus Connectors:** Attribution-preserving importers for Wikidata Lexemes, Wiktionary (`kaikki.org`), Tatoeba, Lingua Libre, and Mozilla Common Voice.
-- [ ] [difficult] **Advanced Practice & Motivation:** Interleaved contrast sets, retention dashboard, FSRS-6 per-user parameter optimizer (`≥ 1,000` reviews), easy days, error journal, weekly competence goals, gentle grace-day streaks, peer-correction feed, and CARE access-controlled community spaces.
-
-**Phase 3 Exit Criteria:**
-- External community contributors submit and merge ≥20 accepted course PRs or ≥200 reviewed lexicon edits per month without founder intervention.
+**Phase 2 (v1 Complete) Exit Criteria:**
+- At least 1 complete French A1 pilot course published and actively studied on both desktop and mobile viewports by ≥50 learners using side-by-side notes and bidirectional `Theory ↔ Practice` navigation.
 
 ---
 
-## 6. Phase 4: AI Assistant & MCP
+## 5. Parked Post-v1 Horizon (`docs/ideas/`)
 
-**Goal:** Add high-leverage AI assistance with strict provenance and zero runaway token subsidies.
+To prevent scope creep from stalling v1, all former **Phases 3–7** capabilities (plus inline 3-way overlays, visual WYSIWYG course builder, and public 3rd-party/self-hosted ecosystems) are preserved with full architectural notes, **Risk Levels**, **Risk Factors**, and explicit **Unlock Triggers** in **[`docs/ideas/README.md`](./ideas/README.md)**:
 
-- [ ] [difficult] **MCP Server first:** Expose Qrim's lexicon, decks, courses, and loadouts via Model Context Protocol so learners use existing Claude/Gemini/IDE agents at zero platform inference cost.
-- [ ] [difficult] **AI Gateway (BYOK + Ollama):** Encrypted/session-forwarded user API keys and local Ollama endpoints supporting in-app chat to search theory/lexicon (`pgvector` + `pg_trgm` RAG), assemble loadouts, and generate schema-validated interactive exercises.
-- [ ] **Lexicon Gap-Filling:** On-demand AI example generation cached in the lexicon with `unverified_ai` badges routed to community review—**disabled by default for Tier 0–2 low-resource languages**.
-
----
-
-## 7. Phase 5: Plugin Runtime
-
-**Goal:** Empower creators to build custom interactive exercises and language-specific tooling safely.
-
-- [ ] **Tier 1 Declarative Blocks:** Schema-validated JSON content blocks inside lessons.
-- [ ] [difficult] **Tier 2 Sandboxed UI / Exercise Plugins:** Web Components in sandboxed `<iframe>`s communicating via versioned `postMessage` JSON-RPC (`ExercisePlugin` v1). Dogfood the contract by migrating at least one built-in exercise type onto it.
-- [ ] [difficult] **Tier 3 Server WASM Plugins (WebAssembly / Extism):** Capability-gated tokenizers, lemmatizers, transliterators, custom answer graders, and alternative SRS schedulers (SM-2/Leitner).
-
----
-
-## 8. Phase 6: Marketplace
-
-**Goal:** Enable sustainable creator income and platform hosting revenue once content and community loops are healthy.
-
-- [ ] Free, pay-what-you-want, and paid course/plugin listings with free unit previews and verified learner reviews.
-- [ ] Private course repository / bundle entitlement gating.
-- [ ] [difficult] Payment integration (Merchant of Record or Stripe Connect, per open decision), automated creator payouts, and optional Qrim Cloud hosted sync/AI tier.
-
----
-
-## 9. Phase 7: Pronunciation Lab & Extensive Input Library
-
-**Goal:** Complete the all-in-one acquisition loop for intermediate learners and phonetic mastery.
-
-- [ ] [difficult] **Pronunciation Lab:** Full per-language phoneme inventory pages, interactive vowel trapezoid + parametric sagittal mouth SVG, WebAudio formant vowel synthesis, **HVPT minimal-pair trainer** powered by multi-speaker community audio (`≥4–6` talkers), record-and-compare pitch/DTW overlays, shadowing mode, and optional ASR/GOP confidence-hint plugins.
-- [ ] [difficult] **Input Library:** Graded reader and listening player with known-word vocabulary tracking, `95% / 98%` coverage badges, sentence looping, pitch-preserving speed control, dictation diffs, and `i+1` sentence mining.
+- **[`IDEA-001`](./ideas/IDEA-001-visual-course-builder.md)** — Visual Course Builder (hiding Markdown/YAML for non-technical teachers) · *Risk: High*
+- **[`IDEA-002`](./ideas/IDEA-002-inline-theory-overlays-3way-merge.md)** — Inline Local Theory Overlays & 3-Way Merge · *Risk: High*
+- **[`IDEA-003`](./ideas/IDEA-003-github-style-course-prs-and-forks.md)** — GitHub-Style Course Forks, Diffs & In-App Pull Requests · *Risk: High*
+- **[`IDEA-004`](./ideas/IDEA-004-public-api-self-hosting-and-third-party-clients.md)** — Public 3rd-Party Client Ecosystem, `crds` Sync & Self-Hosting · *Risk: High*
+- **[`IDEA-005`](./ideas/IDEA-005-sandboxed-plugin-runtime.md)** — Sandboxed Plugin Runtime (`<iframe>` + Extism WASM) & Verification Pipeline · *Risk: Very High*
+- **[`IDEA-006`](./ideas/IDEA-006-paid-course-and-plugin-marketplace.md)** — Paid Course & Plugin Marketplace · *Risk: High*
+- **[`IDEA-007`](./ideas/IDEA-007-community-lexicon-voting-trust-levels-and-care.md)** — Community Lexicon Voting, Per-Language Trust Levels (`TL0–TL3`) & CARE Spaces · *Risk: Medium*
+- **[`IDEA-008`](./ideas/IDEA-008-open-corpus-connectors.md)** — Open Corpus Connectors (Wikidata, Wiktionary, Tatoeba, Lingua Libre, Common Voice) · *Risk: Medium*
+- **[`IDEA-009`](./ideas/IDEA-009-ai-assistant-mcp-and-gap-filling.md)** — AI Assistant, MCP Server & Provenance-Badged Gap-Filling · *Risk: Medium*
+- **[`IDEA-010`](./ideas/IDEA-010-pronunciation-lab-and-articulatory-tools.md)** — Pronunciation Lab (IPA, Sagittal SVG, Formant Synthesis, HVPT, Pitch/DTW) · *Risk: High*
+- **[`IDEA-011`](./ideas/IDEA-011-extensive-input-reader-and-listening-player.md)** — Extensive Input Graded Reader (`95%/98%` coverage) & Pitch-Safe Player · *Risk: Medium*
+- **[`IDEA-012`](./ideas/IDEA-012-advanced-srs-optimizer-and-gentle-motivation.md)** — Per-User FSRS-6 Optimizer Jobs, Easy Days, Error Journal & Shared Mems · *Risk: Medium*
+- **[`IDEA-013`](./ideas/IDEA-013-horizon-explorations.md)** — Horizon Explorations (Browser Extension, Tandems, Live Rooms, Bots, Federation) · *Risk: Very High*
 
 ---
 

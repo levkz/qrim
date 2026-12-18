@@ -1,0 +1,18 @@
+filters:
+  and:
+    - file.inFolder("ideas")
+    - file.ext == "md"
+    - file.name != "README"
+views:
+  - type: table
+    name: Parked Ideas & Risk Registry
+    order:
+      - id
+      - title
+      - status
+      - risk
+      - unlock_trigger
+      - origin_phase
+    sort:
+      - property: id
+        direction: ASC

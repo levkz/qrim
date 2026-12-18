@@ -2,12 +2,11 @@
 
 > Comprehensive catalog of Qrim's planned capabilities organized by domain, grounded in second-language acquisition evidence and linked to the delivery roadmap.
 
-Related documents: [Product Vision](./vision.md) · [System Architecture](./architecture.md) · [Execution & Validation Plan](./plan.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
+Related documents: [Product Vision](./vision.md) · [Parked Ideas & Risk Registry (`docs/ideas/`)](./ideas/README.md) · [Design System](./design-system.md) · [Screen Specs](./specs/README.md) · [Execution & Validation Plan](./plan.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
 
-**Phase mapping to [Execution Plan](./plan.md):**
-- **MVP** — Phase 1 (Single-player core) & Phase 2 (Courses + personal workspace)
-- **v1** — Phase 3 (Community), Phase 4 (AI), Phase 5 (Plugins), Phase 6 (Marketplace)
-- **Later** — Phase 7 (Pronunciation lab & extensive input library) and post-v1 expansions
+**Scope mapping to [Execution Plan](./plan.md) & [Parked Ideas (`docs/ideas/`)](./ideas/README.md):**
+- **v1 MVP (`P1`–`P2`)** — Mobile-ready core study loop, bidirectional `Theory ↔ Practice` split-pane, conflict-free side-by-side personal notes, loadouts, full export, and 1 pilot course.
+- **Parked (`IDEA-001`..`IDEA-013`)** — Post-v1 capabilities preserved in [`docs/ideas/`](./ideas/README.md) with explicit risk factors and unlock triggers (strictly out of scope for active v1 coding runs).
 
 ---
 
@@ -35,9 +34,9 @@ Related documents: [Product Vision](./vision.md) · [System Architecture](./arch
 | F18 | CEFR can-do course tree (covered vs demonstrated) | Courses & Theory | MVP (P2) | P0 | Med–High |
 | F19 | Bidirectional theory ↔ exercise navigation & split view | Courses & Theory | MVP (P2) | P0 | High |
 | F20 | Scaffolded lesson pattern & cultural notes | Courses & Theory | MVP (P2) | P1 | Med–High |
-| F21 | Anchored bookmarks, highlights, & backlinked notes | Personal Workspace | MVP (P2) | P0 | Low–Med |
-| F22 | Local theory overlays (3-way merge) & own chapters | Personal Workspace | MVP (P2) | P0 | N/A |
-| F23 | "Propose upstream" PR bridge & Markdown export | Personal Workspace | v1 (P3) | P1 | N/A |
+| F21 | Anchored bookmarks, highlights, & side-by-side notes | Personal Workspace | MVP (P2, `ADR-0014`) | P0 | Low–Med |
+| F22 | Personal notebook chapters *(inline 3-way overlays parked in `IDEA-002`)* | Personal Workspace | MVP (P2) / Parked (`IDEA-002`) | P1 | N/A |
+| F23 | "Propose upstream" PR bridge & Markdown export | Personal Workspace | Parked (`IDEA-003`) | P1 | N/A |
 | F24 | Error journal with self-explanation prompts | Personal Workspace | v1 (P3) | P2 | Med |
 | F25 | Layered keystroke compose mappings (`e/` → `é`) | Input & Keyboards | MVP (P1) | P0 | N/A |
 | F26 | On-screen accent/script bar & transliteration | Input & Keyboards | MVP (P2) → v1 | P1 | Med |
