@@ -1,18 +1,20 @@
 # Qrim Project Status
 
-> Living handoff tracker: current implementation state, passing checks, and exact next slice. Update this file whenever a slice lands.
+> Living handoff tracker: current implementation state, passing checks, and active GitHub Issues / Projects v2 queue. Update this file whenever a slice lands.
 
-- **Branch / Release Model:** Trunk-based continuous release on `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md#5-branching--release-workflow))
+- **Branch / Release Model:** Trunk-based continuous release on `main` via CI-gated squash PRs (see [CONTRIBUTING.md](../CONTRIBUTING.md#6-branching--release-workflow))
 - **Latest Tag:** `v0.1.0-alpha.1`
 - **Repository:** https://github.com/levkz/qrim
+- **Active Task Queue:** [GitHub Issues](https://github.com/levkz/qrim/issues) · `bun run pm:list`
 
 ---
 
 ## Completed
 
 - **Phase 0 (Foundations):**
-  - Bun TypeScript monorepo (`apps/api`, `apps/web`, `packages/{shared,input-mapping,markdown,client}`), strict `tsconfig.base.json` (zero raw JS), Biome lint/format, `docker-compose.yml` (`pgvector/pgvector:pg17` + `rustfs/rustfs:latest`), GitHub Actions CI (`openapi:generate`, `typecheck`, `lint`, `test`, `oasdiff`).
-  - Licensing (`ADR-0001`): `AGPL-3.0-or-later` (`apps/*`), `MIT` (`packages/*`), `CC BY-SA 4.0` (default community content), plus `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `docs/adr/0000-template.md`.
+  - Bun TypeScript monorepo (`apps/api`, `apps/web`, `packages/{shared,input-mapping,markdown,client}`, `scripts/`), strict `tsconfig.base.json` (zero raw JS), Biome lint/format, `docker-compose.yml` (`pgvector/pgvector:pg17` + `rustfs/rustfs:latest`), GitHub Actions CI (`openapi:generate`, `db:migrate`, `typecheck`, `lint`, `test` against `pgvector:pg17`, `oasdiff`).
+  - Licensing (`ADR-0001`): `AGPL-3.0-or-later` (`apps/*`), `MIT` (`packages/*`), `CC BY-SA 4.0` (default community content), plus `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `docs/adr/0000-template.md`, and `ADR-0012` (Nuxt UI v4 + Tailwind CSS v4).
+  - Automated multi-agent PM & verification harness (`scripts/pm.ts`, `scripts/verify.ts`, `.github/ISSUE_TEMPLATE/agent-task.yml`) supporting isolated `.worktrees/issue-<N>` execution, dependency DAG checking (`Blocked by: #N`), GitHub Projects v2 sync, and CI-gated squash auto-merge.
 - **Phase 1, Slice 1 (`identity` + `users`):**
   - Better Auth `identity` module (`users`, `sessions`, `accounts`, `verifications`) and `users` module (`user_profiles`, `GET /v1/me`, `PATCH /v1/me/profile`, `user.profile_updated` transactional `outbox_events`), Drizzle migrations `0000` & `0001`.
   - OpenAPI 3.1 emission (`apps/api/openapi.json`) and generated `@qrim/client` SDK.
@@ -20,29 +22,34 @@
 - **Phase 1, Slice 2 (`lexicon`-lite + `decks`/facets + `input` + `crds` importer):**
   - `input` module: `GET /v1/input-mappings` layered resolution backed by `@qrim/input-mapping` with `ETag` / `304` and `Cache-Control`.
   - `lexicon`-lite module: `languages` (with `variety` + `script` + NFC normalization), `concepts`, `lexemes`, `forms`, `senses`, `examples`, `example_senses`, and `pronunciations`, plus `/v1/lexicon/*` routes and `lexicon.lexeme_created` outbox events.
-  - `decks` & typed facets: `decks`, `deck_cards`, materialized `deck_facets`, `smart_tags` (boolean query parser & AST evaluator in `@qrim/shared`), and `POST /v1/decks/import/crds` (`crds` YAML importer with `mang[er/ez]` and `petit(e)` variant expansion).
-  - Drizzle migration `0002_lowly_dormammu.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
-- **Phase 1, Slice 3 (`srs` + `loadouts`):**
-  - `srs` module: FSRS-6 (`ts-fsrs@6.0.1`, 21-parameter DSR model) scheduler + `fsrs-rs` WASM optimizer adapter, direction-separated `cards`, timezone/day-cutoff sibling burying, append-only `review_log`, `/v1/srs/*` & `/v1/reviews*` OpenAPI routes (including idempotent `POST /v1/reviews/batch`), Drizzle migration `0003_abandoned_sway.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
-  - `loadouts` module: saved training presets (`loadouts` table, slug/UUID lookup, smart-tag & facet filtering, `maxNew`/`maxReviews` caps, contrast interleaving), built-in `"Today"` auto-loadout (`/v1/loadouts/today`, `/v1/loadouts/{id}/due`), Drizzle migration `0004_neat_green_goblin.sql`, updated `apps/api/openapi.json`, and regenerated `@qrim/client` SDK.
-- **Phase 1, Slice 3+ (`identity` follow-up — OAuth + Scoped PATs):**
-  - Better Auth `socialProviders` wiring (`github`, `google` via `GITHUB_CLIENT_ID`/`SECRET` and `GOOGLE_CLIENT_ID`/`SECRET`) + `bearer()` plugin, plus `GET /v1/auth/providers`.
-  - Scoped Personal Access Tokens (`personal_access_tokens` table, Drizzle migration `0005_nosy_solo.sql`, `qrim_pat_` SHA-256 hashed tokens, `requireScope(...)` enforcement across `/v1/*`, `/v1/me/tokens*` CRUD, and `identity.pat_created` / `identity.pat_revoked` outbox events).
-- **Verified Baseline:** `bun run typecheck` (6 workspaces), `bun run lint` (Biome, 119 files), and 85 unit/app tests across 15 files pass (live-Postgres `routes.int.test.ts` requires `docker compose up -d && bun run db:migrate`).
+  - `decks` & typed facets: `decks`, `deck_cards`, materialized `deck_facets`, `smart_tags` (boolean query parser & AST evaluator in `@qrim/shared`), and `POST /v1/decks/import/crds` (`crds` YAML importer with `mang[er/ez]` and `petit(e)` variant expansion), Drizzle migration `0002_lowly_dormammu.sql`.
+- **Phase 1, Slice 3 (`srs` + `loadouts`) & `identity` Follow-Up (OAuth + Scoped PATs):**
+  - `srs` module: FSRS-6 (`ts-fsrs@6.0.1`, 21-parameter DSR model) scheduler + `fsrs-rs` WASM optimizer adapter, direction-separated `cards`, timezone/day-cutoff sibling burying, append-only `review_log`, `/v1/srs/*` & `/v1/reviews*` OpenAPI routes (including idempotent `POST /v1/reviews/batch`), Drizzle migration `0003_abandoned_sway.sql`.
+  - `loadouts` module: saved training presets (`loadouts` table, slug/UUID lookup, smart-tag & facet filtering, `maxNew`/`maxReviews` caps, contrast interleaving), built-in `"Today"` auto-loadout (`/v1/loadouts/today`, `/v1/loadouts/{id}/due`), Drizzle migration `0004_neat_green_goblin.sql`.
+  - `identity` follow-up: Better Auth `socialProviders` (`github`, `google`) + `GET /v1/auth/providers`, scoped Personal Access Tokens (`personal_access_tokens`, Drizzle migration `0005_nosy_solo.sql`, `qrim_pat_*` SHA-256 hashed tokens, `requireScope(...)` middleware, `/v1/me/tokens*` CRUD).
+- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint` across 124 files, and 92 unit + live-Postgres integration tests across 17 files).
 
 ---
 
-## Next Up: Phase 1, Slice 3+
+## Next Up: Atomic Rolling Queue (GitHub Issues & Projects v2)
 
-> See [`docs/plan.md`](plan.md) for full task markers (`[difficult]`, `[minor]`, untagged, `[human]`) and [`AGENTS.md`](../AGENTS.md#plan--automation-task-markers) for automation handoff rules.
+> Run `bun run pm:list` (or `bun run pm:next --agent=antigravity` / `--agent=opencode`) for real-time dependency and claim state. High-level phase goals live in [`docs/plan.md`](plan.md).
 
-- `decks` / `exporters` follow-up (`[minor]`): CSV deck import and full JSON / Markdown / `review_log` export endpoints.
-- Web Slice 3+ (`apps/web`): IndexedDB offline review queue (`[difficult]`), `/app/**` flashcard session + loadout launcher, typing quiz (`[difficult]`), and faceted search / retention stats (`[minor]`).
+1. **Phase 1 Completion (Single-Player MVP):**
+   - Auto-enroll `receptive_recall` + `productive_typed` SRS cards on deck card create/import (`enrollSrs` default `true`, plus `POST /v1/decks/{id}/enroll`) and hydrate card content in `GET /v1/loadouts/{id}/due`.
+   - CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
+   - Web UI & test foundation (`ADR-0012` Nuxt UI v4 + Tailwind CSS v4 + Vitest & `fake-indexeddb`).
+   - IndexedDB offline review queue + `ts-fsrs` local grading with intra-session `< 1 day` learning-step re-queuing (`tier:difficult`).
+   - Full `/app/**` MVP study workspace: `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend), `/app/decks` (import/export, facet filter bar, smart tags, card CRUD), and `/app/stats` (`tier:minor`).
+2. **Phase 2 Foundations (Courses & Personal Workspace):**
+   - `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
+   - `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence).
+   - `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` anchors, block-level 3-way theory overlay merge, learner-pinned custom chapters).
+   - Web TipTap MIT core editor (`VueNodeViewRenderer` directive node views) and course reader / bidirectional `Theory <-> Exercise` split-pane UI.
 
 ---
 
 ## Local Dev Gotchas
 
-- Start Postgres + RustFS S3 before running integration tests: `docker compose up -d`.
-- Copy `.env.example` to `.env` and export variables before running `bun run db:migrate` or `bun run test` (`set -a && source .env && set +a`).
-- Run `bun run openapi:generate` after any Hono OpenAPI route change so `@qrim/client` stays in sync.
+- `bun run verify` automatically loads `.env` (falling back to `.env.example` local defaults), starts `docker compose up -d postgres` if port `5432` is closed, applies Drizzle migrations, regenerates OpenAPI + `@qrim/client`, and runs `typecheck`, `lint`, and all tests.
+- To enable or re-sync the **Qrim Agent Roadmap** GitHub Projects v2 board on a new machine, ensure `gh` has the `project` scope (`gh auth refresh -h github.com -s project`) and run `bun run pm:sync-project`.

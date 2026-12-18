@@ -18,5 +18,8 @@ coverage/
 .vscode/
 .idea/
 
+# Agent Worktrees
+.worktrees/
+
 # OS
 .DS_Store

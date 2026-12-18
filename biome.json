@@ -5,6 +5,7 @@
       "node_modules",
       ".nuxt",
       ".output",
+      ".worktrees",
       "dist",
       "packages/client/src/schema.d.ts",
       "apps/api/openapi.json"

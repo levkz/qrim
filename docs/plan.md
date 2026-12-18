@@ -4,8 +4,9 @@
 
 Related documents: [Product Vision](./vision.md) · [System Architecture](./architecture.md) · [Feature Catalog](./features.md) · [Project Status](./status.md) · [Evidence-Based Research](./research/language-learning-techniques.md)
 
-> **Task Markers (for contributors & scheduled automations — see [`AGENTS.md`](../AGENTS.md#plan--automation-task-markers)):**
-> `- [ ] [difficult]` → complex/multi-module/algorithmic (`pro`) · `- [ ] [minor]` → small/isolated (`flash`) · `- [ ]` (untagged) → standard (default model) · `- [ ] [human]` → discovery/external/manual (skip in automated coding runs).
+> **Hybrid Roadmap & Agent Queue (see [`AGENTS.md`](../AGENTS.md#hybrid-roadmap--automated-agent-workflow-scriptspmts)):**
+> This document tracks **Phases (`P0`–`P7`), validation hypotheses, and Epics**. Atomic, single-PR engineering slices live in **[GitHub Issues](https://github.com/levkz/qrim/issues) + GitHub Projects v2 (`Qrim Agent Roadmap`)** (`bun run pm:list`) using strict tier routing:
+> `tier:difficult` (`[difficult]` → Antigravity `pro`) · `tier:standard` (untagged → Antigravity default) · `tier:minor` (`[minor]` → OpenCode / `flash`) · `tier:human` (`[human]` → manual discovery/ops, skipped by bots).
 
 ---
 
@@ -93,13 +94,15 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [x] `input`: layered compose mappings (`e/` → `é`) via `@qrim/input-mapping`, served over OpenAPI 3.1 REST (`GET /v1/input-mappings`).
   - [x] Importers/Exporters: `crds` deck YAML importer (`POST /v1/decks/import/crds`, preserving variant expansion syntax `mang[er/ez]` and `petit(e)`).
   - [x] `identity` follow-up: OAuth provider wiring and scoped Personal Access Tokens (PATs) extending Better Auth.
-  - [ ] [minor] `decks` / `exporters` follow-up: CSV deck import and full JSON / Markdown / `review_log` export endpoints.
+  - [ ] Deck-to-SRS auto-enrollment (`enrollSrs` default `true` on card create/import + bulk `POST /v1/decks/{id}/enroll`) and hydrated card content + FSRS-6 interval previews in `GET /v1/loadouts/{id}/due`.
+  - [ ] [minor] `decks` / `exporters` follow-up: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` *(Anki `.apkg` deferred post-Phase 1)*.
 - **Frontend & SDK:**
   - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
-  - [ ] [difficult] Web offline review queue: IndexedDB review queue + sync flush composable behind TanStack Query and `@qrim/client`.
-  - [ ] Web study workspace (`/app/**`): keyboard-first 4-grade flashcard session UI and loadout launcher.
-  - [ ] [difficult] Web typing quiz (`/app/**`): synonym + Levenshtein + accent-mode grading with `@qrim/input-mapping` compose legend/toggle.
-  - [ ] [minor] Web faceted search & retention stats (`/app/**`): deck/smart-tag facet filter UI and basic retention stats.
+  - [ ] Web UI & test foundation (`ADR-0012`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), `<UApp>` workspace layout, and **Vitest + `fake-indexeddb`** composable test harness.
+  - [ ] [difficult] Web offline review queue: IndexedDB `active_cards` + `pending_reviews` queue, local `ts-fsrs` grading with **intra-session `< 1 day` learning-step re-queuing**, and idempotent `POST /v1/reviews/batch` sync flusher behind TanStack Query (`queryKeys`).
+  - [ ] Web study workspace (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`): Today launcher, Loadouts CRUD manager, and keyboard-first 4-grade flashcard session UI (`Space` flip, `1-4` / `a/h/g/e` grade).
+  - [ ] [difficult] Web typing quiz (`/app/study/[loadoutId]`): shared synonym + Levenshtein + `strict`/`approximate` accent-mode grading (`@qrim/shared`) with `@qrim/input-mapping` live compose legend and `Ctrl+P` toggle.
+  - [ ] [minor] Web decks manager & stats (`/app/decks`, `/app/decks/[id]`, `/app/stats`): `crds` YAML & CSV import/export UI, card CRUD, multi-facet + Smart Tag filter bar, SRS retention/queue stats, and one-click portability exports.
   - [ ] [human] *Stretch goal (external `crds` repo):* Minimal `crds` API-client mode syncing reviews to Qrim via the OpenAPI 3.1 REST API (`oapi-codegen`) to prove strict API/client separation early.
 
 **Phase 1 Exit Criteria:**
@@ -113,14 +116,14 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 **Goal:** Ship the core differentiator—Babbel-grade structured courses seamlessly bridged with personal note-taking, local edits, and bidirectional theory navigation.
 
 - **Course Engine:**
-  - [ ] [difficult] `qrim.yaml` manifest, Extended Markdown dialect (`remark-directive` + `{#id}`), and shared `@qrim/markdown` compiler storing compiled lessons/theory in Postgres/S3.
-  - [ ] CEFR can-do course tree tracking *covered* vs. *demonstrated* competence.
-  - [ ] Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes; `Practice this` launcher from theory pages).
+  - [ ] [difficult] `qrim.yaml` manifest, Extended Markdown dialect (`remark-directive` + `{#block-id}`), lossless `mdast <-> ProseMirror` serializer in `@qrim/markdown`, and `POST /v1/courses/bundles` JSON bundle compiler storing compiled AST/graph in PostgreSQL `jsonb` (binary media in S3).
+  - [ ] CEFR can-do course tree tracking *covered* (lesson walkthrough + inline exercises attempted) vs. *demonstrated* (`>= 80%` linked SRS items reaching FSRS `review` state with `stability >= 3d` or next-day recall `>= Good`) competence.
+  - [ ] Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes via `Ctrl+/`; `Practice this` launcher from theory pages).
   - [ ] Cloze exercises, scaffolding ladder (MC → word bank → typed), prompt-first corrective feedback, and on-screen accent/script bar.
 - **Personal Workspace:**
-  - [ ] [difficult] **TipTap (MIT core)** ProseMirror editor (with Milkdown as fallback if a quick spike hits markdown round-tripping issues).
-  - [ ] [difficult] Anchored bookmarks, highlights, and bidirectional backlinked notes (`#block-id` + Web Annotation `TextQuoteSelector`).
-  - [ ] [difficult] **Local theory overlays** with 3-way merge on course updates + **own chapters** pinned into course outlines.
+  - [ ] [difficult] **TipTap (MIT core)** ProseMirror editor (`ADR-0007`) with `VueNodeViewRenderer` custom directive views (`:word`, `:theory`, `::audio`, `:::exercise`) round-tripping through `@qrim/markdown`.
+  - [ ] [difficult] Anchored bookmarks, highlights, and bidirectional backlinked notes (`{#block-id}` primary + W3C Web Annotation `TextQuoteSelector` fallback).
+  - [ ] [difficult] **Local theory overlays** with block-level 3-way merge keyed by `{#block-id}` on upstream course updates + **own chapters** pinned into course outlines.
 - **Content Milestone:**
   - [ ] [human] Publish the pilot A1 course(s) co-created with Phase 0 partner creators. *(Optional showcase: embed a lightweight static IPA/vowel-chart widget for the pilot language.)*
 

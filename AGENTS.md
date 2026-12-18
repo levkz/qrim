@@ -7,7 +7,7 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 - **Language:** Strict **TypeScript only** across all apps, packages, scripts, and config files (zero raw `.js`, `.mjs`, or `.cjs` files).
 - **Runtime & Package Manager:** Bun (`bun run`, `bun test`).
 - **Backend (`apps/api`):** Hono + `@hono/zod-openapi` (OpenAPI 3.1 REST + SSE), Drizzle ORM + PostgreSQL 17 (`pgvector`, `pg_trgm`), `pg-boss` job queue, Better Auth, `ts-fsrs` / `fsrs-rs` (WASM), Biome.
-- **Frontend (`apps/web`):** Thin Nuxt 4 (Vue 3, hybrid SSR for public catalog/lexicon, SPA for `/app/**`), TanStack Query (`@tanstack/vue-query`), Pinia (UI state only), IndexedDB offline review queue, TipTap (MIT core).
+- **Frontend (`apps/web`):** Thin Nuxt 4 (Vue 3, Nuxt UI v4 + Tailwind CSS v4 per `ADR-0012`, hybrid SSR for public catalog/lexicon, SPA for `/app/**`), TanStack Query (`@tanstack/vue-query`), Pinia (UI state only), IndexedDB offline review queue, TipTap (MIT core).
 - **Shared Packages (`packages/*`):** `@qrim/shared`, `@qrim/client`, `@qrim/markdown`, `@qrim/input-mapping`.
 
 ---
@@ -16,7 +16,7 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 
 | Scope | Required Reading |
 |---|---|
-| **Current progress & next slice** | [`docs/status.md`](docs/status.md) |
+| **Current progress & task queue** | [`docs/status.md`](docs/status.md) + `bun run pm:list` |
 | **Any code or config** | [`docs/conventions/typescript.md`](docs/conventions/typescript.md) |
 | **`apps/api/**`** | [`docs/conventions/backend.md`](docs/conventions/backend.md) |
 | **`apps/web/**`** | [`docs/conventions/frontend.md`](docs/conventions/frontend.md) |
@@ -46,35 +46,54 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 - **Never register unvalidated Hono routes.** Every endpoint must use `createRoute(...)` from `@hono/zod-openapi` so `/openapi.json` stays the single source of truth.
 - **Never leak raw SQL errors or stack traces in HTTP responses.** Throw typed `AppError` subclasses mapped centrally to RFC 9457 `application/problem+json`.
 - **Never run `drizzle-kit push` against shared/production databases.** Always generate and commit SQL migrations via `drizzle-kit generate`.
+- **Never edit `main` directly during automated runs.** Automated agents must claim a GitHub Issue and work inside an isolated git worktree (`.worktrees/issue-<N>`).
 
 ---
 
-## Plan & Automation Task Markers
+## Hybrid Roadmap & Automated Agent Workflow (`scripts/pm.ts`)
 
-Roadmap tasks in [`docs/plan.md`](docs/plan.md) use GitHub-style checkboxes (`- [ ]` / `- [x]`) with optional marker tags immediately after the checkbox:
+Qrim uses a **hybrid project management model**:
+- **[`docs/plan.md`](docs/plan.md):** High-level Phases (`P0`–`P7`), validation hypotheses, exit criteria, and settled/open architectural decisions.
+- **GitHub Issues + GitHub Projects v2 (`Qrim Agent Roadmap`):** Atomic, single-PR engineering slices created with [`.github/ISSUE_TEMPLATE/agent-task.yml`](.github/ISSUE_TEMPLATE/agent-task.yml) and orchestrated via `scripts/pm.ts`.
 
-| Marker | Meaning | Automation Model Routing |
-|---|---|---|
-| `[difficult]` | Complex architectural, algorithmic, schema/migration, or multi-module work | Delegate via `invoke_subagent` with `Model: "pro"` |
-| `[minor]` | Small, isolated, or mechanical changes | Delegate via `invoke_subagent` with `Model: "flash"` |
-| *(untagged)* | Standard engineering task | Handle directly on the active/default model |
-| `[human]` | Discovery interviews, creator outreach, external-repo tasks, or manual ops | **Skip** in automated coding runs |
+### Tier Labels & Model Routing
 
-When picking up work (manually or via scheduled automation):
+| GitHub Label | Plan Marker | Meaning | Runner & Model Routing |
+|---|---|---|---|
+| `tier:difficult` | `[difficult]` | Complex architectural, algorithmic, schema/migration, or multi-layer slice | **Antigravity** (`--agent=antigravity`) → delegate via `invoke_subagent` (`TypeName: "self"`, `Model: "pro"`) |
+| `tier:standard` | *(untagged)* | Standard single-module engineering slice | **Antigravity** (`--agent=antigravity`) → handle directly on active/default model |
+| `tier:minor` | `[minor]` | Small, isolated, or mechanical slice | **OpenCode** (`--agent=opencode`) or `Model: "flash"` |
+| `tier:human` | `[human]` | Discovery interviews, outreach, external-repo tasks, or manual ops | **Human only** — always skipped by automated runners |
 
-1. Check `git status` and `git diff` first; if unfinished in-progress work exists, resume and complete it before starting a new item.
-2. Cross-reference [`docs/status.md`](docs/status.md) (`## Next Up`) and select the next unchecked (`- [ ]`) non-`[human]` item in [`docs/plan.md`](docs/plan.md).
-3. Mark the item `- [x]` in [`docs/plan.md`](docs/plan.md) and update [`docs/status.md`](docs/status.md) (plus [`docs/api.md`](docs/api.md) if HTTP routes changed) **only after** all verification checks pass.
+### Deterministic Agent Execution Lifecycle
+
+When picking up work in an automated run (`antigravity` or `opencode`):
+
+1. **Select next unblocked task (or resume existing in-progress worktree):**
+   - Run `bun run pm:next --agent=antigravity --json` (or `--agent=opencode --json`).
+   - `pm:next` automatically resumes any open `status:in-progress` issue already owned by that agent, or picks the lowest-(phase, issueNumber) `status:ready` non-epic issue whose `Blocked by: #N` dependencies are all `CLOSED`. If `action === "idle"`, report and exit cleanly.
+2. **Claim & isolate in a Git worktree:**
+   - Run `bun run pm:claim <issueNumber> --agent=antigravity` (creates `.worktrees/issue-<N>` on branch `feat/<N>-<slug>`, copies `.env`, installs workspace links, and marks the issue `status:in-progress`).
+   - Read the full issue contract with `gh issue view <issueNumber>`. Perform **all** file edits, codegen, and commits strictly inside `.worktrees/issue-<N>`.
+3. **Implement, verify & update docs inside the worktree:**
+   - If Drizzle schemas changed: run `bun run db:generate` inside the worktree.
+   - Run `bun run verify` inside the worktree (regenerates OpenAPI + `@qrim/client`, applies Drizzle migrations against Postgres, runs strict `typecheck`, Biome `lint`, all backend/package/script tests, and `@qrim/web` Vitest tests).
+   - Update [`docs/status.md`](docs/status.md), [`docs/api.md`](docs/api.md) (if HTTP routes changed), and [`docs/plan.md`](docs/plan.md) (when completing an epic/milestone bullet) in the **same commit / PR**, then re-run `bun run verify`.
+4. **Commit & land via CI-gated Pull Request:**
+   - Stage and commit cleanly inside `.worktrees/issue-<N>` (`feat(<scope>): <summary> (#<issueNumber>)`).
+   - Run `bun run pm:pr <issueNumber> --summary="..."` to push the branch, open a PR (`Closes #<issueNumber>`), queue squash auto-merge gated on GitHub Actions CI, and clean up the worktree.
+5. **Fail-Fast Blocker Protocol (never pollute `main`):**
+   - If the issue specification has an unresolvable contradiction or `bun run verify` still fails after 2 focused repair attempts, run `bun run pm:block <issueNumber> --reason="<exact failure or decision needed>"`. This comments on the issue, transitions it to `status:blocked`, deletes the worktree, and keeps `main` clean.
 
 ---
 
 ## Verification Checklist
 
-Before finishing any code change (once Phase 0 workspace scripts exist):
+Every PR and local slice must pass **`bun run verify`** before opening/merging a PR:
 
-1. `bun run typecheck` — zero TypeScript errors across all workspaces.
-2. `bun run lint` — Biome formatting and lint rules pass with zero warnings/errors.
-3. `bun run test` — unit and integration tests pass (`bun test packages apps/api`).
-4. If Drizzle schemas changed: run `bun run db:generate` and commit the SQL migration.
-5. If API contracts changed: run `bun run openapi:generate`, verify `oasdiff` passes without unintended breaking changes, and update [`docs/api.md`](docs/api.md).
-6. Update [`docs/status.md`](docs/status.md) (when completing a slice), [`docs/plan.md`](docs/plan.md), and relevant documentation in `docs/` in the **same commit** as the architectural or behavioral change it describes.
+1. `bun run openapi:generate` — `apps/api/openapi.json` and `@qrim/client` are up to date (and `oasdiff` passes without unintended breaking changes).
+2. `bun run db:migrate` — all committed Drizzle SQL migrations (`bun run db:generate`) apply cleanly on PostgreSQL 17 (`pgvector`).
+3. `bun run typecheck` — zero TypeScript errors across root `scripts/`, `packages/*`, `apps/api`, and `apps/web`.
+4. `bun run lint` — Biome formatting and lint rules pass with zero warnings/errors.
+5. `bun run test` (plus `bun --filter @qrim/web test` once web tests exist) — all unit, composable, and live-Postgres integration tests pass.
+6. Update [`docs/status.md`](docs/status.md), [`docs/api.md`](docs/api.md), and relevant docs in `docs/` in the **same commit/PR**.

@@ -25,7 +25,7 @@ Related documents: [Product Vision](./vision.md) · [System Architecture](./arch
 | F08 | Easy days, backlog load balancing, & FSRS optimizer | Practice Core | v1 (P3) | P2 | High |
 | F09 | Relational lexicon (lexemes, forms, senses, concepts) | Vocabulary & Lexicon | MVP (P1) | P0 | High |
 | F10 | Decks, chunks/collocations, & frequency anchors | Vocabulary & Lexicon | MVP (P1–P2) | P0 | High |
-| F11 | `crds` YAML, Anki `.apkg`, & CSV import/export | Vocabulary & Lexicon | MVP (P1) | P0 | N/A |
+| F11 | `crds` YAML & CSV import/export (`.apkg` post-P1) | Vocabulary & Lexicon | MVP (P1) → v1 | P0 | N/A |
 | F12 | Course-pinned definitions & author overrides | Vocabulary & Lexicon | MVP (P2) | P1 | N/A |
 | F13 | Community lexicon voting, credibility, & AI gap-fill | Vocabulary & Lexicon | v1 (P3–P4) | P1 | Med |
 | F14 | Personal & shared mnemonics ("mems"), cognate flags | Vocabulary & Lexicon | v1 / Later | P2 | Low–Med |
@@ -124,10 +124,10 @@ Related documents: [Product Vision](./vision.md) · [System Architecture](./arch
 - **Phase:** MVP (Phase 1–2)
 - **Evidence:** High — corpus coverage & lexical chunks ([Research §6](./research/language-learning-techniques.md#6-vocabulary-acquisition)).
 
-### F11. `crds` YAML, Anki `.apkg` & CSV Import/Export
-- **Summary:** Lossless import of `crds` deck YAML files (preserving variant expansion syntax like `mang[er/ez]`, notes, and mappings), Anki `.apkg` packages, and CSVs, plus full round-trip export.
-- **User Story:** As an existing `crds` or Anki user, I want to migrate my decks and history into Qrim in minutes without losing months of work.
-- **Phase:** MVP (Phase 1)
+### F11. `crds` YAML & CSV Import/Export (Anki `.apkg` Post-Phase 1)
+- **Summary:** Lossless import of `crds` deck YAML files (preserving variant expansion syntax like `mang[er/ez]`, notes, and mappings) and CSV decks in Phase 1, paired with per-deck JSON/Markdown/CSV export and full-account JSON/`review_log` portability export. Binary Anki `.apkg` (SQLite + media ZIP) import follows as a dedicated post-Phase-1 slice.
+- **User Story:** As an existing `crds` or spreadsheet user, I want to migrate my decks into Qrim in minutes and retain full round-trip export ownership of my cards and `review_log` history.
+- **Phase:** MVP (Phase 1: `crds` YAML + CSV + full JSON/Markdown/`review_log` export) → Post-P1 (Anki `.apkg`)
 - **Evidence:** N/A (adoption enabler).
 
 ### F12. Course-Pinned Definitions & Author Overrides

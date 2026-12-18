@@ -9,6 +9,25 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: qrim
+          POSTGRES_PASSWORD: qrim_ci_password
+          POSTGRES_DB: qrim_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qrim -d qrim_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://qrim:qrim_ci_password@localhost:5432/qrim_test
+      BETTER_AUTH_SECRET: ci-test-secret-minimum-32-characters-long!!
+      BETTER_AUTH_URL: http://localhost:8080
+      CORS_ORIGIN: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,6 +37,7 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - run: bun run openapi:generate
+      - run: bun run db:migrate
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run test

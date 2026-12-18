@@ -1,0 +1,54 @@
+name: Agent-Ready Engineering Task
+description: Atomic, single-PR engineering slice ready for autonomous agent or contributor execution
+title: "[P1] <concise imperative slice title>"
+labels: ["type:task", "status:ready"]
+body:
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Difficulty & Model Routing Tier
+      description: Determines which automated runner or model handles this slice (see AGENTS.md).
+      options:
+        - "standard (Antigravity default model)"
+        - "difficult (Antigravity pro subagent)"
+        - "minor (OpenCode / flash)"
+        - "human (manual / discovery — skipped by bots)"
+    validations:
+      required: true
+  - type: input
+    id: blocked_by
+    attributes:
+      label: Dependencies (Blocked by)
+      description: Comma-separated issue numbers that must merge before this task is claimed (or "None").
+      placeholder: "None (or #12, #13)"
+      value: "None"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Architecture References
+      description: Link exact sections in docs/architecture.md, docs/conventions/*, docs/adr/*, and docs/features.md.
+    validations:
+      required: true
+  - type: textarea
+    id: touchpoints
+    attributes:
+      label: Scope & Allowed Touchpoints
+      description: Exact packages/modules/files to create or modify, plus explicit out-of-scope boundaries.
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Technical Contract (API / Schema / UI State)
+      description: Exact HTTP routes, Zod schemas, Drizzle tables, Vue composables, or route paths required.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria & Verification
+      description: Concrete testable checkboxes including unit/integration tests and bun run verify.
+    validations:
+      required: true
