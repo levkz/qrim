@@ -1,6 +1,12 @@
 import { z } from 'zod';
+import { CardFacetsSchema } from './facets';
 import { createCursorPageSchema } from './pagination';
-import { CardDirectionSchema, SkillTemplateSchema, SrsCardSchema } from './srs';
+import {
+  CardDirectionSchema,
+  SkillTemplateSchema,
+  SrsCardPreviewSchema,
+  SrsCardSchema,
+} from './srs';
 
 export const LoadoutSourcesSchema = z.object({
   deckIds: z.array(z.string().uuid()).default([]),
@@ -96,9 +102,24 @@ export const LoadoutDueCountsSchema = z.object({
 });
 export type LoadoutDueCounts = z.infer<typeof LoadoutDueCountsSchema>;
 
+export const StudyCardContentSchema = z.object({
+  front: z.string(),
+  back: z.string(),
+  acceptedAnswers: z.array(z.string()),
+  languageCode: z.string(),
+  facets: CardFacetsSchema,
+});
+export type StudyCardContent = z.infer<typeof StudyCardContentSchema>;
+
+export const LoadoutDueCardSchema = SrsCardSchema.extend({
+  content: StudyCardContentSchema,
+  preview: SrsCardPreviewSchema,
+});
+export type LoadoutDueCard = z.infer<typeof LoadoutDueCardSchema>;
+
 export const LoadoutDueResponseSchema = z.object({
   loadout: LoadoutSchema,
-  cards: z.array(SrsCardSchema),
+  cards: z.array(LoadoutDueCardSchema),
   counts: LoadoutDueCountsSchema,
 });
 export type LoadoutDueResponse = z.infer<typeof LoadoutDueResponseSchema>;

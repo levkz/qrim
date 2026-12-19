@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { type CardFacets, type SrsCard, createId, parseSmartTagQuery } from '@qrim/shared';
+import {
+  type CardFacets,
+  type SrsCard,
+  type SrsCardPreview,
+  type StudyCardContent,
+  createId,
+  parseSmartTagQuery,
+} from '@qrim/shared';
 import type { Database } from '../../db/client';
 import type { OutboxEventInput } from '../../db/outbox';
 import { ConflictError, ForbiddenError, ValidationError } from '../../lib/errors';
 import type { DecksService } from '../decks';
+import type { LexiconService } from '../lexicon';
 import type { SrsService } from '../srs';
 import type { LoadoutsRepository } from './repository';
 import type { LoadoutRow } from './schema';
@@ -135,8 +143,18 @@ function makeSrsCard(overrides: Partial<SrsCard> & { id: string }): SrsCard {
   };
 }
 
+function makeStubPreview(asOf = new Date('2026-12-18T09:00:00.000Z')): SrsCardPreview {
+  const iso = asOf.toISOString();
+  return {
+    again: { state: 'learning', scheduledDays: 0, dueAt: iso, stability: 0.4, difficulty: 7 },
+    hard: { state: 'learning', scheduledDays: 0, dueAt: iso, stability: 1.2, difficulty: 6 },
+    good: { state: 'review', scheduledDays: 1, dueAt: iso, stability: 3.1, difficulty: 5 },
+    easy: { state: 'review', scheduledDays: 4, dueAt: iso, stability: 5.8, difficulty: 4 },
+  };
+}
+
 function makeFakeSrsService(cards: SrsCard[]): SrsService {
-  const service: Pick<SrsService, 'listDueCards'> = {
+  const service: Pick<SrsService, 'listDueCards' | 'previewCard'> = {
     async listDueCards(userId, query) {
       const filtered = cards.filter((c) => {
         if (c.userId !== userId || c.suspended) return false;
@@ -144,6 +162,9 @@ function makeFakeSrsService(cards: SrsCard[]): SrsService {
         return true;
       });
       return { items: filtered.slice(0, query.limit), nextCursor: null };
+    },
+    async previewCard(_card, asOf) {
+      return makeStubPreview(asOf);
     },
   };
   return service as unknown as SrsService;
@@ -161,7 +182,10 @@ function makeFakeDecksService(
   smartTagsList: Array<{ id: string; name: string; query: string }> = [],
 ): DecksService {
   const now = '2026-12-18T08:00:00.000Z';
-  const service: Pick<DecksService, 'listDecks' | 'listDeckCards' | 'listSmartTags'> = {
+  const service: Pick<
+    DecksService,
+    'listDecks' | 'listDeckCards' | 'listSmartTags' | 'getDeckCardsContentByIds'
+  > = {
     async listDecks(userId) {
       return {
         items: Array.from(deckCardsByDeck.keys()).map((id) => ({
@@ -202,6 +226,24 @@ function makeFakeDecksService(
         createdAt: now,
         updatedAt: now,
       }));
+    },
+    async getDeckCardsContentByIds(_userId, cardIds) {
+      const map = new Map<string, StudyCardContent>();
+      const wanted = new Set(cardIds);
+      for (const cards of deckCardsByDeck.values()) {
+        for (const c of cards) {
+          if (wanted.has(c.id)) {
+            map.set(c.id, {
+              front: `front-${c.id}`,
+              back: `back-${c.id}`,
+              acceptedAnswers: [`front-${c.id}`],
+              languageCode: 'fr',
+              facets: c.facets,
+            });
+          }
+        }
+      }
+      return map;
     },
   };
   return service as unknown as DecksService;
@@ -458,5 +500,69 @@ describe('LoadoutsService', () => {
     const filteredDue = await service.getLoadoutDueCards('user-1', loadout.id, {});
     expect(filteredDue.cards.map((c) => c.targetItemId)).toEqual([card1Id, card3Id]);
     expect(filteredDue.counts).toEqual({ total: 2, newCount: 1, reviewCount: 1 });
+    expect(filteredDue.cards[0]?.content).toEqual({
+      front: `front-${card1Id}`,
+      back: `back-${card1Id}`,
+      acceptedAnswers: [`front-${card1Id}`],
+      languageCode: 'fr',
+      facets: {
+        pos: 'verb',
+        cefr: 'A2',
+        topics: [],
+        grammar: ['grammar:fr/passe-compose'],
+        userTags: [],
+      },
+    });
+    expect(filteredDue.cards[0]?.preview.good.scheduledDays).toBe(1);
+  });
+
+  test('hydrates sense-backed due cards via lexiconService fallback', async () => {
+    const senseId = createId();
+    const srsCards: SrsCard[] = [
+      makeSrsCard({
+        id: createId(),
+        deckId: null,
+        targetItemType: 'sense',
+        targetItemId: senseId,
+        senseId,
+      }),
+    ];
+
+    const lexiconService = {
+      async getSensesContentByIds(ids: string[]) {
+        return new Map(
+          ids.map((id) => [
+            id,
+            {
+              front: 'manger',
+              back: 'to eat',
+              acceptedAnswers: ['manger'],
+              languageCode: 'fr',
+              facets: { topics: [], grammar: ['cefr:A1'], userTags: [] },
+            },
+          ]),
+        );
+      },
+    } as unknown as LexiconService;
+
+    const { repo } = makeFakeLoadoutsRepo();
+    const service = createLoadoutsService({
+      db: makeFakeDb(),
+      repo,
+      srsService: makeFakeSrsService(srsCards),
+      decksService: makeFakeDecksService(new Map()),
+      lexiconService,
+    });
+
+    const todayDue = await service.getLoadoutDueCards('user-1', 'today', {});
+    expect(todayDue.cards).toHaveLength(1);
+    expect(todayDue.cards[0]?.content).toEqual({
+      front: 'manger',
+      back: 'to eat',
+      acceptedAnswers: ['manger'],
+      languageCode: 'fr',
+      facets: { topics: [], grammar: ['cefr:A1'], userTags: [] },
+    });
+    expect(todayDue.cards[0]?.preview.easy.scheduledDays).toBe(4);
   });
 });

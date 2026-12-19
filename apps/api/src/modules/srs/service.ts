@@ -16,6 +16,7 @@ import {
   type SrsCard,
   type SrsCardDetail,
   type SrsCardPage,
+  type SrsCardPreview,
   type SrsCardsQuery,
   type SrsDueQuery,
   type SrsStats,
@@ -46,6 +47,7 @@ export interface SrsService {
   listCards(userId: string, query: SrsCardsQuery): Promise<SrsCardPage>;
   listDueCards(userId: string, query: SrsDueQuery): Promise<SrsCardPage>;
   getCardDetail(userId: string, cardId: string, asOf?: Date): Promise<SrsCardDetail>;
+  previewCard(card: SrsCard, asOf?: Date): Promise<SrsCardPreview>;
   updateCard(userId: string, cardId: string, input: UpdateSrsCardInput): Promise<SrsCard>;
   deleteCard(userId: string, cardId: string): Promise<void>;
   submitReviewBatch(userId: string, input: SubmitReviewBatchInput): Promise<ReviewBatchResponse>;
@@ -128,7 +130,20 @@ function toReviewLogEntry(row: ReviewLogRow): ReviewLogEntry {
   };
 }
 
-function toMemorySnapshot(row: CardRow): SrsMemorySnapshot {
+function toMemorySnapshot(
+  row: Pick<
+    CardRow,
+    | 'state'
+    | 'stability'
+    | 'difficulty'
+    | 'reps'
+    | 'lapses'
+    | 'scheduledDays'
+    | 'learningStep'
+    | 'dueAt'
+    | 'lastReviewAt'
+  >,
+): SrsMemorySnapshot {
   return {
     state: row.state as CardState,
     stability: row.stability,
@@ -139,6 +154,32 @@ function toMemorySnapshot(row: CardRow): SrsMemorySnapshot {
     learningStep: row.learningStep,
     dueAt: row.dueAt,
     lastReviewAt: row.lastReviewAt,
+  };
+}
+
+async function buildCardPreview(
+  scheduler: SrsScheduler,
+  snapshot: SrsMemorySnapshot,
+  cardId: string,
+  desiredRetention: number,
+  asOf: Date,
+): Promise<SrsCardPreview> {
+  const previewMap = await scheduler.preview(snapshot, asOf, {
+    cardId,
+    desiredRetention,
+  });
+  const toPreviewItem = (outcome: SrsScheduleOutcome) => ({
+    state: outcome.stateAfter,
+    scheduledDays: outcome.scheduledIntervalDays,
+    dueAt: outcome.next.dueAt.toISOString(),
+    stability: outcome.sAfter,
+    difficulty: outcome.dAfter,
+  });
+  return {
+    again: toPreviewItem(previewMap[1]),
+    hard: toPreviewItem(previewMap[2]),
+    good: toPreviewItem(previewMap[3]),
+    easy: toPreviewItem(previewMap[4]),
   };
 }
 
@@ -409,30 +450,31 @@ export function createSrsService(deps: CreateSrsServiceDeps): SrsService {
     async getCardDetail(userId, cardId, asOf = nowFn()) {
       const card = await requireOwnedCard(deps.repo, deps.db, userId, cardId);
       const snapshot = toMemorySnapshot(card);
-      const retrievability = deps.scheduler.retrievability(snapshot, asOf);
-      const previewMap = await deps.scheduler.preview(snapshot, asOf, {
-        cardId: card.id,
-        desiredRetention: card.desiredRetention,
-      });
-
-      const toPreviewItem = (outcome: SrsScheduleOutcome) => ({
-        state: outcome.stateAfter,
-        scheduledDays: outcome.scheduledIntervalDays,
-        dueAt: outcome.next.dueAt.toISOString(),
-        stability: outcome.sAfter,
-        difficulty: outcome.dAfter,
-      });
+      const [retrievability, preview] = await Promise.all([
+        Promise.resolve(deps.scheduler.retrievability(snapshot, asOf)),
+        buildCardPreview(deps.scheduler, snapshot, card.id, card.desiredRetention, asOf),
+      ]);
 
       return {
         ...toSrsCard(card),
         retrievability,
-        preview: {
-          again: toPreviewItem(previewMap[1]),
-          hard: toPreviewItem(previewMap[2]),
-          good: toPreviewItem(previewMap[3]),
-          easy: toPreviewItem(previewMap[4]),
-        },
+        preview,
       };
+    },
+
+    async previewCard(card, asOf = nowFn()) {
+      const snapshot = toMemorySnapshot({
+        state: card.state,
+        stability: card.stability,
+        difficulty: card.difficulty,
+        reps: card.reps,
+        lapses: card.lapses,
+        scheduledDays: card.scheduledDays,
+        learningStep: card.learningStep,
+        dueAt: new Date(card.dueAt),
+        lastReviewAt: card.lastReviewAt ? new Date(card.lastReviewAt) : null,
+      });
+      return buildCardPreview(deps.scheduler, snapshot, card.id, card.desiredRetention, asOf);
     },
 
     async updateCard(userId, cardId, input) {

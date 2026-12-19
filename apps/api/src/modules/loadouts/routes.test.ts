@@ -127,6 +127,15 @@ function makeTestApp() {
         nextCursor: null,
       };
     },
+    async previewCard(_card: unknown, asOf = now) {
+      const iso = asOf.toISOString();
+      return {
+        again: { state: 'learning', scheduledDays: 0, dueAt: iso, stability: 0.4, difficulty: 7 },
+        hard: { state: 'learning', scheduledDays: 0, dueAt: iso, stability: 1.2, difficulty: 6 },
+        good: { state: 'review', scheduledDays: 1, dueAt: iso, stability: 3.1, difficulty: 5 },
+        easy: { state: 'review', scheduledDays: 4, dueAt: iso, stability: 5.8, difficulty: 4 },
+      };
+    },
   } as unknown as SrsService;
 
   const decksService = {
@@ -138,6 +147,20 @@ function makeTestApp() {
     },
     async listSmartTags() {
       return [];
+    },
+    async getDeckCardsContentByIds(_userId: string, cardIds: string[]) {
+      return new Map(
+        cardIds.map((id) => [
+          id,
+          {
+            front: 'bonjour',
+            back: 'hello',
+            acceptedAnswers: ['bonjour'],
+            languageCode: 'fr',
+            facets: { topics: [], grammar: [], userTags: [] },
+          },
+        ]),
+      );
     },
   } as unknown as DecksService;
 

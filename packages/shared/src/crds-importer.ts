@@ -225,6 +225,7 @@ export function mapCrdsDeckToCreateInputs(
       acceptedAnswers,
       facets: mapCrdsTagsToFacets(entry.tags, entry.pos, entry.cefr),
       position: idx,
+      enrollSrs: true,
     });
   }
 

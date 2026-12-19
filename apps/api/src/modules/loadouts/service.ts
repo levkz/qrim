@@ -3,11 +3,13 @@ import {
   type CreateLoadoutInput,
   type DeckCard,
   type Loadout,
+  type LoadoutDueCard,
   type LoadoutDueQuery,
   type LoadoutDueResponse,
   type LoadoutPage,
   type SmartTagAst,
   type SrsCard,
+  type StudyCardContent,
   type UpdateLoadoutInput,
   createId,
   matchesSmartTag,
@@ -18,6 +20,7 @@ import type { Database, Transaction } from '../../db/client';
 import { type OutboxEventInput, writeOutboxEvent } from '../../db/outbox';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../lib/errors';
 import type { DecksService } from '../decks';
+import type { LexiconService } from '../lexicon';
 import type { SrsService } from '../srs';
 import type { LoadoutsRepository } from './repository';
 import type { LoadoutRow } from './schema';
@@ -46,6 +49,7 @@ export type CreateLoadoutsServiceDeps = {
   repo: LoadoutsRepository;
   srsService: SrsService;
   decksService: DecksService;
+  lexiconService?: LexiconService;
   writeOutbox?: (tx: Db, event: OutboxEventInput) => Promise<string>;
   now?: () => Date;
 };
@@ -521,11 +525,71 @@ export function createLoadoutsService(deps: CreateLoadoutsServiceDeps): Loadouts
         }
       }
 
+      const asOfDate = query.asOf ? new Date(query.asOf) : nowFn();
+      const deckCardIds = Array.from(
+        new Set(
+          selected
+            .filter((card) => card.targetItemType === 'deck_card')
+            .map((card) => card.targetItemId),
+        ),
+      );
+      const deckCardContentMap = await deps.decksService.getDeckCardsContentByIds(
+        userId,
+        deckCardIds,
+      );
+
+      const fallbackSenseIds = Array.from(
+        new Set(
+          selected.flatMap((card) => {
+            if (card.targetItemType === 'deck_card' && deckCardContentMap.has(card.targetItemId)) {
+              return [];
+            }
+            if (card.targetItemType === 'sense') {
+              return [card.targetItemId];
+            }
+            return card.senseId ? [card.senseId] : [];
+          }),
+        ),
+      );
+      const senseContentMap =
+        fallbackSenseIds.length > 0 && deps.lexiconService
+          ? await deps.lexiconService.getSensesContentByIds(fallbackSenseIds)
+          : new Map<string, StudyCardContent>();
+
+      const emptyContent: StudyCardContent = {
+        front: '',
+        back: '',
+        acceptedAnswers: [],
+        languageCode: '',
+        facets: { topics: [], grammar: [], userTags: [] },
+      };
+
+      const hydratedCards: LoadoutDueCard[] = await Promise.all(
+        selected.map(async (card) => {
+          const content =
+            (card.targetItemType === 'deck_card'
+              ? deckCardContentMap.get(card.targetItemId)
+              : undefined) ??
+            (card.targetItemType === 'sense'
+              ? senseContentMap.get(card.targetItemId)
+              : undefined) ??
+            (card.senseId ? senseContentMap.get(card.senseId) : undefined) ??
+            emptyContent;
+
+          const preview = await deps.srsService.previewCard(card, asOfDate);
+          return {
+            ...card,
+            content,
+            preview,
+          };
+        }),
+      );
+
       return {
         loadout,
-        cards: selected,
+        cards: hydratedCards,
         counts: {
-          total: selected.length,
+          total: hydratedCards.length,
           newCount,
           reviewCount,
         },

@@ -27,7 +27,10 @@
   - `srs` module: FSRS-6 (`ts-fsrs@6.0.1`, 21-parameter DSR model) scheduler + `fsrs-rs` WASM optimizer adapter, direction-separated `cards`, timezone/day-cutoff sibling burying, append-only `review_log`, `/v1/srs/*` & `/v1/reviews*` OpenAPI routes (including idempotent `POST /v1/reviews/batch`), Drizzle migration `0003_abandoned_sway.sql`.
   - `loadouts` module: saved training presets (`loadouts` table, slug/UUID lookup, smart-tag & facet filtering, `maxNew`/`maxReviews` caps, contrast interleaving), built-in `"Today"` auto-loadout (`/v1/loadouts/today`, `/v1/loadouts/{id}/due`), Drizzle migration `0004_neat_green_goblin.sql`.
   - `identity` follow-up: Better Auth `socialProviders` (`github`, `google`) + `GET /v1/auth/providers`, scoped Personal Access Tokens (`personal_access_tokens`, Drizzle migration `0005_nosy_solo.sql`, `qrim_pat_*` SHA-256 hashed tokens, `requireScope(...)` middleware, `/v1/me/tokens*` CRUD).
-- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint` across 124 files, and 92 unit + live-Postgres integration tests across 17 files).
+- **Phase 1, Slice 4 (Auto-enroll SRS & Hydrated Loadout Due Queue — `#1`):**
+  - `DecksService.addCard` and `DecksService.importCrdsDeck` auto-enroll `receptive_recall` (`l2_to_l1`) + `productive_typed` (`l1_to_l2`) SRS cards by default (`enrollSrs: true`), plus `POST /v1/decks/{id}/enroll` for idempotent bulk deck enrollment.
+  - `GET /v1/loadouts/{id}/due` (including `id=today`) batch-hydrates `StudyCardContent` (`front`, `back`, `acceptedAnswers`, `languageCode`, `facets`) via `DecksService` / `LexiconService` and 4-grade FSRS-6 `preview` via `SrsService.previewCard`.
+- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, and all unit + live-Postgres integration tests).
 
 ---
 
@@ -36,7 +39,6 @@
 > Run `bun run pm:list` (or `bun run pm:next --agent=antigravity` / `--agent=opencode`) for real-time dependency and claim state. High-level phase goals live in [`docs/plan.md`](plan.md).
 
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
-   - `#1`: Auto-enroll `receptive_recall` + `productive_typed` SRS cards on deck card create/import (`enrollSrs` default `true`, plus `POST /v1/decks/{id}/enroll`) and hydrate card content in `GET /v1/loadouts/{id}/due`.
    - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
    - `#3`: Web UI & test foundation (`ADR-0012` Nuxt UI v4 + Tailwind CSS v4, `ADR-0013` touch-first + keyboard-layered layout, `docs/design-system.md` `@theme` tokens, Vitest & `fake-indexeddb`).
    - `#18`: Interactive `/dev/ui-preview` 4-screen prototype (`docs/specs/01..04/` with mock French A1 data for mobile thumb-zone + desktop shortcut testing).

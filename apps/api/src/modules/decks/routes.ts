@@ -10,6 +10,8 @@ import {
   DeckCardSchema,
   DeckDetailSchema,
   DeckPageSchema,
+  EnrollDeckRequestSchema,
+  EnrollDeckResponseSchema,
   ProblemDetailsSchema,
   SmartTagSchema,
   UpdateDeckCardSchema,
@@ -360,6 +362,43 @@ const importCrdsRoute = createRoute({
   },
 });
 
+const enrollDeckRoute = createRoute({
+  method: 'post',
+  path: '/v1/decks/{id}/enroll',
+  tags: ['Decks'],
+  summary: 'Idempotently enroll all active cards in a deck into SRS',
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
+  request: {
+    params: IdParamSchema,
+    body: {
+      content: { 'application/json': { schema: EnrollDeckRequestSchema } },
+      required: false,
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: EnrollDeckResponseSchema } },
+      description: 'Enrollment summary',
+    },
+    401: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Authentication required',
+    },
+    403: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Forbidden',
+    },
+    404: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Deck not found',
+    },
+    422: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Validation failed',
+    },
+  },
+});
+
 function requireUserId(c: { get: (key: 'auth') => AppEnv['Variables']['auth'] }): string {
   const auth = c.get('auth');
   if (!auth) {
@@ -473,6 +512,14 @@ export function createDecksRoutes(decksService: DecksService): OpenAPIHono<AppEn
     const body = c.req.valid('json');
     const result = await decksService.importCrdsDeck(userId, body);
     return c.json(result, 201);
+  });
+
+  router.openapi(enrollDeckRoute, async (c) => {
+    const userId = requireUserId(c);
+    const { id } = c.req.valid('param');
+    const body = c.req.valid('json') ?? {};
+    const result = await decksService.enrollDeck(userId, id, body);
+    return c.json(result, 200);
   });
 
   return router;

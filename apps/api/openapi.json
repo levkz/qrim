@@ -4781,6 +4781,10 @@
                   "position": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "enrollSrs": {
+                    "type": "boolean",
+                    "default": true
                   }
                 },
                 "required": [
@@ -6038,6 +6042,10 @@
                   "isPublic": {
                     "type": "boolean",
                     "default": false
+                  },
+                  "enrollSrs": {
+                    "type": "boolean",
+                    "default": true
                   }
                 },
                 "required": [
@@ -6193,6 +6201,276 @@
           },
           "422": {
             "description": "Invalid crds YAML or schema",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decks/{id}/enroll": {
+      "post": {
+        "tags": [
+          "Decks"
+        ],
+        "summary": "Idempotently enroll all active cards in a deck into SRS",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "desiredRetention": {
+                    "type": "number",
+                    "minimum": 0.7,
+                    "maximum": 0.99
+                  },
+                  "templates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "skillTemplate": {
+                          "type": "string",
+                          "enum": [
+                            "receptive_recall",
+                            "productive_typed",
+                            "listening_dictation",
+                            "cloze",
+                            "speaking",
+                            "grammar_contrast"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "l2_to_l1",
+                            "l1_to_l2",
+                            "listening",
+                            "cloze",
+                            "speaking",
+                            "contrast"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "skillTemplate"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enrollment summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deckId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "totalDeckCards": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "createdSrsCardsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "deckId",
+                    "totalDeckCards",
+                    "createdSrsCardsCount"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12563,6 +12841,250 @@
                           "updatedAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "content": {
+                            "type": "object",
+                            "properties": {
+                              "front": {
+                                "type": "string"
+                              },
+                              "back": {
+                                "type": "string"
+                              },
+                              "acceptedAnswers": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "languageCode": {
+                                "type": "string"
+                              },
+                              "facets": {
+                                "type": "object",
+                                "properties": {
+                                  "pos": {
+                                    "type": "string",
+                                    "enum": [
+                                      "noun",
+                                      "verb",
+                                      "adjective",
+                                      "adverb",
+                                      "pronoun",
+                                      "preposition",
+                                      "conjunction",
+                                      "interjection",
+                                      "determiner",
+                                      "collocation",
+                                      "phrase",
+                                      "particle",
+                                      "other"
+                                    ]
+                                  },
+                                  "cefr": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A1",
+                                      "A2",
+                                      "B1",
+                                      "B2",
+                                      "C1",
+                                      "C2"
+                                    ]
+                                  },
+                                  "topics": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^topic:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                    },
+                                    "default": []
+                                  },
+                                  "grammar": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^grammar:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                    },
+                                    "default": []
+                                  },
+                                  "userTags": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^user:[a-z0-9_-]+$"
+                                    },
+                                    "default": []
+                                  }
+                                }
+                              }
+                            },
+                            "required": [
+                              "front",
+                              "back",
+                              "acceptedAnswers",
+                              "languageCode",
+                              "facets"
+                            ]
+                          },
+                          "preview": {
+                            "type": "object",
+                            "properties": {
+                              "again": {
+                                "type": "object",
+                                "properties": {
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "learning",
+                                      "review",
+                                      "relearning"
+                                    ]
+                                  },
+                                  "scheduledDays": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "stability": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "difficulty": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "state",
+                                  "scheduledDays",
+                                  "dueAt",
+                                  "stability",
+                                  "difficulty"
+                                ]
+                              },
+                              "hard": {
+                                "type": "object",
+                                "properties": {
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "learning",
+                                      "review",
+                                      "relearning"
+                                    ]
+                                  },
+                                  "scheduledDays": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "stability": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "difficulty": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "state",
+                                  "scheduledDays",
+                                  "dueAt",
+                                  "stability",
+                                  "difficulty"
+                                ]
+                              },
+                              "good": {
+                                "type": "object",
+                                "properties": {
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "learning",
+                                      "review",
+                                      "relearning"
+                                    ]
+                                  },
+                                  "scheduledDays": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "stability": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "difficulty": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "state",
+                                  "scheduledDays",
+                                  "dueAt",
+                                  "stability",
+                                  "difficulty"
+                                ]
+                              },
+                              "easy": {
+                                "type": "object",
+                                "properties": {
+                                  "state": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "learning",
+                                      "review",
+                                      "relearning"
+                                    ]
+                                  },
+                                  "scheduledDays": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "dueAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "stability": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "difficulty": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "state",
+                                  "scheduledDays",
+                                  "dueAt",
+                                  "stability",
+                                  "difficulty"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "again",
+                              "hard",
+                              "good",
+                              "easy"
+                            ]
                           }
                         },
                         "required": [
@@ -12592,7 +13114,9 @@
                           "paramsHash",
                           "desiredRetention",
                           "createdAt",
-                          "updatedAt"
+                          "updatedAt",
+                          "content",
+                          "preview"
                         ]
                       }
                     },

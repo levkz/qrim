@@ -172,6 +172,19 @@ function makeFakeLexiconRepo(): LexiconRepository {
       if (!language) return null;
       return { sense, lexeme, language };
     },
+    async findSensesWithLexemesByIds(_db, senseIds) {
+      const results = [];
+      for (const senseId of senseIds) {
+        const sense = senses.get(senseId);
+        if (!sense) continue;
+        const lexeme = lexemes.get(sense.lexemeId);
+        if (!lexeme) continue;
+        const language = langs.get(lexeme.languageId);
+        if (!language) continue;
+        results.push({ sense, lexeme, language });
+      }
+      return results;
+    },
     async listFormsByLexeme(_db, lexemeId) {
       return Array.from(forms.values()).filter((f) => f.lexemeId === lexemeId);
     },

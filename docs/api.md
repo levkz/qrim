@@ -63,17 +63,18 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 | `PATCH` | `/v1/decks/{id}` | Required | Update deck metadata (owner only) |
 | `DELETE` | `/v1/decks/{id}` | Required | Soft-delete a deck (owner only) |
 | `GET` | `/v1/decks/{id}/cards` | Required | List deck cards (optional `?smartTagId=<uuid>` boolean facet filter) |
-| `POST` | `/v1/decks/{id}/cards` | Required | Add a card with typed `facets` and recompute `deck_facets` |
+| `POST` | `/v1/decks/{id}/cards` | Required | Add a card with typed `facets`, recompute `deck_facets`, and auto-enroll SRS cards unless `enrollSrs: false` |
 | `PATCH` | `/v1/decks/{id}/cards/{cardId}` | Required | Update a card and recompute `deck_facets` |
 | `DELETE` | `/v1/decks/{id}/cards/{cardId}` | Required | Soft-delete a card and recompute `deck_facets` |
+| `POST` | `/v1/decks/{id}/enroll` | Required | Idempotently enroll all active cards in a deck into SRS (`{ desiredRetention?, templates? }`) |
 | `GET` | `/v1/smart-tags` | Required | List caller's saved smart tag queries |
 | `POST` | `/v1/smart-tags` | Required | Validate and save a boolean smart tag query (e.g. `(pos:verb AND cefr:A2) NOT user:mastered`) |
 | `DELETE` | `/v1/smart-tags/{id}` | Required | Soft-delete a saved smart tag |
-| `POST` | `/v1/decks/import/crds` | Required | Import a `crds` YAML deck with variant expansion (`mang[er/ez]`, `petit(e)`) |
+| `POST` | `/v1/decks/import/crds` | Required | Import a `crds` YAML deck with variant expansion (`mang[er/ez]`, `petit(e)`) and auto-enroll SRS cards unless `enrollSrs: false` |
 
 ### `crds` YAML Import Format
 
-`POST /v1/decks/import/crds` accepts `{ yaml, title?, languageCode?, isPublic? }`:
+`POST /v1/decks/import/crds` accepts `{ yaml, title?, languageCode?, isPublic?, enrollSrs? }`:
 
 ```yaml
 title: French Essentials
@@ -125,4 +126,4 @@ cards:
 | `GET` | `/v1/loadouts/{id}` | Required | Get a loadout by UUID or slug (private loadouts require ownership; public loadouts are readable by any authenticated user) |
 | `PATCH` | `/v1/loadouts/{id}` | Required | Update a saved loadout |
 | `DELETE` | `/v1/loadouts/{id}` | Required | Soft-delete a saved loadout |
-| `GET` | `/v1/loadouts/{id}/due` | Required | Assemble due SRS cards matching a loadout (pass `id=today` for the built-in `"Today"` auto-loadout; applies deck, mode, direction, smart-tag/facet filters, `maxNew`/`maxReviews`, and optional contrast interleaving) |
+| `GET` | `/v1/loadouts/{id}/due` | Required | Assemble due SRS cards matching a loadout (pass `id=today` for the built-in `"Today"` auto-loadout; applies deck, mode, direction, smart-tag/facet filters, `maxNew`/`maxReviews`, optional contrast interleaving, and hydrates `content` + 4-grade FSRS-6 `preview`) |

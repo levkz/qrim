@@ -10,8 +10,11 @@ import {
   type DeckCardPage,
   type DeckDetail,
   type DeckPage,
+  type EnrollDeckRequest,
+  type EnrollDeckResponse,
   type FacetAggregate,
   type SmartTag,
+  type StudyCardContent,
   type UpdateDeckCardInput,
   type UpdateDeckInput,
   createId,
@@ -23,6 +26,7 @@ import {
 import type { Database } from '../../db/client';
 import { writeOutboxEvent } from '../../db/outbox';
 import { AppError, ForbiddenError, NotFoundError } from '../../lib/errors';
+import type { SrsService } from '../srs';
 import type { DecksRepository } from './repository';
 import type { DeckCardRow, DeckFacetRow, DeckRow, SmartTagRow } from './schema';
 
@@ -52,11 +56,17 @@ export interface DecksService {
   deleteSmartTag(userId: string, id: string): Promise<void>;
 
   importCrdsDeck(userId: string, input: CrdsImportRequest): Promise<CrdsImportResponse>;
+  enrollDeck(userId: string, deckId: string, input: EnrollDeckRequest): Promise<EnrollDeckResponse>;
+  getDeckCardsContentByIds(
+    userId: string,
+    cardIds: string[],
+  ): Promise<Map<string, StudyCardContent>>;
 }
 
 export type CreateDecksServiceDeps = {
   db: Database;
   repo: DecksRepository;
+  srsService?: SrsService;
 };
 
 function toDeck(row: DeckRow): Deck {
@@ -125,6 +135,33 @@ async function requireDeckAccess(
     throw new ForbiddenError('You do not have access to this private deck');
   }
   return deck;
+}
+
+async function enrollDeckCardsInSrs(
+  srsService: SrsService,
+  userId: string,
+  deckId: string,
+  cards: ReadonlyArray<{ id: string; senseId: string | null }>,
+  options?: EnrollDeckRequest,
+): Promise<number> {
+  const templates = options?.templates ?? [
+    { skillTemplate: 'receptive_recall', direction: 'l2_to_l1' },
+    { skillTemplate: 'productive_typed', direction: 'l1_to_l2' },
+  ];
+  let createdCount = 0;
+  for (const card of cards) {
+    const res = await srsService.enrollTarget(userId, {
+      deckId,
+      targetItemType: 'deck_card',
+      targetItemId: card.id,
+      senseId: card.senseId,
+      siblingGroupKey: card.senseId ? `sense:${card.senseId}` : `deck_card:${card.id}`,
+      desiredRetention: options?.desiredRetention ?? 0.9,
+      templates,
+    });
+    createdCount += res.createdCount;
+  }
+  return createdCount;
 }
 
 /**
@@ -261,7 +298,7 @@ export function createDecksService(deps: CreateDecksServiceDeps): DecksService {
 
     async addCard(userId, deckId, input) {
       await requireDeckAccess(deps.repo, deps.db, userId, deckId, 'write');
-      return deps.db.transaction(async (tx) => {
+      const card = await deps.db.transaction(async (tx) => {
         const cardId = createId();
         const created = await deps.repo.createDeckCard(tx, {
           id: cardId,
@@ -281,6 +318,12 @@ export function createDecksService(deps: CreateDecksServiceDeps): DecksService {
         });
         return toDeckCard(created);
       });
+
+      if (input.enrollSrs !== false && deps.srsService) {
+        await enrollDeckCardsInSrs(deps.srsService, userId, deckId, [card]);
+      }
+
+      return card;
     },
 
     async updateCard(userId, deckId, cardId, input) {
@@ -384,7 +427,7 @@ export function createDecksService(deps: CreateDecksServiceDeps): DecksService {
         throw new AppError(422, 'INVALID_CRDS_DECK', message);
       }
 
-      return deps.db.transaction(async (tx) => {
+      const imported = await deps.db.transaction(async (tx) => {
         const deckId = createId();
         const createdDeck = await deps.repo.createDeck(tx, {
           id: deckId,
@@ -423,15 +466,67 @@ export function createDecksService(deps: CreateDecksServiceDeps): DecksService {
         });
 
         return {
-          deck: {
-            ...toDeck(createdDeck),
-            facets: facetRows.map(toFacetAggregate),
-            cardCount: cardRows.length,
+          response: {
+            deck: {
+              ...toDeck(createdDeck),
+              facets: facetRows.map(toFacetAggregate),
+              cardCount: cardRows.length,
+            },
+            importedCount: cardRows.length,
+            expandedVariantsCount: mapped.expandedVariantsCount,
           },
-          importedCount: cardRows.length,
-          expandedVariantsCount: mapped.expandedVariantsCount,
+          cardRows,
         };
       });
+
+      if (input.enrollSrs !== false && deps.srsService && imported.cardRows.length > 0) {
+        await enrollDeckCardsInSrs(
+          deps.srsService,
+          userId,
+          imported.response.deck.id,
+          imported.cardRows,
+        );
+      }
+
+      return imported.response;
+    },
+
+    async enrollDeck(userId, deckId, input) {
+      await requireDeckAccess(deps.repo, deps.db, userId, deckId, 'write');
+      if (!deps.srsService) {
+        throw new AppError(500, 'SERVICE_UNCONFIGURED', 'SRS service is not configured');
+      }
+      const cards = await deps.repo.listAllActiveDeckCards(deps.db, deckId);
+      const createdSrsCardsCount = await enrollDeckCardsInSrs(
+        deps.srsService,
+        userId,
+        deckId,
+        cards,
+        input,
+      );
+      return {
+        deckId,
+        totalDeckCards: cards.length,
+        createdSrsCardsCount,
+      };
+    },
+
+    async getDeckCardsContentByIds(userId, cardIds) {
+      const result = new Map<string, StudyCardContent>();
+      if (cardIds.length === 0) {
+        return result;
+      }
+      const rows = await deps.repo.findDeckCardsWithLanguageByIds(deps.db, userId, cardIds);
+      for (const { card, languageCode } of rows) {
+        result.set(card.id, {
+          front: card.front,
+          back: card.back,
+          acceptedAnswers: card.acceptedAnswers,
+          languageCode,
+          facets: card.facets,
+        });
+      }
+      return result;
     },
   };
 }

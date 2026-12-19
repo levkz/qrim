@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { type CardFacets, flattenCardFacets } from '@qrim/shared';
+import { type CardFacets, type EnrollSrsCardsInput, flattenCardFacets } from '@qrim/shared';
 import type { Database } from '../../db/client';
-import { AppError, ForbiddenError } from '../../lib/errors';
+import { AppError, ForbiddenError, NotFoundError } from '../../lib/errors';
+import type { SrsService } from '../srs';
 import type { DecksRepository } from './repository';
 import type { DeckCardRow, DeckFacetRow, DeckRow, SmartTagRow } from './schema';
 import { createDecksService } from './service';
@@ -63,6 +64,17 @@ function makeFakeDecksRepo(): DecksRepository {
     },
     async listAllActiveDeckCards(_db, deckId) {
       return Array.from(cardStore.values()).filter((c) => c.deckId === deckId && !c.deletedAt);
+    },
+    async findDeckCardsWithLanguageByIds(_db, userId, cardIds) {
+      const idSet = new Set(cardIds);
+      const results: Array<{ card: DeckCardRow; languageCode: string }> = [];
+      for (const card of cardStore.values()) {
+        if (card.deletedAt || !idSet.has(card.id)) continue;
+        const deck = deckStore.get(card.deckId);
+        if (!deck || deck.deletedAt || (deck.userId !== userId && !deck.isPublic)) continue;
+        results.push({ card, languageCode: deck.languageCode });
+      }
+      return results;
     },
     async findDeckCardById(_db, deckId, cardId) {
       const c = cardStore.get(cardId);
@@ -215,7 +227,11 @@ cards:
       - cefr:A1
 `;
 
-    const imported = await service.importCrdsDeck('user-1', { yaml, isPublic: false });
+    const imported = await service.importCrdsDeck('user-1', {
+      yaml,
+      isPublic: false,
+      enrollSrs: true,
+    });
     expect(imported.importedCount).toBe(2);
     expect(imported.expandedVariantsCount).toBe(4);
     expect(imported.deck.cardCount).toBe(2);
@@ -258,5 +274,134 @@ cards:
     await expect(
       service.createSmartTag('user-1', { name: 'Bad', query: 'invalid_token' }),
     ).rejects.toBeInstanceOf(AppError);
+  });
+
+  test('auto-enrolls SRS cards on addCard and importCrdsDeck unless enrollSrs is false', async () => {
+    const repo = makeFakeDecksRepo();
+    const enrolledCalls: Array<{ userId: string; input: EnrollSrsCardsInput }> = [];
+    const enrolledKeys = new Set<string>();
+
+    const srsService = {
+      async enrollTarget(userId: string, input: EnrollSrsCardsInput) {
+        enrolledCalls.push({ userId, input });
+        let createdCount = 0;
+        for (const spec of input.templates) {
+          const key = `${userId}:${input.targetItemType}:${input.targetItemId}:${spec.skillTemplate}:${spec.direction ?? ''}`;
+          if (!enrolledKeys.has(key)) {
+            enrolledKeys.add(key);
+            createdCount++;
+          }
+        }
+        return { cards: [], createdCount };
+      },
+    } as unknown as SrsService;
+
+    const service = createDecksService({ db: makeFakeDb(), repo, srsService });
+
+    const deck = await service.createDeck('user-1', {
+      languageCode: 'fr',
+      title: 'Auto-enroll Test',
+      description: '',
+      isPublic: false,
+    });
+
+    const card1 = await service.addCard('user-1', deck.id, {
+      front: 'bonjour',
+      back: 'hello',
+      acceptedAnswers: ['bonjour'],
+      facets: { topics: [], grammar: [], userTags: [] },
+      enrollSrs: true,
+    });
+
+    expect(enrolledCalls).toHaveLength(1);
+    expect(enrolledCalls[0]?.input).toMatchObject({
+      deckId: deck.id,
+      targetItemType: 'deck_card',
+      targetItemId: card1.id,
+      siblingGroupKey: `deck_card:${card1.id}`,
+      templates: [
+        { skillTemplate: 'receptive_recall', direction: 'l2_to_l1' },
+        { skillTemplate: 'productive_typed', direction: 'l1_to_l2' },
+      ],
+    });
+
+    // Passing enrollSrs: false skips SRS enrollment
+    await service.addCard('user-1', deck.id, {
+      front: 'salut',
+      back: 'hi',
+      acceptedAnswers: ['salut'],
+      facets: { topics: [], grammar: [], userTags: [] },
+      enrollSrs: false,
+    });
+    expect(enrolledCalls).toHaveLength(1);
+
+    // Explicit enrollDeck idempotently enrolls all active cards (only card2 is new)
+    const enrollRes1 = await service.enrollDeck('user-1', deck.id, {});
+    expect(enrollRes1).toEqual({
+      deckId: deck.id,
+      totalDeckCards: 2,
+      createdSrsCardsCount: 2,
+    });
+
+    // Repeat call creates 0 duplicates
+    const enrollRes2 = await service.enrollDeck('user-1', deck.id, {});
+    expect(enrollRes2).toEqual({
+      deckId: deck.id,
+      totalDeckCards: 2,
+      createdSrsCardsCount: 0,
+    });
+
+    // Ownership & missing deck checks
+    await expect(service.enrollDeck('user-2', deck.id, {})).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      service.enrollDeck('user-1', '01950000-0000-7000-8000-000000000000', {}),
+    ).rejects.toBeInstanceOf(NotFoundError);
+
+    // crds import with enrollSrs: false skips enrollment; default true enrolls
+    const yaml = `
+title: Imported
+language: fr
+cards:
+  - term: merci
+    translations: [thank you]
+`;
+    const callsBeforeSkip = enrolledCalls.length;
+    await service.importCrdsDeck('user-1', { yaml, isPublic: false, enrollSrs: false });
+    expect(enrolledCalls).toHaveLength(callsBeforeSkip);
+
+    await service.importCrdsDeck('user-1', { yaml, isPublic: false, enrollSrs: true });
+    expect(enrolledCalls).toHaveLength(callsBeforeSkip + 1);
+  });
+
+  test('getDeckCardsContentByIds batch-hydrates owned and public deck cards', async () => {
+    const repo = makeFakeDecksRepo();
+    const service = createDecksService({ db: makeFakeDb(), repo });
+
+    const deck = await service.createDeck('user-1', {
+      languageCode: 'fr',
+      title: 'Batch Lookup',
+      description: '',
+      isPublic: false,
+    });
+    const card = await service.addCard('user-1', deck.id, {
+      front: 'chat',
+      back: 'cat',
+      acceptedAnswers: ['chat'],
+      facets: { pos: 'noun', topics: ['animals'], grammar: [], userTags: [] },
+      enrollSrs: false,
+    });
+
+    const contentMap = await service.getDeckCardsContentByIds('user-1', [card.id]);
+    expect(contentMap.get(card.id)).toEqual({
+      front: 'chat',
+      back: 'cat',
+      acceptedAnswers: ['chat'],
+      languageCode: 'fr',
+      facets: { pos: 'noun', topics: ['animals'], grammar: [], userTags: [] },
+    });
+
+    // Private deck cards are hidden from other users
+    const otherMap = await service.getDeckCardsContentByIds('user-2', [card.id]);
+    expect(otherMap.size).toBe(0);
   });
 });
