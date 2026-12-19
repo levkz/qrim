@@ -1,5 +1,5 @@
 import { type CardFacets, flattenCardFacets } from '@qrim/shared';
-import { and, asc, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, or } from 'drizzle-orm';
 import type { Database, Transaction } from '../../db/client';
 
 type Db = Database | Transaction;
@@ -38,6 +38,11 @@ export interface DecksRepository {
     options: { cursor?: string; limit: number },
   ): Promise<DeckCardRow[]>;
   listAllActiveDeckCards(db: Db, deckId: string): Promise<DeckCardRow[]>;
+  findDeckCardsWithLanguageByIds(
+    db: Db,
+    userId: string,
+    cardIds: string[],
+  ): Promise<Array<{ card: DeckCardRow; languageCode: string }>>;
   findDeckCardById(db: Db, deckId: string, cardId: string): Promise<DeckCardRow | null>;
   createDeckCard(db: Db, row: NewDeckCardRow): Promise<DeckCardRow>;
   createDeckCards(db: Db, rows: NewDeckCardRow[]): Promise<DeckCardRow[]>;
@@ -130,6 +135,28 @@ export function createDecksRepository(): DecksRepository {
         .from(deckCards)
         .where(and(eq(deckCards.deckId, deckId), isNull(deckCards.deletedAt)))
         .orderBy(asc(deckCards.position), asc(deckCards.id));
+    },
+
+    async findDeckCardsWithLanguageByIds(db, userId, cardIds) {
+      if (cardIds.length === 0) {
+        return [];
+      }
+      const rows = await db
+        .select({
+          card: deckCards,
+          languageCode: decks.languageCode,
+        })
+        .from(deckCards)
+        .innerJoin(decks, eq(deckCards.deckId, decks.id))
+        .where(
+          and(
+            inArray(deckCards.id, cardIds),
+            isNull(deckCards.deletedAt),
+            isNull(decks.deletedAt),
+            or(eq(decks.userId, userId), eq(decks.isPublic, true)),
+          ),
+        );
+      return rows;
     },
 
     async findDeckCardById(db, deckId, cardId) {

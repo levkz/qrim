@@ -18,6 +18,7 @@ import {
   type SenseDetail,
   type SensePage,
   type SenseSummary,
+  type StudyCardContent,
   createId,
   normalizeNfc,
 } from '@qrim/shared';
@@ -42,6 +43,7 @@ export interface LexiconService {
   searchSenses(query: LexiconSearchQuery): Promise<SensePage>;
   getSenseDetail(senseId: string): Promise<SenseDetail>;
   getConceptDetail(conceptId: string): Promise<ConceptDetail>;
+  getSensesContentByIds(senseIds: string[]): Promise<Map<string, StudyCardContent>>;
 }
 
 export type CreateLexiconServiceDeps = {
@@ -338,6 +340,28 @@ export function createLexiconService(deps: CreateLexiconServiceDeps): LexiconSer
         concept: toConcept(conceptRow),
         senses: senseRows.map(toSenseSummary),
       };
+    },
+
+    async getSensesContentByIds(senseIds) {
+      const result = new Map<string, StudyCardContent>();
+      if (senseIds.length === 0) {
+        return result;
+      }
+      const rows = await deps.repo.findSensesWithLexemesByIds(deps.db, senseIds);
+      for (const row of rows) {
+        result.set(row.sense.id, {
+          front: row.lexeme.lemma,
+          back: row.sense.gloss,
+          acceptedAnswers: [row.lexeme.lemma],
+          languageCode: row.language.bcp47Code,
+          facets: {
+            topics: [],
+            grammar: row.sense.cefr ? [`cefr:${row.sense.cefr}`] : [],
+            userTags: [],
+          },
+        });
+      }
+      return result;
     },
   };
 }

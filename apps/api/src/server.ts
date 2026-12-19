@@ -41,18 +41,23 @@ const usersRepo = createUsersRepository();
 const usersService = createUsersService({ db, repo: usersRepo });
 const inputService = createInputService();
 const lexiconService = createLexiconService({ db, repo: createLexiconRepository() });
-const decksService = createDecksService({ db, repo: createDecksRepository() });
 const srsService = createSrsService({
   db,
   repo: createSrsRepository(),
   scheduler: createFsrs6Scheduler(),
   usersService,
 });
+const decksService = createDecksService({
+  db,
+  repo: createDecksRepository(),
+  srsService,
+});
 const loadoutsService = createLoadoutsService({
   db,
   repo: createLoadoutsRepository(),
   srsService,
   decksService,
+  lexiconService,
 });
 
 const app = createApp({

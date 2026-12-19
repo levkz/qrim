@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CardFacetsSchema, FacetAggregateSchema, SmartTagAstSchema } from './facets';
 import { createCursorPageSchema } from './pagination';
+import { EnrollDirectionSpecSchema } from './srs';
 
 export const DeckSchema = z.object({
   id: z.string().uuid(),
@@ -60,6 +61,7 @@ export const CreateDeckCardSchema = z.object({
   acceptedAnswers: z.array(z.string().trim().min(1).max(500)).default([]),
   facets: CardFacetsSchema.default({ topics: [], grammar: [], userTags: [] }),
   position: z.number().int().nonnegative().optional(),
+  enrollSrs: z.boolean().default(true),
 });
 export type CreateDeckCardInput = z.infer<typeof CreateDeckCardSchema>;
 
@@ -98,6 +100,7 @@ export const CrdsImportRequestSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
   languageCode: z.string().trim().min(2).max(32).optional(),
   isPublic: z.boolean().default(false),
+  enrollSrs: z.boolean().default(true),
 });
 export type CrdsImportRequest = z.infer<typeof CrdsImportRequestSchema>;
 
@@ -107,3 +110,16 @@ export const CrdsImportResponseSchema = z.object({
   expandedVariantsCount: z.number().int().nonnegative(),
 });
 export type CrdsImportResponse = z.infer<typeof CrdsImportResponseSchema>;
+
+export const EnrollDeckRequestSchema = z.object({
+  desiredRetention: z.number().min(0.7).max(0.99).optional(),
+  templates: z.array(EnrollDirectionSpecSchema).min(1).max(6).optional(),
+});
+export type EnrollDeckRequest = z.infer<typeof EnrollDeckRequestSchema>;
+
+export const EnrollDeckResponseSchema = z.object({
+  deckId: z.string().uuid(),
+  totalDeckCards: z.number().int().nonnegative(),
+  createdSrsCardsCount: z.number().int().nonnegative(),
+});
+export type EnrollDeckResponse = z.infer<typeof EnrollDeckResponseSchema>;

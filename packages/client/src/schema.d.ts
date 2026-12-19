@@ -2038,6 +2038,8 @@ export interface paths {
                             userTags?: string[];
                         };
                         position?: number;
+                        /** @default true */
+                        enrollSrs?: boolean;
                     };
                 };
             };
@@ -2633,6 +2635,8 @@ export interface paths {
                         languageCode?: string;
                         /** @default false */
                         isPublic?: boolean;
+                        /** @default true */
+                        enrollSrs?: boolean;
                     };
                 };
             };
@@ -2688,6 +2692,137 @@ export interface paths {
                     };
                 };
                 /** @description Invalid crds YAML or schema */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/decks/{id}/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently enroll all active cards in a deck into SRS */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        desiredRetention?: number;
+                        templates?: {
+                            /** @enum {string} */
+                            skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                            /** @enum {string} */
+                            direction?: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Enrollment summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            deckId: string;
+                            totalDeckCards: number;
+                            createdSrsCardsCount: number;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Deck not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -4976,6 +5111,62 @@ export interface paths {
                                 createdAt: string;
                                 /** Format: date-time */
                                 updatedAt: string;
+                                content: {
+                                    front: string;
+                                    back: string;
+                                    acceptedAnswers: string[];
+                                    languageCode: string;
+                                    facets: {
+                                        /** @enum {string} */
+                                        pos?: "noun" | "verb" | "adjective" | "adverb" | "pronoun" | "preposition" | "conjunction" | "interjection" | "determiner" | "collocation" | "phrase" | "particle" | "other";
+                                        /** @enum {string} */
+                                        cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                        /** @default [] */
+                                        topics: string[];
+                                        /** @default [] */
+                                        grammar: string[];
+                                        /** @default [] */
+                                        userTags: string[];
+                                    };
+                                };
+                                preview: {
+                                    again: {
+                                        /** @enum {string} */
+                                        state: "new" | "learning" | "review" | "relearning";
+                                        scheduledDays: number;
+                                        /** Format: date-time */
+                                        dueAt: string;
+                                        stability: number;
+                                        difficulty: number;
+                                    };
+                                    hard: {
+                                        /** @enum {string} */
+                                        state: "new" | "learning" | "review" | "relearning";
+                                        scheduledDays: number;
+                                        /** Format: date-time */
+                                        dueAt: string;
+                                        stability: number;
+                                        difficulty: number;
+                                    };
+                                    good: {
+                                        /** @enum {string} */
+                                        state: "new" | "learning" | "review" | "relearning";
+                                        scheduledDays: number;
+                                        /** Format: date-time */
+                                        dueAt: string;
+                                        stability: number;
+                                        difficulty: number;
+                                    };
+                                    easy: {
+                                        /** @enum {string} */
+                                        state: "new" | "learning" | "review" | "relearning";
+                                        scheduledDays: number;
+                                        /** Format: date-time */
+                                        dueAt: string;
+                                        stability: number;
+                                        difficulty: number;
+                                    };
+                                };
                             }[];
                             counts: {
                                 total: number;

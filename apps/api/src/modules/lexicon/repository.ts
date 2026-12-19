@@ -1,5 +1,5 @@
 import type { LexiconSearchQuery } from '@qrim/shared';
-import { and, asc, eq, gt, ilike, isNull, ne, or } from 'drizzle-orm';
+import { and, asc, eq, gt, ilike, inArray, isNull, ne, or } from 'drizzle-orm';
 import type { Database, Transaction } from '../../db/client';
 
 type Db = Database | Transaction;
@@ -58,6 +58,7 @@ export interface LexiconRepository {
 
   searchSenses(db: Db, query: LexiconSearchQuery): Promise<SenseWithLexemeRow[]>;
   findSenseWithLexeme(db: Db, senseId: string): Promise<SenseWithLexemeRow | null>;
+  findSensesWithLexemesByIds(db: Db, senseIds: string[]): Promise<SenseWithLexemeRow[]>;
   listFormsByLexeme(db: Db, lexemeId: string): Promise<FormRow[]>;
   listPronunciationsByLexeme(db: Db, lexemeId: string): Promise<PronunciationRow[]>;
   listExamplesBySense(db: Db, senseId: string): Promise<ExampleRow[]>;
@@ -218,6 +219,24 @@ export function createLexiconRepository(): LexiconRepository {
         .where(and(eq(senses.id, senseId), isNull(senses.deletedAt), isNull(lexemes.deletedAt)))
         .limit(1);
       return row ?? null;
+    },
+
+    async findSensesWithLexemesByIds(db, senseIds) {
+      if (senseIds.length === 0) {
+        return [];
+      }
+      return db
+        .select({
+          sense: senses,
+          lexeme: lexemes,
+          language: languages,
+        })
+        .from(senses)
+        .innerJoin(lexemes, eq(senses.lexemeId, lexemes.id))
+        .innerJoin(languages, eq(lexemes.languageId, languages.id))
+        .where(
+          and(inArray(senses.id, senseIds), isNull(senses.deletedAt), isNull(lexemes.deletedAt)),
+        );
     },
 
     async listFormsByLexeme(db, lexemeId) {
