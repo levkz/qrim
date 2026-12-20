@@ -34,48 +34,88 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <main>
-    <header>
-      <h1>{{ mode === 'signin' ? 'Sign In' : 'Create Account' }}</h1>
-      <nav>
-        <NuxtLink to="/">Home</NuxtLink>
-      </nav>
-    </header>
+  <div class="mx-auto max-w-md py-6">
+    <UCard class="bg-surface-card">
+      <template #header>
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-xl font-semibold tracking-tight">
+            {{ mode === 'signin' ? 'Sign In' : 'Create Account' }}
+          </h1>
+          <UButton to="/" variant="ghost" color="neutral" size="sm" class="min-h-11">
+            Home
+          </UButton>
+        </div>
+      </template>
 
-    <section v-if="isAuthenticated && user">
-      <p>Signed in as {{ user.name }} ({{ user.email }}).</p>
-      <NuxtLink to="/app/settings">Go to Settings</NuxtLink>
-      <button type="button" @click="signOut()">Sign Out</button>
-    </section>
-
-    <form v-else @submit.prevent="handleSubmit">
-      <div v-if="mode === 'signup'">
-        <label for="name">Name</label>
-        <input id="name" v-model="name" type="text" required />
+      <div v-if="isAuthenticated && user" class="space-y-4">
+        <p class="text-sm text-zinc-600 dark:text-zinc-300">
+          Signed in as <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ user.name }}</span>
+          ({{ user.email }}).
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <UButton to="/app/settings" color="primary" class="min-h-11">
+            Go to Settings
+          </UButton>
+          <UButton variant="outline" color="neutral" class="min-h-11" @click="signOut()">
+            Sign Out
+          </UButton>
+        </div>
       </div>
 
-      <div>
-        <label for="email">Email</label>
-        <input id="email" v-model="email" type="email" required />
-      </div>
+      <form v-else class="space-y-4" @submit.prevent="handleSubmit">
+        <UFormField v-if="mode === 'signup'" label="Name" name="name" required>
+          <UInput id="name" v-model="name" type="text" required class="w-full" size="lg" />
+        </UFormField>
 
-      <div>
-        <label for="password">Password</label>
-        <input id="password" v-model="password" type="password" minlength="8" required />
-      </div>
+        <UFormField label="Email" name="email" required>
+          <UInput id="email" v-model="email" type="email" required class="w-full" size="lg" />
+        </UFormField>
 
-      <p v-if="errorMessage !== null" role="alert">{{ errorMessage }}</p>
+        <UFormField label="Password" name="password" required>
+          <UInput
+            id="password"
+            v-model="password"
+            type="password"
+            minlength="8"
+            required
+            class="w-full"
+            size="lg"
+          />
+        </UFormField>
 
-      <button type="submit" :disabled="submitting">
-        {{ submitting ? 'Submitting…' : mode === 'signin' ? 'Sign In' : 'Create Account' }}
-      </button>
+        <UAlert
+          v-if="errorMessage !== null"
+          color="error"
+          variant="soft"
+          :title="errorMessage"
+          role="alert"
+        />
 
-      <button
-        type="button"
-        @click="mode = mode === 'signin' ? 'signup' : 'signin'"
-      >
-        {{ mode === 'signin' ? 'Need an account? Sign up' : 'Already have an account? Sign in' }}
-      </button>
-    </form>
-  </main>
+        <div class="flex flex-col gap-2 pt-2">
+          <UButton
+            type="submit"
+            color="primary"
+            block
+            size="lg"
+            class="min-h-11"
+            :loading="submitting"
+            :disabled="submitting"
+          >
+            {{ submitting ? 'Submitting…' : mode === 'signin' ? 'Sign In' : 'Create Account' }}
+          </UButton>
+
+          <UButton
+            type="button"
+            variant="ghost"
+            color="neutral"
+            block
+            class="min-h-11"
+            @click="mode = mode === 'signin' ? 'signup' : 'signin'"
+          >
+            {{ mode === 'signin' ? 'Need an account? Sign up' : 'Already have an account? Sign in' }}
+          </UButton>
+        </div>
+      </form>
+    </UCard>
+  </div>
 </template>

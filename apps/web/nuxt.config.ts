@@ -3,7 +3,8 @@ import { defineNuxtConfig } from 'nuxt/config';
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
   telemetry: false,
-  modules: ['@pinia/nuxt'],
+  modules: ['@nuxt/ui', '@pinia/nuxt'],
+  css: ['~/assets/css/main.css'],
   typescript: {
     strict: true,
     typeCheck: false,

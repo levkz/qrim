@@ -30,7 +30,10 @@
 - **Phase 1, Slice 4 (Auto-enroll SRS & Hydrated Loadout Due Queue — `#1`):**
   - `DecksService.addCard` and `DecksService.importCrdsDeck` auto-enroll `receptive_recall` (`l2_to_l1`) + `productive_typed` (`l1_to_l2`) SRS cards by default (`enrollSrs: true`), plus `POST /v1/decks/{id}/enroll` for idempotent bulk deck enrollment.
   - `GET /v1/loadouts/{id}/due` (including `id=today`) batch-hydrates `StudyCardContent` (`front`, `back`, `acceptedAnswers`, `languageCode`, `facets`) via `DecksService` / `LexiconService` and 4-grade FSRS-6 `preview` via `SrsService.previewCard`.
-- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, and all unit + live-Postgres integration tests).
+- **Phase 1, Slice 5 (Web UI & Test Foundation — `#3`):**
+  - Wired `@nuxt/ui` v4 + Tailwind CSS v4 (`apps/web/app/assets/css/main.css` `@theme inline` semantic tokens & multi-script/IPA font stacks per `docs/design-system.md` & `ADR-0012`), wrapped `app.vue` in `<UApp>`, added `layouts/default.vue` and responsive `layouts/app.vue` (`ADR-0013` 4-tab mobile bottom bar with `min-h-11` targets + collapsible `220px` desktop rail), and migrated `/login` and `/app/settings` onto Nuxt UI v4.
+  - Configured `vitest` + `happy-dom` + `fake-indexeddb` (`apps/web/vitest.config.ts`) with unit tests for `openQrimOfflineDb()` and `useWorkspaceStore()`.
+- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
 
@@ -40,7 +43,6 @@
 
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
-   - `#3`: Web UI & test foundation (`ADR-0012` Nuxt UI v4 + Tailwind CSS v4, `ADR-0013` touch-first + keyboard-layered layout, `docs/design-system.md` `@theme` tokens, Vitest & `fake-indexeddb`).
    - `#18`: Interactive `/dev/ui-preview` 4-screen prototype (`docs/specs/01..04/` with mock French A1 data for mobile thumb-zone + desktop shortcut testing).
    - `#4`: IndexedDB offline review queue + `ts-fsrs` local grading with intra-session `< 1 day` learning-step re-queuing (`tier:difficult`).
    - `#5`–`#7`: Full `/app/**` MVP study workspace (`Spec 01` & `Spec 02`): `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend, `AccentScriptBar`, and non-auto-advancing `DiffFeedback`), `/app/decks`, and `/app/stats`.

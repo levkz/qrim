@@ -3,6 +3,10 @@ import { ref, watch } from 'vue';
 import { useProfile } from '~/composables/use-profile';
 import { useSession } from '~/composables/use-session';
 
+definePageMeta({
+  layout: 'app',
+});
+
 const { isAuthenticated, isPending: sessionPending, signOut } = useSession();
 const { profile, isPending: profilePending, isSaving, error, updateProfile } = useProfile();
 
@@ -36,56 +40,101 @@ async function handleSave(): Promise<void> {
 </script>
 
 <template>
-  <main>
-    <header>
-      <h1>Study Settings</h1>
-      <nav>
-        <NuxtLink to="/">Home</NuxtLink>
-      </nav>
-    </header>
+  <div class="mx-auto max-w-2xl space-y-6">
+    <div class="flex items-center justify-between gap-4">
+      <h1 class="text-2xl font-semibold tracking-tight">Study Settings</h1>
+      <UButton to="/" variant="ghost" color="neutral" class="min-h-11">
+        Home
+      </UButton>
+    </div>
 
-    <p v-if="sessionPending">Checking session…</p>
+    <UCard v-if="sessionPending" class="bg-surface-card">
+      <p class="text-sm text-zinc-500">Checking session…</p>
+    </UCard>
 
-    <section v-else-if="!isAuthenticated">
-      <p>You need to sign in to edit your study settings.</p>
-      <NuxtLink to="/login">Sign In</NuxtLink>
-    </section>
+    <UCard v-else-if="!isAuthenticated" class="bg-surface-card">
+      <div class="space-y-4">
+        <p class="text-sm text-zinc-600 dark:text-zinc-300">
+          You need to sign in to edit your study settings.
+        </p>
+        <UButton to="/login" color="primary" class="min-h-11">
+          Sign In
+        </UButton>
+      </div>
+    </UCard>
 
-    <section v-else>
-      <p v-if="profilePending">Loading profile…</p>
-      <p v-else-if="error !== null" role="alert">{{ error.message }}</p>
+    <UCard v-else class="bg-surface-card">
+      <p v-if="profilePending" class="text-sm text-zinc-500">Loading profile…</p>
+      <UAlert
+        v-else-if="error !== null"
+        color="error"
+        variant="soft"
+        :title="error.message"
+        role="alert"
+      />
 
-      <form v-else @submit.prevent="handleSave">
-        <div>
-          <label for="displayName">Display Name</label>
-          <input id="displayName" v-model="displayName" type="text" required />
-        </div>
+      <form v-else class="space-y-5" @submit.prevent="handleSave">
+        <UFormField label="Display Name" name="displayName" required>
+          <UInput
+            id="displayName"
+            v-model="displayName"
+            type="text"
+            required
+            class="w-full"
+            size="lg"
+          />
+        </UFormField>
 
-        <div>
-          <label for="timezone">Timezone</label>
-          <input id="timezone" v-model="timezone" type="text" required />
-        </div>
+        <UFormField label="Timezone" name="timezone" required>
+          <UInput id="timezone" v-model="timezone" type="text" required class="w-full" size="lg" />
+        </UFormField>
 
-        <div>
-          <label for="dayCutoff">Day Cutoff Offset (minutes after midnight)</label>
-          <input
+        <UFormField
+          label="Day Cutoff Offset (minutes after midnight)"
+          name="dayCutoff"
+          required
+        >
+          <UInput
             id="dayCutoff"
             v-model.number="dayCutoffOffsetMins"
             type="number"
             min="0"
             max="720"
             required
+            class="w-full"
+            size="lg"
           />
+        </UFormField>
+
+        <UAlert
+          v-if="statusMessage !== null"
+          color="success"
+          variant="soft"
+          :title="statusMessage"
+        />
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <UButton
+            type="submit"
+            color="primary"
+            class="min-h-11"
+            :loading="isSaving"
+            :disabled="isSaving"
+          >
+            {{ isSaving ? 'Saving…' : 'Save Settings' }}
+          </UButton>
+
+          <UButton
+            type="button"
+            variant="outline"
+            color="neutral"
+            class="min-h-11"
+            @click="signOut()"
+          >
+            Sign Out
+          </UButton>
         </div>
-
-        <p v-if="statusMessage !== null">{{ statusMessage }}</p>
-
-        <button type="submit" :disabled="isSaving">
-          {{ isSaving ? 'Saving…' : 'Save Settings' }}
-        </button>
       </form>
-
-      <button type="button" @click="signOut()">Sign Out</button>
-    </section>
-  </main>
+    </UCard>
+  </div>
 </template>
