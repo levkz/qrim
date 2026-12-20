@@ -3,24 +3,32 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev",
-    "build": "nuxt build",
-    "typecheck": "nuxt prepare && nuxt typecheck"
+    "dev": "bun --bun x nuxt dev",
+    "build": "bun --bun x nuxt build",
+    "typecheck": "bun --bun x nuxt prepare && bun --bun x nuxt typecheck",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@nuxt/ui": "^4.0.0",
     "@pinia/nuxt": "^1.0.4",
     "@qrim/client": "workspace:*",
     "@qrim/input-mapping": "workspace:*",
     "@qrim/shared": "workspace:*",
+    "@tailwindcss/vite": "^4.0.0",
     "@tanstack/vue-query": "^5.66.0",
     "better-auth": "^1.7.30",
     "idb": "^8.0.2",
     "nuxt": "^4.0.0",
     "pinia": "^3.0.1",
+    "tailwindcss": "^4.0.0",
     "vue": "^3.5.13"
   },
   "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
+    "fake-indexeddb": "^6.2.9",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.7.3",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.2"
   }
 }

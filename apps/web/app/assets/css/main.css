@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+  --qrim-surface-canvas: var(--color-stone-50);
+  --qrim-surface-card: var(--color-white);
+  --qrim-surface-subtle: var(--color-stone-100);
+  --qrim-accent-primary: var(--color-teal-700);
+  --qrim-grade-again: var(--color-rose-600);
+  --qrim-grade-hard: var(--color-amber-600);
+  --qrim-grade-good: var(--color-emerald-600);
+  --qrim-grade-easy: var(--color-sky-600);
+  --qrim-note-personal: rgb(245 158 11 / 0.4);
+}
+
+.dark {
+  --qrim-surface-canvas: var(--color-zinc-950);
+  --qrim-surface-card: var(--color-zinc-900);
+  --qrim-surface-subtle: rgb(39 39 42 / 0.6);
+  --qrim-accent-primary: var(--color-teal-400);
+  --qrim-grade-again: var(--color-rose-400);
+  --qrim-grade-hard: var(--color-amber-400);
+  --qrim-grade-good: var(--color-emerald-400);
+  --qrim-grade-easy: var(--color-sky-400);
+  --qrim-note-personal: rgb(245 158 11 / 0.4);
+}
+
+@theme inline {
+  --color-surface-canvas: var(--qrim-surface-canvas);
+  --color-surface-card: var(--qrim-surface-card);
+  --color-surface-subtle: var(--qrim-surface-subtle);
+  --color-accent-primary: var(--qrim-accent-primary);
+  --color-grade-again: var(--qrim-grade-again);
+  --color-grade-hard: var(--qrim-grade-hard);
+  --color-grade-good: var(--qrim-grade-good);
+  --color-grade-easy: var(--qrim-grade-easy);
+  --color-note-personal: var(--qrim-note-personal);
+
+  --font-sans: "Inter", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans JP",
+    system-ui, sans-serif;
+  --font-reading: "Inter", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans JP",
+    Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface-canvas);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
