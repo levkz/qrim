@@ -33,6 +33,10 @@
 - **Phase 1, Slice 5 (Web UI & Test Foundation — `#3`):**
   - Wired `@nuxt/ui` v4 + Tailwind CSS v4 (`apps/web/app/assets/css/main.css` `@theme inline` semantic tokens & multi-script/IPA font stacks per `docs/design-system.md` & `ADR-0012`), wrapped `app.vue` in `<UApp>`, added `layouts/default.vue` and responsive `layouts/app.vue` (`ADR-0013` 4-tab mobile bottom bar with `min-h-11` targets + collapsible `220px` desktop rail), and migrated `/login` and `/app/settings` onto Nuxt UI v4.
   - Configured `vitest` + `happy-dom` + `fake-indexeddb` (`apps/web/vitest.config.ts`) with unit tests for `openQrimOfflineDb()` and `useWorkspaceStore()`.
+- **Phase 1, Slice 6 (Web Offline Review Queue & Local FSRS-6 Session — `#4`):**
+  - Added `ts-fsrs@^6.0.1` to `@qrim/web` and upgraded `apps/web/app/lib/offline-db.ts` (DB v2) to persist hydrated `LoadoutDueCard` records (with session `position` ordering) in `active_cards` (`by-loadout` index) and full canonical `SubmitReviewItem` payloads in `pending_reviews` (`by-created-at` index).
+  - Added `apps/web/app/queries/reviews.queries.ts`, `useReviewQueue()` (shared `syncState` discriminated union, auto-flush every 5 queued reviews, on session completion, on `window` `online`/`focus`, and on `document` `visibilitychange`, deleting confirmed `reviewId`s before invalidating `queryKeys.loadouts.all`, `queryKeys.reviews.all`, and `queryKeys.decks.lists()`), and `useReviewSession(loadoutId)` (prefetch + IndexedDB offline fallback, local FSRS-6 grading with UUIDv7 `reviewId`s, and `< 1 day` intra-session tail re-queuing).
+  - Added Vitest + `fake-indexeddb` coverage in `offline-db.test.ts` and `use-review-session.test.ts`.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
@@ -44,7 +48,6 @@
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
    - `#18`: Interactive `/dev/ui-preview` 4-screen prototype (`docs/specs/01..04/` with mock French A1 data for mobile thumb-zone + desktop shortcut testing).
-   - `#4`: IndexedDB offline review queue + `ts-fsrs` local grading with intra-session `< 1 day` learning-step re-queuing (`tier:difficult`).
    - `#5`–`#7`: Full `/app/**` MVP study workspace (`Spec 01` & `Spec 02`): `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend, `AccentScriptBar`, and non-auto-advancing `DiffFeedback`), `/app/decks`, and `/app/stats`.
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
    - `#8`: `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
