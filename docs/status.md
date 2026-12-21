@@ -17,7 +17,7 @@
   - Automated multi-agent PM & verification harness (`scripts/pm.ts`, `scripts/verify.ts`, `.github/ISSUE_TEMPLATE/agent-task.yml`) supporting isolated `.worktrees/issue-<N>` execution, dependency DAG checking (`Blocked by: #N`), GitHub Projects v2 sync, and CI-gated squash auto-merge.
 - **Phase 1, Slice 1 (`identity` + `users`):**
   - Better Auth `identity` module (`users`, `sessions`, `accounts`, `verifications`) and `users` module (`user_profiles`, `GET /v1/me`, `PATCH /v1/me/profile`, `user.profile_updated` transactional `outbox_events`), Drizzle migrations `0000` & `0001`.
-  - OpenAPI 3.1 emission (`apps/api/openapi.json`) and generated `@qrim/client` SDK.
+  - OpenAPI 3.1 emission (`apps/api/openapi.json`), interactive Scalar API reference (`GET /docs` via `@scalar/hono-api-reference`), and generated `@qrim/client` SDK.
   - Thin Nuxt 4 `useSession()` and `useProfile()` composables, `/login`, and `/app/settings` pages.
 - **Phase 1, Slice 2 (`lexicon`-lite + `decks`/facets + `input` + `crds` importer):**
   - `input` module: `GET /v1/input-mappings` layered resolution backed by `@qrim/input-mapping` with `ETag` / `304` and `Cache-Control`.

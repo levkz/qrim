@@ -176,7 +176,7 @@ await this.db.transaction(async (tx) => {
 
 ## 7. OpenAPI 3.1 & HTTP Conventions
 
-- **Every endpoint uses `createRoute(...)` (`@hono/zod-openapi`)**—this guarantees `/openapi.json` and generated `@qrim/client` SDKs never drift from the server.
+- **Every endpoint uses `createRoute(...)` (`@hono/zod-openapi`)**—this guarantees `/openapi.json`, the interactive **Scalar** API reference at `/docs` (`@scalar/hono-api-reference`), and generated `@qrim/client` SDKs never drift from the server.
 - **Cursor pagination:** List endpoints accept `?cursor=<opaque>&limit=50` (clamped `1..100`) and return `{ items: T[], nextCursor: string | null }`.
 - **Idempotency:** Mutations like `POST /v1/reviews/batch` deduplicate on `reviewId` (`ON CONFLICT (review_id) DO NOTHING`) and general write endpoints respect `Idempotency-Key`.
 - **HTTP Caching:** Public read endpoints (`GET /v1/courses/:id`, `GET /v1/lexicon/senses/:id`, `GET /v1/input-mappings`) emit `ETag` and `Cache-Control` headers so CDNs and clients skip redundant transfers.

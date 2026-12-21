@@ -554,7 +554,7 @@ Qrim uses an **AI Gateway** module (`apps/api/src/modules/ai`) generalizing `crd
 
 ## 17. API Design
 
-- **OpenAPI 3.1 contract-first REST + SSE:** Routes and schemas are defined in `@hono/zod-openapi` (`apps/api` + `@qrim/shared`), automatically emitting `/openapi.json` and enforcing backward compatibility via **`oasdiff`** in CI. AI chat responses stream over standard **Server-Sent Events (SSE)**.
+- **OpenAPI 3.1 contract-first REST + SSE:** Routes and schemas are defined in `@hono/zod-openapi` (`apps/api` + `@qrim/shared`), automatically emitting `/openapi.json`, serving interactive API documentation via **Scalar** (`@scalar/hono-api-reference`) at `/docs`, and enforcing backward compatibility via **`oasdiff`** in CI. AI chat responses stream over standard **Server-Sent Events (SSE)**.
 - **Published SDKs:** Generated TypeScript client (`@qrim/client` via `openapi-typescript` or `@hey-api/openapi-ts`) published for web, plugin, and third-party developers, alongside standard `openapi.json` codegen for Go (`oapi-codegen` for `crds`), Swift, Kotlin, and Python.
 - **API conventions:**
   - Native HTTP semantics: `GET` endpoints carry `ETag` and `Cache-Control` headers for CDN caching of courses, lexicon entries, and input mappings.

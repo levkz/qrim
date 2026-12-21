@@ -1,6 +1,6 @@
 # Qrim REST API Reference (Implemented Surface)
 
-> Single source of truth: [`apps/api/openapi.json`](../apps/api/openapi.json) and generated [`@qrim/client`](../packages/client/src/schema.d.ts). Run `bun run openapi:generate` after changing any route in `apps/api/src/modules/*/routes.ts`.
+> Single source of truth: [`apps/api/openapi.json`](../apps/api/openapi.json) and generated [`@qrim/client`](../packages/client/src/schema.d.ts). Run `bun run openapi:generate` after changing any route in `apps/api/src/modules/*/routes.ts`. Interactive API documentation is served via **Scalar** (`@scalar/hono-api-reference`) at `GET /docs`.
 
 Related documents: [System Architecture](./architecture.md) · [Backend Conventions](./conventions/backend.md) · [Project Status](./status.md)
 
@@ -22,6 +22,7 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 | `GET` | `/v1/health` | Public | — | Liveness check (`{ status: "ok", timestamp }`) |
 | `GET` | `/v1/capabilities` | Public | `Cache-Control: public, max-age=60` | Enabled modules, limits, and feature flags |
 | `GET` | `/openapi.json` | Public | — | OpenAPI 3.1.0 specification |
+| `GET` | `/docs` | Public | — | Interactive Scalar API Reference UI backed by `/openapi.json` |
 | `GET` | `/v1/input-mappings` | Public | `ETag` + `304`, `max-age=300` | Layered compose triggers (`?language=fr`, base-tag fallback) |
 
 ---

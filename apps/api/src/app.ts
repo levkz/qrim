@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { OAuthProvider, ProblemDetails, ServerCapabilities } from '@qrim/shared';
+import { Scalar } from '@scalar/hono-api-reference';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import { requestId } from 'hono/request-id';
@@ -153,6 +154,14 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
       version: '0.1.0',
     },
   });
+
+  app.get(
+    '/docs',
+    Scalar({
+      url: '/openapi.json',
+      pageTitle: 'Qrim API Reference',
+    }),
+  );
 
   app.notFound((c) => {
     const reqId = c.get('requestId');

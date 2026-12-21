@@ -61,6 +61,17 @@ describe('Qrim API app', () => {
     expect(doc.openapi).toBe('3.1.0');
   });
 
+  test('GET /docs returns 200 HTML Scalar API reference pointing at /openapi.json', async () => {
+    const app = makeTestApp();
+    const res = await app.request('/docs');
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/html');
+    const html = await res.text();
+    expect(html).toContain('/openapi.json');
+    expect(html).toContain('Qrim API Reference');
+  });
+
   test('GET /v1/nonexistent returns 404 RFC 9457 application/problem+json', async () => {
     const app = makeTestApp();
     const res = await app.request('/v1/nonexistent');
