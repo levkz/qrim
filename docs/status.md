@@ -37,6 +37,9 @@
   - Added `ts-fsrs@^6.0.1` to `@qrim/web` and upgraded `apps/web/app/lib/offline-db.ts` (DB v2) to persist hydrated `LoadoutDueCard` records (with session `position` ordering) in `active_cards` (`by-loadout` index) and full canonical `SubmitReviewItem` payloads in `pending_reviews` (`by-created-at` index).
   - Added `apps/web/app/queries/reviews.queries.ts`, `useReviewQueue()` (shared `syncState` discriminated union, auto-flush every 5 queued reviews, on session completion, on `window` `online`/`focus`, and on `document` `visibilitychange`, deleting confirmed `reviewId`s before invalidating `queryKeys.loadouts.all`, `queryKeys.reviews.all`, and `queryKeys.decks.lists()`), and `useReviewSession(loadoutId)` (prefetch + IndexedDB offline fallback, local FSRS-6 grading with UUIDv7 `reviewId`s, and `< 1 day` intra-session tail re-queuing).
   - Added Vitest + `fake-indexeddb` coverage in `offline-db.test.ts` and `use-review-session.test.ts`.
+- **Phase 1, Slice 7 (Interactive `/dev/ui-preview` Prototype & Reusable UI Kit — `#18`):**
+  - Added reusable presentational components: `ShortcutKbd`, `SyncStatusBadge`, `CompetenceBadge` (`components/ui/`), `LoadoutCard`, `StudyCardShell`, `GradeBar`, `ComposeLegend`, `AccentScriptBar`, `DiffFeedback` (`components/practice/`), and `TheorySplitPane`, `SideNoteCard` (`components/courses/`).
+  - Added dev-gated `/dev/ui-preview` (`apps/web/app/pages/dev/ui-preview.vue`, gated by `import.meta.dev` / `runtimeConfig.public.enableUiPreview`) with realistic French A1 mock data (`apps/web/app/lib/mock-french-a1.ts`), live `@qrim/input-mapping` `applyAt()` compose typing, touch-first `44px+` controls, desktop keyboard shortcuts (`Space`, `Enter`, `1-4`, `Ctrl+P`, `Ctrl+/`, `Escape`), and Vitest component smoke tests.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
@@ -47,7 +50,6 @@
 
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
-   - `#18`: Interactive `/dev/ui-preview` 4-screen prototype (`docs/specs/01..04/` with mock French A1 data for mobile thumb-zone + desktop shortcut testing).
    - `#5`–`#7`: Full `/app/**` MVP study workspace (`Spec 01` & `Spec 02`): `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend, `AccentScriptBar`, and non-auto-advancing `DiffFeedback`), `/app/decks`, and `/app/stats`.
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
    - `#8`: `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
