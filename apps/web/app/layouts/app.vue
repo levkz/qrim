@@ -1,22 +1,71 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import type { SyncBadgeState } from '~/components/ui/SyncStatusBadge.vue';
+import SyncStatusBadge from '~/components/ui/SyncStatusBadge.vue';
+import { useReviewQueue } from '~/composables/use-review-queue';
 
 type NavItem = {
   label: string;
   to: string;
   icon: string;
+  desktopOnly?: boolean;
 };
 
 const route = useRoute();
 const railCollapsed = ref(false);
+const { syncState, flushNow } = useReviewQueue();
+const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
+
+function updateOnlineStatus(): void {
+  isOnline.value = navigator.onLine;
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('online', updateOnlineStatus);
+    window.removeEventListener('offline', updateOnlineStatus);
+  }
+});
+
+const syncBadgeState = computed<SyncBadgeState>(() => {
+  const s = syncState.value;
+  if (!isOnline.value) {
+    return { status: 'offline', pendingCount: s.pendingCount };
+  }
+  if (s.status === 'syncing') {
+    return { status: 'syncing', pendingCount: s.pendingCount };
+  }
+  if (s.status === 'error') {
+    return { status: 'error', pendingCount: s.pendingCount, message: s.message };
+  }
+  if (s.pendingCount > 0) {
+    return { status: 'pending', pendingCount: s.pendingCount };
+  }
+  return { status: 'synced' };
+});
 
 const primaryNav: ReadonlyArray<NavItem> = [
   { label: 'Today', to: '/app', icon: 'i-lucide-calendar-check' },
   { label: 'Courses', to: '/app/courses', icon: 'i-lucide-book-open' },
   { label: 'Decks', to: '/app/decks', icon: 'i-lucide-layers' },
+  {
+    label: 'Loadouts',
+    to: '/app/loadouts',
+    icon: 'i-lucide-sliders-horizontal',
+    desktopOnly: true,
+  },
   { label: 'Stats', to: '/app/stats', icon: 'i-lucide-bar-chart-3' },
 ];
+
+const mobileNav = computed(() => primaryNav.filter((item) => !item.desktopOnly));
 
 const railWidthClass = computed(() => (railCollapsed.value ? 'w-16' : 'w-[220px]'));
 
@@ -70,7 +119,10 @@ function isActive(target: string): boolean {
         </UButton>
       </nav>
 
-      <div class="border-t border-zinc-200/70 p-2 dark:border-zinc-800/70">
+      <div class="space-y-2 border-t border-zinc-200/70 p-2 dark:border-zinc-800/70">
+        <div v-if="!railCollapsed" class="px-1">
+          <SyncStatusBadge :state="syncBadgeState" @flush="flushNow" />
+        </div>
         <UButton
           to="/app/settings"
           icon="i-lucide-settings"
@@ -94,14 +146,17 @@ function isActive(target: string): boolean {
         <NuxtLink to="/app" class="flex min-h-11 items-center font-semibold text-accent-primary">
           Qrim
         </NuxtLink>
-        <UButton
-          to="/app/settings"
-          icon="i-lucide-settings"
-          aria-label="Settings"
-          variant="ghost"
-          color="neutral"
-          class="min-h-11 min-w-11"
-        />
+        <div class="flex items-center gap-2">
+          <SyncStatusBadge :state="syncBadgeState" @flush="flushNow" />
+          <UButton
+            to="/app/settings"
+            icon="i-lucide-settings"
+            aria-label="Settings"
+            variant="ghost"
+            color="neutral"
+            class="min-h-11 min-w-11"
+          />
+        </div>
       </header>
 
       <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6">
@@ -115,7 +170,7 @@ function isActive(target: string): boolean {
       class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-zinc-200/80 bg-surface-card/95 backdrop-blur md:hidden dark:border-zinc-800/80"
     >
       <NuxtLink
-        v-for="item in primaryNav"
+        v-for="item in mobileNav"
         :key="item.to"
         :to="item.to"
         class="flex min-h-11 flex-col items-center justify-center gap-0.5 py-1.5 text-xs font-medium transition-colors"

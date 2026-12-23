@@ -37,6 +37,8 @@ export const queryKeys = {
   loadouts: {
     all: ['loadouts'] as const,
     list: () => [...queryKeys.loadouts.all, 'list'] as const,
+    today: () => [...queryKeys.loadouts.all, 'today'] as const,
+    detail: (loadoutId: string) => [...queryKeys.loadouts.all, 'detail', loadoutId] as const,
     due: (loadoutId: string) => [...queryKeys.loadouts.all, 'due', loadoutId] as const,
   },
   reviews: {
