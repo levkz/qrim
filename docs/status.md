@@ -40,6 +40,11 @@
 - **Phase 1, Slice 7 (Interactive `/dev/ui-preview` Prototype & Reusable UI Kit — `#18`):**
   - Added reusable presentational components: `ShortcutKbd`, `SyncStatusBadge`, `CompetenceBadge` (`components/ui/`), `LoadoutCard`, `StudyCardShell`, `GradeBar`, `ComposeLegend`, `AccentScriptBar`, `DiffFeedback` (`components/practice/`), and `TheorySplitPane`, `SideNoteCard` (`components/courses/`).
   - Added dev-gated `/dev/ui-preview` (`apps/web/app/pages/dev/ui-preview.vue`, gated by `import.meta.dev` / `runtimeConfig.public.enableUiPreview`) with realistic French A1 mock data (`apps/web/app/lib/mock-french-a1.ts`), live `@qrim/input-mapping` `applyAt()` compose typing, touch-first `44px+` controls, desktop keyboard shortcuts (`Space`, `Enter`, `1-4`, `Ctrl+P`, `Ctrl+/`, `Escape`), and Vitest component smoke tests.
+- **Phase 1, Slice 8 (Web Study Workspace: `/app` Dashboard, Loadouts Manager & 4-Grade Flashcard Session — `#5`):**
+  - Added `apps/web/app/lib/shortcuts.ts` (`ADR-0013` focus-yielding keyboard shortcut manager with `allowInInput`, IME composition guard, and Vitest tests).
+  - Added `apps/web/app/queries/loadouts.queries.ts` and `useLoadouts()` composable (Today due counts, pinned loadouts, IndexedDB offline cache awareness, and loadout CRUD mutations).
+  - Wired `layouts/app.vue` with `Loadouts` desktop nav link and `SyncStatusBadge` connected to `useReviewQueue()`.
+  - Built `/app` (`pages/app/index.vue` covering all `Spec 01` states: `loading`, `empty_no_decks`, `all_caught_up`, `ready_with_due`, `offline_cached`, `sync_error`), `/app/loadouts` (`pages/app/loadouts/index.vue` loadout preset manager), and `/app/study/[loadoutId]` (`pages/app/study/[loadoutId].vue` distraction-free 4-grade flashcard session with `FlashcardPrompt.vue`, FSRS-6 interval previews, intra-session `"Re-visiting"` badge, and calm `session_complete` summary).
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
