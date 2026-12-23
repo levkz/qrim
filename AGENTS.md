@@ -56,6 +56,8 @@ Instructions for AI coding agents and human contributors working in **Qrim**.
 
 ## Hybrid Roadmap & Automated Agent Workflow (`scripts/pm.ts`)
 
+Unattended macOS daily runners (`agy` + OpenCode LaunchAgents, prompts, and install steps) are versioned and documented in [`scripts/automation/README.md`](scripts/automation/README.md).
+
 Qrim uses a **hybrid project management model**:
 - **[`docs/plan.md`](docs/plan.md):** High-level Phases (`P0`–`P7`), validation hypotheses, exit criteria, and settled/open architectural decisions.
 - **GitHub Issues + GitHub Projects v2 (`Qrim Agent Roadmap`):** Atomic, single-PR engineering slices created with [`.github/ISSUE_TEMPLATE/agent-task.yml`](.github/ISSUE_TEMPLATE/agent-task.yml) and orchestrated via `scripts/pm.ts`.
