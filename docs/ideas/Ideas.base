@@ -10,6 +10,7 @@ views:
       - id
       - title
       - status
+      - priority
       - risk
       - unlock_trigger
       - origin_phase

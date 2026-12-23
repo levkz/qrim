@@ -61,7 +61,7 @@
    - `#9`: `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence).
    - `#10`: `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` bookmarks, highlights, **side-by-side personal notes** per `ADR-0014`, backlinks, and personal notebook chapters — inline 3-way overlays parked in `IDEA-002`).
    - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes.
-3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-013`) with explicit risk factors and unlock triggers.
+3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 
 ---
 

@@ -21,7 +21,7 @@ Related documents: [Product Vision](./vision.md) · [Design System](./design-sys
 flowchart LR
     P0["Phase 0: Validation & Foundations"] --> P1["Phase 1: Core Study Loop (Touch + Keyboard)"]
     P1 --> P2["Phase 2: Bidirectional Theory, Side Notes & Pilot Course"]
-    P2 -.->|"Unlock Triggers Met"| Ideas["Parked Horizon (docs/ideas/ IDEA-001..013)"]
+    P2 -.->|"Unlock Triggers Met"| Ideas["Parked Horizon (docs/ideas/ IDEA-001..015)"]
 ```
 
 ---
@@ -144,6 +144,8 @@ To prevent scope creep from stalling v1, all former **Phases 3–7** capabilitie
 - **[`IDEA-011`](./ideas/IDEA-011-extensive-input-reader-and-listening-player.md)** — Extensive Input Graded Reader (`95%/98%` coverage) & Pitch-Safe Player · *Risk: Medium*
 - **[`IDEA-012`](./ideas/IDEA-012-advanced-srs-optimizer-and-gentle-motivation.md)** — Per-User FSRS-6 Optimizer Jobs, Easy Days, Error Journal & Shared Mems · *Risk: Medium*
 - **[`IDEA-013`](./ideas/IDEA-013-horizon-explorations.md)** — Horizon Explorations (Browser Extension, Tandems, Live Rooms, Bots, Federation) · *Risk: Very High*
+- **[`IDEA-014`](./ideas/IDEA-014-open-production-writing-studio.md)** — Open Production Writing Studio (AI-Assisted & Peer-Reviewed Essays, Journals & Roleplay) · *Priority: Medium · Risk: Medium*
+- **[`IDEA-015`](./ideas/IDEA-015-extended-structured-exercise-formats.md)** — Extended Structured Exercise Formats (Grammar Mechanics, Context Drills, Morphology & Voice Memos) · *Priority: Low · Risk: Low*
 
 ---
 

@@ -6,7 +6,7 @@ Related documents: [Product Vision](./vision.md) · [Parked Ideas & Risk Registr
 
 **Scope mapping to [Execution Plan](./plan.md) & [Parked Ideas (`docs/ideas/`)](./ideas/README.md):**
 - **v1 MVP (`P1`–`P2`)** — Mobile-ready core study loop, bidirectional `Theory ↔ Practice` split-pane, conflict-free side-by-side personal notes, loadouts, full export, and 1 pilot course.
-- **Parked (`IDEA-001`..`IDEA-013`)** — Post-v1 capabilities preserved in [`docs/ideas/`](./ideas/README.md) with explicit risk factors and unlock triggers (strictly out of scope for active v1 coding runs).
+- **Parked (`IDEA-001`..`IDEA-015`)** — Post-v1 capabilities preserved in [`docs/ideas/`](./ideas/README.md) with explicit risk factors and unlock triggers (strictly out of scope for active v1 coding runs).
 
 ---
 
