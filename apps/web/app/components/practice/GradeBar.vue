@@ -43,6 +43,7 @@ function buttonClasses(rating: GradeRating, isSuggested: boolean): string {
       :key="item.rating"
       type="button"
       :disabled="disabled"
+      :data-suggested="suggestedRating === item.rating ? 'true' : undefined"
       :class="buttonClasses(item.rating, suggestedRating === item.rating)"
       class="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border px-3 py-2 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
       @click="emit('grade', item.rating)"
@@ -50,6 +51,7 @@ function buttonClasses(rating: GradeRating, isSuggested: boolean): string {
       <span class="text-[11px] font-medium opacity-80">{{ item.intervalLabel }}</span>
       <span class="inline-flex items-center gap-1.5 text-sm font-semibold">
         <span>{{ item.label }}</span>
+        <span v-if="suggestedRating === item.rating" class="sr-only">(suggested)</span>
         <ShortcutKbd :keys="String(item.rating)" />
       </span>
     </button>

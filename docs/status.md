@@ -45,6 +45,10 @@
   - Added `apps/web/app/queries/loadouts.queries.ts` and `useLoadouts()` composable (Today due counts, pinned loadouts, IndexedDB offline cache awareness, and loadout CRUD mutations).
   - Wired `layouts/app.vue` with `Loadouts` desktop nav link and `SyncStatusBadge` connected to `useReviewQueue()`.
   - Built `/app` (`pages/app/index.vue` covering all `Spec 01` states: `loading`, `empty_no_decks`, `all_caught_up`, `ready_with_due`, `offline_cached`, `sync_error`), `/app/loadouts` (`pages/app/loadouts/index.vue` loadout preset manager), and `/app/study/[loadoutId]` (`pages/app/study/[loadoutId].vue` distraction-free 4-grade flashcard session with `FlashcardPrompt.vue`, FSRS-6 interval previews, intra-session `"Re-visiting"` badge, and calm `session_complete` summary).
+- **Phase 1, Slice 9 (Web Typing Quiz, Pure Grader & Compose Input — `#6`):**
+  - Added pure NFC-normalized typed-answer grader `gradeTypedAnswer` in `@qrim/shared` (`packages/shared/src/typing-grader.ts` + table-driven `typing-grader.test.ts`) supporting synonym/variant matching, Unicode-codepoint Levenshtein similarity (`>= 0.7` `close` -> `2 Hard`, `< 0.7` `incorrect` -> `1 Again`), and `approximate` (`accent_mismatch` -> `3 Good` with `accentWarning: true`) vs `strict` (falls through to Levenshtein) diacritic modes.
+  - Extended `useWorkspaceStore()` with `accentMode: 'approximate' | 'strict'` and `setAccentMode`, added `useInputMapping()` (`apps/web/app/composables/use-input-mapping.ts`) with UTF-16 <-> codepoint cursor mapping and `AccentScriptBar` caret insertion, and updated `DiffFeedback.vue` (reusing `TypedAnswerOutcome`) and `GradeBar.vue` (`data-suggested` + screen-reader label).
+  - Added `TypingQuiz.vue` (`text-base` input preventing iOS auto-zoom, live `e/` -> `é` compose legend, `Ctrl+P` toggle with `allowInInput: true`, `AccentScriptBar`, `"Switch to Flip Card"` fallback, `Approx`/`Strict` accent toggle, and non-auto-advancing `DiffFeedback`) and integrated it into `/app/study/[loadoutId]` with `cardAttemptKey` reset on intra-session re-queuing and Vitest coverage.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
@@ -55,7 +59,7 @@
 
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - `#2`: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` (`tier:minor`; Anki `.apkg` deferred post-P1).
-   - `#5`–`#7`: Full `/app/**` MVP study workspace (`Spec 01` & `Spec 02`): `/app` dashboard, `/app/loadouts`, `/app/study/[loadoutId]` (4-grade flashcards + synonym/Levenshtein/accent-aware typing quiz with `@qrim/input-mapping` compose legend, `AccentScriptBar`, and non-auto-advancing `DiffFeedback`), `/app/decks`, and `/app/stats`.
+   - `#7`: Remaining `/app/**` MVP study workspace screens: `/app/decks`, `/app/decks/[id]`, and `/app/stats` (`#5` dashboard/loadouts/flashcards and `#6` typing quiz landed).
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
    - `#8`: `@qrim/markdown` `{#block-id}` AST + `qrim.yaml` manifest schemas + lossless `mdast <-> ProseMirror` serializer.
    - `#9`: `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence).

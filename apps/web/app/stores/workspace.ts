@@ -1,11 +1,14 @@
+import type { AccentGradingMode } from '@qrim/shared';
 import { defineStore } from 'pinia';
 import { type Ref, ref } from 'vue';
 
 export type WorkspaceStore = {
   composeEnabled: Ref<boolean>;
+  accentMode: Ref<AccentGradingMode>;
   theoryDrawerOpen: Ref<boolean>;
   activeTheoryRef: Ref<string | null>;
   toggleCompose: () => void;
+  setAccentMode: (mode: AccentGradingMode) => void;
   openTheory: (refId: string) => void;
 };
 
@@ -14,11 +17,16 @@ export type WorkspaceStore = {
  */
 export const useWorkspaceStore = defineStore('workspace', (): WorkspaceStore => {
   const composeEnabled = ref(true);
+  const accentMode = ref<AccentGradingMode>('approximate');
   const theoryDrawerOpen = ref(false);
   const activeTheoryRef = ref<string | null>(null);
 
   function toggleCompose(): void {
     composeEnabled.value = !composeEnabled.value;
+  }
+
+  function setAccentMode(mode: AccentGradingMode): void {
+    accentMode.value = mode;
   }
 
   function openTheory(refId: string): void {
@@ -28,9 +36,11 @@ export const useWorkspaceStore = defineStore('workspace', (): WorkspaceStore => 
 
   return {
     composeEnabled,
+    accentMode,
     theoryDrawerOpen,
     activeTheoryRef,
     toggleCompose,
+    setAccentMode,
     openTheory,
   };
 });

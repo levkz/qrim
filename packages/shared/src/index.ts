@@ -227,6 +227,14 @@ export {
   UpdateSrsCardSchema,
 } from './srs';
 export {
+  type AccentGradingMode,
+  CLOSE_SIMILARITY_THRESHOLD,
+  type GradeTypedAnswerInput,
+  gradeTypedAnswer,
+  type TypedAnswerGradeResult,
+  type TypedAnswerOutcome,
+} from './typing-grader';
+export {
   type MeResponse,
   MeResponseSchema,
   type UpdateUserProfile,
