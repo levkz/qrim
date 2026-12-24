@@ -1,9 +1,11 @@
 import type { LoadoutDueCard } from '@qrim/shared';
 import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import type { ReviewQueueSyncState } from '~/composables/use-review-queue';
 import type { ReviewSessionState } from '~/composables/use-review-session';
+import { useWorkspaceStore } from '~/stores/workspace';
 import StudySessionPage from './[loadoutId].vue';
 
 const mockPush = vi.fn();
@@ -12,7 +14,16 @@ const mockPush = vi.fn();
 (globalThis as Record<string, unknown>).useRoute = () => ({ params: { loadoutId: 'today' } });
 (globalThis as Record<string, unknown>).useRouter = () => ({ push: mockPush });
 
-function makeCard(id: string, front: string, back: string): LoadoutDueCard {
+function makeCard(
+  id: string,
+  front: string,
+  back: string,
+  options?: {
+    skillTemplate?: LoadoutDueCard['skillTemplate'];
+    direction?: LoadoutDueCard['direction'];
+    acceptedAnswers?: string[];
+  },
+): LoadoutDueCard {
   const previewItem = {
     state: 'learning' as const,
     scheduledDays: 0,
@@ -30,8 +41,8 @@ function makeCard(id: string, front: string, back: string): LoadoutDueCard {
     senseId: null,
     lexemeId: null,
     siblingGroupKey: null,
-    skillTemplate: 'receptive_recall',
-    direction: 'l2_to_l1',
+    skillTemplate: options?.skillTemplate ?? 'receptive_recall',
+    direction: options?.direction ?? 'l2_to_l1',
     state: 'new',
     stability: 0,
     difficulty: 0,
@@ -51,7 +62,7 @@ function makeCard(id: string, front: string, back: string): LoadoutDueCard {
     content: {
       front,
       back,
-      acceptedAnswers: [back, 'to eat (alt)'],
+      acceptedAnswers: options?.acceptedAnswers ?? [back, 'to eat (alt)'],
       languageCode: 'fr',
       facets: {
         pos: 'verb',
@@ -127,6 +138,7 @@ const UButtonStub = {
 
 function mountStudySession() {
   return mount(StudySessionPage, {
+    attachTo: document.body,
     global: {
       stubs: {
         UButton: UButtonStub,
@@ -137,6 +149,7 @@ function mountStudySession() {
 
 describe('/app/study/[loadoutId] flashcard session (Spec 02)', () => {
   beforeEach(() => {
+    setActivePinia(createPinia());
     mockPush.mockReset();
     mockFlushNow.mockClear();
     mockSubmitGrade.mockReset();
@@ -218,5 +231,129 @@ describe('/app/study/[loadoutId] flashcard session (Spec 02)', () => {
     expect(mockFlushNow).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/app');
     wrapper.unmount();
+  });
+
+  it('renders TypingQuiz for productive_typed cards, supports Ctrl+P inside input, freezes on DiffFeedback, and confirms via Enter', async () => {
+    const store = useWorkspaceStore();
+    const typedCard = makeCard('card-typed-1', 'café', 'coffee', {
+      skillTemplate: 'productive_typed',
+      direction: 'l1_to_l2',
+      acceptedAnswers: ['café', 'un café'],
+    });
+    mockCurrentCard.value = typedCard;
+    mockSubmitGrade.mockImplementation(async () => {
+      mockRemaining.value = 0;
+      mockCompleted.value = 1;
+      mockCurrentCard.value = null;
+      mockStatus.value = 'completed';
+      return {
+        reviewId: 'rev-typed-1',
+        cardId: typedCard.id,
+        requeued: false,
+        scheduledDays: 4,
+        nextState: 'review',
+        nextDueAt: '2026-12-27T10:00:00.000Z',
+        updatedCard: typedCard,
+      };
+    });
+
+    const wrapper = mountStudySession();
+    const input = wrapper.find('input');
+    expect(input.exists()).toBe(true);
+    expect(wrapper.text()).toContain('coffee');
+
+    // Ctrl+P works even while focus is inside the input element
+    input.element.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, bubbles: true }),
+    );
+    await nextTick();
+    expect(store.composeEnabled).toBe(false);
+
+    input.element.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'p', ctrlKey: true, bubbles: true }),
+    );
+    await nextTick();
+    expect(store.composeEnabled).toBe(true);
+
+    // Submit accent_mismatch answer -> freezes on DiffFeedback, highlights Good, never auto-advances
+    input.element.value = 'cafe';
+    await input.trigger('input');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Check diacritics / accents');
+    expect(wrapper.find('button[data-suggested="true"]').text()).toContain('Good');
+    expect(mockSubmitGrade).not.toHaveBeenCalled();
+
+    // Toggling TheorySplitPane preserves typed input & diff feedback
+    store.openTheory('fr-a1#accents');
+    await nextTick();
+    store.theoryDrawerOpen = false;
+    await nextTick();
+    expect(wrapper.text()).toContain('Check diacritics / accents');
+    expect(wrapper.find('input').element.value).toBe('cafe');
+
+    // Enter confirms suggested Good rating (3) with answer metadata
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await flushPromises();
+
+    expect(mockSubmitGrade).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rating: 3,
+        answerGiven: 'cafe',
+        correct: true,
+      }),
+    );
+    expect(wrapper.text()).toContain('Session Complete');
+    wrapper.unmount();
+  });
+
+  it('allows switching a productive_typed card to flip fallback and resets input when requeued', async () => {
+    const typedCard = makeCard('card-typed-2', 'nous mangeons', 'we are eating', {
+      skillTemplate: 'productive_typed',
+      direction: 'l1_to_l2',
+      acceptedAnswers: ['nous mangeons'],
+    });
+    mockCurrentCard.value = typedCard;
+
+    const wrapper = mountStudySession();
+    const flipBtn = wrapper.findAll('button').find((b) => b.text().includes('Switch to Flip Card'));
+    await flipBtn?.trigger('click');
+
+    expect(wrapper.find('input').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Show Answer');
+
+    const showBtn = wrapper.findAll('button').find((b) => b.text().includes('Show Answer'));
+    await showBtn?.trigger('click');
+    expect(wrapper.text()).toContain('nous mangeons');
+
+    wrapper.unmount();
+
+    // Requeued same-id card clears TypingQuiz state cleanly
+    mockSubmitGrade.mockResolvedValue({
+      reviewId: 'rev-req-1',
+      cardId: typedCard.id,
+      requeued: true,
+      scheduledDays: 0,
+      nextState: 'learning',
+      nextDueAt: '2026-12-23T10:10:00.000Z',
+      updatedCard: typedCard,
+    });
+    const requeueWrapper = mountStudySession();
+    const input = requeueWrapper.find('input');
+    input.element.value = 'xyz';
+    await input.trigger('input');
+    await requeueWrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+    await flushPromises();
+
+    expect(mockSubmitGrade).toHaveBeenCalledWith(
+      expect.objectContaining({ rating: 1, answerGiven: 'xyz', correct: false }),
+    );
+    expect(requeueWrapper.find('input').element.value).toBe('');
+    expect(requeueWrapper.text()).toContain('Re-visiting');
+    requeueWrapper.unmount();
   });
 });

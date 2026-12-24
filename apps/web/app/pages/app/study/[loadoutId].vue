@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import type { ReviewRating } from '@qrim/shared';
+import type { ReviewRating, TypedAnswerGradeResult } from '@qrim/shared';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import FlashcardPrompt from '~/components/practice/FlashcardPrompt.vue';
 import GradeBar, { type GradeRating } from '~/components/practice/GradeBar.vue';
 import StudyCardShell from '~/components/practice/StudyCardShell.vue';
+import TypingQuiz from '~/components/practice/TypingQuiz.vue';
 import { buildGradePreviews } from '~/components/practice/grade-previews';
 import ShortcutKbd from '~/components/ui/ShortcutKbd.vue';
 import type { SyncBadgeState } from '~/components/ui/SyncStatusBadge.vue';
 import { useReviewSession } from '~/composables/use-review-session';
 import { useKeyboardShortcuts } from '~/lib/shortcuts';
+import { useWorkspaceStore } from '~/stores/workspace';
 
 definePageMeta({
   layout: false,
@@ -16,6 +18,7 @@ definePageMeta({
 
 const route = useRoute();
 const router = useRouter();
+const workspaceStore = useWorkspaceStore();
 
 const loadoutId = computed(() => {
   const param = route.params.loadoutId;
@@ -40,6 +43,10 @@ const {
 } = useReviewSession(loadoutId);
 
 const revealed = ref(false);
+const useFlipFallback = ref(false);
+const typedResult = ref<TypedAnswerGradeResult | null>(null);
+const typedAnswerGiven = ref<string | null>(null);
+const cardAttemptKey = ref(0);
 const cardShownAt = ref(Date.now());
 const requeuedIds = ref<ReadonlySet<string>>(new Set());
 const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -62,11 +69,18 @@ onBeforeUnmount(() => {
   }
 });
 
+function resetCardInteractionState(): void {
+  revealed.value = false;
+  useFlipFallback.value = false;
+  typedResult.value = null;
+  typedAnswerGiven.value = null;
+  cardShownAt.value = Date.now();
+}
+
 watch(
   () => currentCard.value?.id,
   () => {
-    revealed.value = false;
-    cardShownAt.value = Date.now();
+    resetCardInteractionState();
   },
 );
 
@@ -99,28 +113,62 @@ const isCurrentRequeued = computed(() => {
   return id ? requeuedIds.value.has(id) : false;
 });
 
+const isTypedMode = computed(
+  () => currentCard.value?.skillTemplate === 'productive_typed' && !useFlipFallback.value,
+);
+
+const canGrade = computed(() => (isTypedMode.value ? typedResult.value !== null : revealed.value));
+
+const suggestedRating = computed<GradeRating | null>(() =>
+  isTypedMode.value ? (typedResult.value?.suggestedRating ?? null) : null,
+);
+
 function revealAnswer(): void {
-  if (state.value.status === 'active' && !revealed.value) {
+  if (state.value.status === 'active' && !isTypedMode.value && !revealed.value) {
     revealed.value = true;
   }
 }
 
-async function handleGrade(rating: GradeRating): Promise<void> {
-  if (state.value.status !== 'active' || !revealed.value || isSubmitting.value) {
+function handleTypedChecked(result: TypedAnswerGradeResult, userAnswer: string): void {
+  typedResult.value = result;
+  typedAnswerGiven.value = userAnswer;
+}
+
+function handleSwitchToFlip(): void {
+  useFlipFallback.value = true;
+  typedResult.value = null;
+  typedAnswerGiven.value = null;
+  revealed.value = false;
+}
+
+async function handleGrade(
+  rating: GradeRating,
+  typedMeta?: { answerGiven: string; correct: boolean },
+): Promise<void> {
+  if (state.value.status !== 'active' || !canGrade.value || isSubmitting.value) {
     return;
   }
   const durationMs = Math.max(0, Date.now() - cardShownAt.value);
+  const answerGiven = typedMeta?.answerGiven ?? (isTypedMode.value ? typedAnswerGiven.value : null);
+  const correct =
+    typedMeta?.correct ??
+    (isTypedMode.value && typedResult.value
+      ? typedResult.value.outcome === 'exact' || typedResult.value.outcome === 'accent_mismatch'
+      : null);
+
   const outcome = await submitGrade({
     rating: rating as ReviewRating,
     durationMs,
+    ...(answerGiven !== null ? { answerGiven } : {}),
+    ...(correct !== null ? { correct } : {}),
   });
   if (outcome.requeued) {
     const next = new Set(requeuedIds.value);
     next.add(outcome.cardId);
     requeuedIds.value = next;
   }
-  revealed.value = false;
-  cardShownAt.value = Date.now();
+  resetCardInteractionState();
+  cardAttemptKey.value += 1;
 }
 
 function exitSession(): void {
@@ -135,14 +183,34 @@ useKeyboardShortcuts([
     handler: () => exitSession(),
   },
   {
+    key: 'p',
+    ctrlOrMeta: true,
+    allowInInput: true,
+    handler: () => workspaceStore.toggleCompose(),
+  },
+  {
     key: 'Space',
-    when: () => state.value.status === 'active' && !revealed.value,
+    when: () => state.value.status === 'active' && !isTypedMode.value && !revealed.value,
     handler: () => revealAnswer(),
   },
   {
     key: 'Enter',
-    when: () => state.value.status === 'active' && !revealed.value,
+    when: () => state.value.status === 'active' && !isTypedMode.value && !revealed.value,
     handler: () => revealAnswer(),
+  },
+  {
+    key: 'Enter',
+    when: () =>
+      state.value.status === 'active' &&
+      isTypedMode.value &&
+      typedResult.value !== null &&
+      !isSubmitting.value,
+    handler: () => {
+      const rating = typedResult.value?.suggestedRating;
+      if (rating !== undefined) {
+        void handleGrade(rating);
+      }
+    },
   },
   {
     key: 'Enter',
@@ -151,56 +219,56 @@ useKeyboardShortcuts([
   },
   {
     key: '1',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(1);
     },
   },
   {
     key: 'a',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(1);
     },
   },
   {
     key: '2',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(2);
     },
   },
   {
     key: 'h',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(2);
     },
   },
   {
     key: '3',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(3);
     },
   },
   {
     key: 'g',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(3);
     },
   },
   {
     key: '4',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(4);
     },
   },
   {
     key: 'e',
-    when: () => state.value.status === 'active' && revealed.value && !isSubmitting.value,
+    when: () => state.value.status === 'active' && canGrade.value && !isSubmitting.value,
     handler: () => {
       void handleGrade(4);
     },
@@ -280,6 +348,19 @@ useKeyboardShortcuts([
           </div>
         </div>
 
+        <!-- Active Typed Quiz State -->
+        <TypingQuiz
+          v-else-if="currentCard && isTypedMode"
+          :key="`${currentCard.id}-${cardAttemptKey}`"
+          :card="currentCard"
+          :is-requeued="isCurrentRequeued"
+          :disabled="isSubmitting"
+          :show-grade-bar="false"
+          @checked="handleTypedChecked"
+          @confirm="handleGrade"
+          @switch-to-flip="handleSwitchToFlip"
+        />
+
         <!-- Active Flashcard State -->
         <FlashcardPrompt
           v-else-if="currentCard"
@@ -292,7 +373,7 @@ useKeyboardShortcuts([
         <template #dock>
           <div v-if="state.status === 'active'">
             <button
-              v-if="!revealed"
+              v-if="!isTypedMode && !revealed"
               type="button"
               class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-primary px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary dark:text-zinc-950"
               @click="revealAnswer"
@@ -302,8 +383,9 @@ useKeyboardShortcuts([
             </button>
 
             <GradeBar
-              v-else
+              v-else-if="canGrade"
               :previews="gradePreviews"
+              :suggested-rating="suggestedRating"
               :disabled="isSubmitting"
               @grade="handleGrade"
             />

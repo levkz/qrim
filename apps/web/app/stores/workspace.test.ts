@@ -7,10 +7,11 @@ describe('useWorkspaceStore', () => {
     setActivePinia(createPinia());
   });
 
-  it('initializes with compose enabled and theory drawer closed', () => {
+  it('initializes with compose enabled, approximate accent mode, and theory drawer closed', () => {
     const store = useWorkspaceStore();
 
     expect(store.composeEnabled).toBe(true);
+    expect(store.accentMode).toBe('approximate');
     expect(store.theoryDrawerOpen).toBe(false);
     expect(store.activeTheoryRef).toBeNull();
   });
@@ -23,6 +24,16 @@ describe('useWorkspaceStore', () => {
 
     store.toggleCompose();
     expect(store.composeEnabled).toBe(true);
+  });
+
+  it('updates accent grading mode between approximate and strict', () => {
+    const store = useWorkspaceStore();
+
+    store.setAccentMode('strict');
+    expect(store.accentMode).toBe('strict');
+
+    store.setAccentMode('approximate');
+    expect(store.accentMode).toBe('approximate');
   });
 
   it('opens theory drawer with the active theory ref', () => {

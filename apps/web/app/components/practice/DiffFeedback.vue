@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { TypedAnswerOutcome } from '@qrim/shared';
 import { computed } from 'vue';
 import ShortcutKbd from '../ui/ShortcutKbd.vue';
 
-export type DiffOutcome = 'exact' | 'accent_mismatch' | 'close' | 'incorrect';
+export type DiffOutcome = TypedAnswerOutcome;
 
 type DiffToken = {
   type: 'equal' | 'add' | 'remove';
@@ -117,10 +118,11 @@ const bannerConfig = computed(() => {
     </div>
 
     <div v-if="outcome !== 'exact'" class="flex flex-col gap-1.5 text-base font-reading">
-      <div class="flex flex-wrap items-baseline gap-1 leading-relaxed" aria-label="Answer diff">
+      <div class="flex flex-wrap items-baseline leading-relaxed" aria-label="Answer diff">
         <span
           v-for="(token, idx) in diffTokens"
           :key="`${idx}-${token.type}`"
+          class="whitespace-pre"
           :class="{
             'text-zinc-900 dark:text-zinc-100': token.type === 'equal',
             'rounded bg-emerald-200/80 px-0.5 font-semibold text-emerald-950 dark:bg-emerald-900/70 dark:text-emerald-100':
