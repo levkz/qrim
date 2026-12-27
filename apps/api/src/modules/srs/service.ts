@@ -52,6 +52,8 @@ export interface SrsService {
   deleteCard(userId: string, cardId: string): Promise<void>;
   submitReviewBatch(userId: string, input: SubmitReviewBatchInput): Promise<ReviewBatchResponse>;
   listReviewLogs(userId: string, query: ReviewLogQuery): Promise<ReviewLogPage>;
+  exportReviewLogs(userId: string): Promise<ReviewLogEntry[]>;
+  getAllUserCards(userId: string): Promise<SrsCard[]>;
   getStats(userId: string, asOf?: Date): Promise<SrsStats>;
 }
 
@@ -788,6 +790,16 @@ export function createSrsService(deps: CreateSrsServiceDeps): SrsService {
         items: pageRows.map(toReviewLogEntry),
         nextCursor: hasMore && last ? encodeTimeIdCursor(last.reviewTime, last.reviewId) : null,
       };
+    },
+
+    async exportReviewLogs(userId) {
+      const rows = await deps.repo.listAllUserReviewLogs(deps.db, userId);
+      return rows.map(toReviewLogEntry);
+    },
+
+    async getAllUserCards(userId) {
+      const rows = await deps.repo.listAllUserCards(deps.db, userId);
+      return rows.map(toSrsCard);
     },
 
     async getStats(userId, asOf = nowFn()) {

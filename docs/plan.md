@@ -89,8 +89,8 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [x] `input`: layered compose mappings (`e/` → `é`) via `@qrim/input-mapping`, served over OpenAPI 3.1 REST (`GET /v1/input-mappings`).
   - [x] Importers/Exporters: `crds` deck YAML importer (`POST /v1/decks/import/crds`, preserving variant expansion syntax `mang[er/ez]` and `petit(e)`).
   - [x] `identity` follow-up: OAuth provider wiring and scoped Personal Access Tokens (PATs) extending Better Auth.
-  - [ ] Deck-to-SRS auto-enrollment (`enrollSrs` default `true` on card create/import + bulk `POST /v1/decks/{id}/enroll`) and hydrated card content + FSRS-6 interval previews in `GET /v1/loadouts/{id}/due`.
-  - [ ] [minor] `decks` / `exporters` follow-up: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` *(Anki `.apkg` deferred post-Phase 1)*.
+  - [x] Deck-to-SRS auto-enrollment (`enrollSrs` default `true` on card create/import + bulk `POST /v1/decks/{id}/enroll`) and hydrated card content + FSRS-6 interval previews in `GET /v1/loadouts/{id}/due`.
+  - [x] [minor] `decks` / `exporters` follow-up: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` *(Anki `.apkg` deferred post-Phase 1)*.
 - **Frontend & SDK:**
   - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
   - [ ] Web UI & test foundation (`ADR-0012`, `ADR-0013`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), touch-first + keyboard-layered `<UApp>` layout, and **Vitest + `fake-indexeddb`** test harness.

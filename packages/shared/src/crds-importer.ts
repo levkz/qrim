@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { CreateDeckCardInput, CreateDeckInput } from './decks';
-import type { CardFacets } from './facets';
-import { CefrLevelSchema, PartOfSpeechSchema, normalizeNfc } from './lexicon';
+import { mapTagsToFacets } from './facets';
+import { normalizeNfc } from './lexicon';
 
 const MAX_EXPANDED_VARIANTS = 64;
 
@@ -94,80 +94,6 @@ export const CrdsRawDeckSchema = z.object({
 
 export type CrdsRawDeck = z.infer<typeof CrdsRawDeckSchema>;
 
-function mapCrdsTagsToFacets(
-  tags: readonly string[],
-  rawPos?: string,
-  rawCefr?: string,
-): CardFacets {
-  const facets: CardFacets = {
-    topics: [],
-    grammar: [],
-    userTags: [],
-  };
-
-  if (rawPos) {
-    const parsedPos = PartOfSpeechSchema.safeParse(rawPos.toLowerCase());
-    if (parsedPos.success) {
-      facets.pos = parsedPos.data;
-    }
-  }
-  if (rawCefr) {
-    const parsedCefr = CefrLevelSchema.safeParse(rawCefr.toUpperCase());
-    if (parsedCefr.success) {
-      facets.cefr = parsedCefr.data;
-    }
-  }
-
-  for (const rawTag of tags) {
-    const tag = rawTag.trim();
-    if (tag.length === 0) {
-      continue;
-    }
-    const lower = tag.toLowerCase();
-
-    if (lower.startsWith('pos:')) {
-      const parsedPos = PartOfSpeechSchema.safeParse(lower.slice(4));
-      if (parsedPos.success) {
-        facets.pos = parsedPos.data;
-      }
-      continue;
-    }
-    if (lower.startsWith('cefr:')) {
-      const parsedCefr = CefrLevelSchema.safeParse(lower.slice(5).toUpperCase());
-      if (parsedCefr.success) {
-        facets.cefr = parsedCefr.data;
-      }
-      continue;
-    }
-    if (/^topic:[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(lower)) {
-      facets.topics.push(lower);
-      continue;
-    }
-    if (/^grammar:[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(lower)) {
-      facets.grammar.push(lower);
-      continue;
-    }
-
-    const posMatch = PartOfSpeechSchema.safeParse(lower);
-    if (posMatch.success && !facets.pos) {
-      facets.pos = posMatch.data;
-      continue;
-    }
-    const cefrMatch = CefrLevelSchema.safeParse(tag.toUpperCase());
-    if (cefrMatch.success && !facets.cefr) {
-      facets.cefr = cefrMatch.data;
-      continue;
-    }
-
-    const sanitized = lower.replace(/^user:/, '').replace(/[^a-z0-9_-]/g, '-');
-    if (sanitized.length > 0) {
-      facets.userTags.push(`user:${sanitized}`);
-    }
-  }
-
-  return facets;
-}
-
 export type MappedCrdsDeck = {
   deck: CreateDeckInput;
   cards: CreateDeckCardInput[];
@@ -223,7 +149,7 @@ export function mapCrdsDeckToCreateInputs(
       front,
       back,
       acceptedAnswers,
-      facets: mapCrdsTagsToFacets(entry.tags, entry.pos, entry.cefr),
+      facets: mapTagsToFacets(entry.tags, entry.pos, entry.cefr),
       position: idx,
       enrollSrs: true,
     });

@@ -37,6 +37,7 @@ export interface LoadoutsService {
   createLoadout(userId: string, input: CreateLoadoutInput): Promise<Loadout>;
   updateLoadout(userId: string, id: string, input: UpdateLoadoutInput): Promise<Loadout>;
   deleteLoadout(userId: string, id: string): Promise<void>;
+  getUserLoadoutsForExport(userId: string): Promise<Loadout[]>;
   getLoadoutDueCards(
     userId: string,
     idOrToday: string,
@@ -407,6 +408,11 @@ export function createLoadoutsService(deps: CreateLoadoutsServiceDeps): Loadouts
           payload: { loadoutId: id, userId },
         });
       });
+    },
+
+    async getUserLoadoutsForExport(userId) {
+      const rows = await deps.repo.listAllByUser(deps.db, userId);
+      return rows.map(toLoadout);
     },
 
     async getLoadoutDueCards(userId, idOrToday, query) {

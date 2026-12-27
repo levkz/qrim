@@ -46,6 +46,9 @@ const unconfiguredUsersService: UsersService = {
   async updateProfile() {
     throw new AppError(500, 'SERVICE_UNCONFIGURED', 'Users service is not configured');
   },
+  async exportAccount() {
+    throw new AppError(500, 'SERVICE_UNCONFIGURED', 'Users service is not configured');
+  },
 };
 
 function unconfiguredService<T extends object>(name: string): T {

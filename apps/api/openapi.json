@@ -1080,6 +1080,1005 @@
         }
       }
     },
+    "/v1/me/export": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Export full single-user account portability bundle",
+        "responses": {
+          "200": {
+            "description": "Account portability archive bundle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "enum": [
+                        "1.0"
+                      ]
+                    },
+                    "exportedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "name"
+                      ]
+                    },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "dayCutoffOffsetMins": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 720
+                        },
+                        "nativeLanguages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "learningLanguages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "displayName",
+                        "timezone",
+                        "dayCutoffOffsetMins",
+                        "nativeLanguages",
+                        "learningLanguages",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "decks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "deck": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "userId": {
+                                "type": "string"
+                              },
+                              "languageCode": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 32
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "description": {
+                                "type": "string",
+                                "maxLength": 1000
+                              },
+                              "isPublic": {
+                                "type": "boolean"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "userId",
+                              "languageCode",
+                              "title",
+                              "description",
+                              "isPublic",
+                              "createdAt",
+                              "updatedAt"
+                            ]
+                          },
+                          "cards": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "deckId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "senseId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "uuid"
+                                },
+                                "front": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "back": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "acceptedAnswers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "facets": {
+                                  "type": "object",
+                                  "properties": {
+                                    "pos": {
+                                      "type": "string",
+                                      "enum": [
+                                        "noun",
+                                        "verb",
+                                        "adjective",
+                                        "adverb",
+                                        "pronoun",
+                                        "preposition",
+                                        "conjunction",
+                                        "interjection",
+                                        "determiner",
+                                        "collocation",
+                                        "phrase",
+                                        "particle",
+                                        "other"
+                                      ]
+                                    },
+                                    "cefr": {
+                                      "type": "string",
+                                      "enum": [
+                                        "A1",
+                                        "A2",
+                                        "B1",
+                                        "B2",
+                                        "C1",
+                                        "C2"
+                                      ]
+                                    },
+                                    "topics": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^topic:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                      },
+                                      "default": []
+                                    },
+                                    "grammar": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^grammar:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                      },
+                                      "default": []
+                                    },
+                                    "userTags": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^user:[a-z0-9_-]+$"
+                                      },
+                                      "default": []
+                                    }
+                                  }
+                                },
+                                "position": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "deckId",
+                                "senseId",
+                                "front",
+                                "back",
+                                "acceptedAnswers",
+                                "facets",
+                                "position",
+                                "createdAt",
+                                "updatedAt"
+                              ]
+                            }
+                          },
+                          "facets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "facetKey": {
+                                  "type": "string"
+                                },
+                                "facetValue": {
+                                  "type": "string"
+                                },
+                                "cardCount": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "facetKey",
+                                "facetValue",
+                                "cardCount"
+                              ]
+                            }
+                          },
+                          "exportedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "deck",
+                          "cards",
+                          "facets",
+                          "exportedAt"
+                        ]
+                      }
+                    },
+                    "smartTags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "query": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "parsedAst": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "name",
+                          "query",
+                          "parsedAst",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "loadouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "description": {
+                            "type": "string",
+                            "maxLength": 1000
+                          },
+                          "isBuiltin": {
+                            "type": "boolean"
+                          },
+                          "isPinned": {
+                            "type": "boolean"
+                          },
+                          "isPublic": {
+                            "type": "boolean"
+                          },
+                          "sources": {
+                            "type": "object",
+                            "properties": {
+                              "deckIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "default": []
+                              },
+                              "smartTagIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "default": []
+                              },
+                              "smartTagQueries": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                },
+                                "default": []
+                              }
+                            }
+                          },
+                          "filters": {
+                            "type": "object",
+                            "properties": {
+                              "includeFacets": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "default": []
+                              },
+                              "excludeTags": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "default": []
+                              }
+                            }
+                          },
+                          "session": {
+                            "type": "object",
+                            "properties": {
+                              "modes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "receptive_recall",
+                                    "productive_typed",
+                                    "listening_dictation",
+                                    "cloze",
+                                    "speaking",
+                                    "grammar_contrast"
+                                  ]
+                                },
+                                "default": []
+                              },
+                              "directions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "l2_to_l1",
+                                    "l1_to_l2",
+                                    "listening",
+                                    "cloze",
+                                    "speaking",
+                                    "contrast"
+                                  ]
+                                },
+                                "default": []
+                              },
+                              "interleaveContrasts": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "includeNew": {
+                                "type": "boolean",
+                                "default": true
+                              },
+                              "maxNew": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 500,
+                                "default": 20
+                              },
+                              "maxReviews": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000,
+                                "default": 100
+                              },
+                              "desiredRetention": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "minimum": 0.7,
+                                "maximum": 0.99,
+                                "default": null
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "slug",
+                          "name",
+                          "description",
+                          "isBuiltin",
+                          "isPinned",
+                          "isPublic",
+                          "sources",
+                          "filters",
+                          "session",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "srsCards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "deckId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "targetItemType": {
+                            "type": "string",
+                            "enum": [
+                              "sense",
+                              "chunk",
+                              "grammar_point",
+                              "minimal_pair",
+                              "deck_card"
+                            ]
+                          },
+                          "targetItemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "targetRevision": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "senseId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "lexemeId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "siblingGroupKey": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "skillTemplate": {
+                            "type": "string",
+                            "enum": [
+                              "receptive_recall",
+                              "productive_typed",
+                              "listening_dictation",
+                              "cloze",
+                              "speaking",
+                              "grammar_contrast"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "l2_to_l1",
+                              "l1_to_l2",
+                              "listening",
+                              "cloze",
+                              "speaking",
+                              "contrast"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "learning",
+                              "review",
+                              "relearning"
+                            ]
+                          },
+                          "stability": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "difficulty": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "reps": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "lapses": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "scheduledDays": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "learningStep": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "lastReviewAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "buriedUntil": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "suspended": {
+                            "type": "boolean"
+                          },
+                          "schedulerId": {
+                            "type": "string",
+                            "enum": [
+                              "fsrs-6"
+                            ]
+                          },
+                          "paramsHash": {
+                            "type": "string"
+                          },
+                          "desiredRetention": {
+                            "type": "number",
+                            "minimum": 0.7,
+                            "maximum": 0.99
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "deckId",
+                          "targetItemType",
+                          "targetItemId",
+                          "targetRevision",
+                          "senseId",
+                          "lexemeId",
+                          "siblingGroupKey",
+                          "skillTemplate",
+                          "direction",
+                          "state",
+                          "stability",
+                          "difficulty",
+                          "reps",
+                          "lapses",
+                          "scheduledDays",
+                          "learningStep",
+                          "dueAt",
+                          "lastReviewAt",
+                          "buriedUntil",
+                          "suspended",
+                          "schedulerId",
+                          "paramsHash",
+                          "desiredRetention",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "reviewLogs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reviewId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "cardId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "targetItemType": {
+                            "type": "string",
+                            "enum": [
+                              "sense",
+                              "chunk",
+                              "grammar_point",
+                              "minimal_pair",
+                              "deck_card"
+                            ]
+                          },
+                          "targetItemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "targetRevision": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reviewTime": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "dayCutoffOffsetMins": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 720
+                          },
+                          "timezone": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  1
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  2
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  3
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  4
+                                ]
+                              }
+                            ]
+                          },
+                          "stateBefore": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "learning",
+                              "review",
+                              "relearning"
+                            ]
+                          },
+                          "stateAfter": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "learning",
+                              "review",
+                              "relearning"
+                            ]
+                          },
+                          "reviewType": {
+                            "type": "string",
+                            "enum": [
+                              "scheduled",
+                              "cram",
+                              "filtered",
+                              "reset"
+                            ]
+                          },
+                          "elapsedSeconds": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "scheduledIntervalDays": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "dBefore": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "sBefore": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "dAfter": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "sAfter": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "schedulerId": {
+                            "type": "string",
+                            "enum": [
+                              "fsrs-6"
+                            ]
+                          },
+                          "paramsHash": {
+                            "type": "string"
+                          },
+                          "skillTemplate": {
+                            "type": "string",
+                            "enum": [
+                              "receptive_recall",
+                              "productive_typed",
+                              "listening_dictation",
+                              "cloze",
+                              "speaking",
+                              "grammar_contrast"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "l2_to_l1",
+                              "l1_to_l2",
+                              "listening",
+                              "cloze",
+                              "speaking",
+                              "contrast"
+                            ]
+                          },
+                          "durationMs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "answerGiven": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "correct": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "hintUsed": {
+                            "type": "boolean"
+                          },
+                          "clientId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "reviewId",
+                          "userId",
+                          "cardId",
+                          "targetItemType",
+                          "targetItemId",
+                          "targetRevision",
+                          "reviewTime",
+                          "dayCutoffOffsetMins",
+                          "timezone",
+                          "rating",
+                          "stateBefore",
+                          "stateAfter",
+                          "reviewType",
+                          "elapsedSeconds",
+                          "scheduledIntervalDays",
+                          "dBefore",
+                          "sBefore",
+                          "dAfter",
+                          "sAfter",
+                          "schedulerId",
+                          "paramsHash",
+                          "skillTemplate",
+                          "direction",
+                          "durationMs",
+                          "answerGiven",
+                          "correct",
+                          "hintUsed",
+                          "clientId",
+                          "createdAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "exportedAt",
+                    "user",
+                    "profile",
+                    "decks",
+                    "smartTags",
+                    "loadouts",
+                    "srsCards",
+                    "reviewLogs"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/input-mappings": {
       "get": {
         "tags": [
@@ -6244,6 +7243,676 @@
         }
       }
     },
+    "/v1/decks/import/csv": {
+      "post": {
+        "tags": [
+          "Decks"
+        ],
+        "summary": "Import a CSV deck with RFC 4180 parsing and variant expansion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csv": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000000
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "languageCode": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 32
+                  },
+                  "isPublic": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "hasHeader": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "expandVariants": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "enrollSrs": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "csv",
+                  "title",
+                  "languageCode"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Imported CSV deck summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "userId": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 32
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "isPublic": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "facets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "facetKey": {
+                                "type": "string"
+                              },
+                              "facetValue": {
+                                "type": "string"
+                              },
+                              "cardCount": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "facetKey",
+                              "facetValue",
+                              "cardCount"
+                            ]
+                          }
+                        },
+                        "cardCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "userId",
+                        "languageCode",
+                        "title",
+                        "description",
+                        "isPublic",
+                        "createdAt",
+                        "updatedAt",
+                        "facets",
+                        "cardCount"
+                      ]
+                    },
+                    "importedCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expandedVariantsCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "deck",
+                    "importedCount",
+                    "expandedVariantsCount"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed or invalid CSV syntax",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/decks/{id}/export": {
+      "get": {
+        "tags": [
+          "Decks"
+        ],
+        "summary": "Export a deck as JSON bundle, Markdown table, or RFC 4180 CSV",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "markdown",
+                "csv"
+              ],
+              "default": "json"
+            },
+            "required": false,
+            "name": "format",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported deck in requested format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deck": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "userId": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 32
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 1000
+                        },
+                        "isPublic": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "userId",
+                        "languageCode",
+                        "title",
+                        "description",
+                        "isPublic",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "cards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "deckId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "senseId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "front": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "back": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "acceptedAnswers": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "facets": {
+                            "type": "object",
+                            "properties": {
+                              "pos": {
+                                "type": "string",
+                                "enum": [
+                                  "noun",
+                                  "verb",
+                                  "adjective",
+                                  "adverb",
+                                  "pronoun",
+                                  "preposition",
+                                  "conjunction",
+                                  "interjection",
+                                  "determiner",
+                                  "collocation",
+                                  "phrase",
+                                  "particle",
+                                  "other"
+                                ]
+                              },
+                              "cefr": {
+                                "type": "string",
+                                "enum": [
+                                  "A1",
+                                  "A2",
+                                  "B1",
+                                  "B2",
+                                  "C1",
+                                  "C2"
+                                ]
+                              },
+                              "topics": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^topic:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                },
+                                "default": []
+                              },
+                              "grammar": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^grammar:[a-z0-9-]+(?:\\/[a-z0-9-]+)*$"
+                                },
+                                "default": []
+                              },
+                              "userTags": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^user:[a-z0-9_-]+$"
+                                },
+                                "default": []
+                              }
+                            }
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "deckId",
+                          "senseId",
+                          "front",
+                          "back",
+                          "acceptedAnswers",
+                          "facets",
+                          "position",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "facets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "facetKey": {
+                            "type": "string"
+                          },
+                          "facetValue": {
+                            "type": "string"
+                          },
+                          "cardCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "facetKey",
+                          "facetValue",
+                          "cardCount"
+                        ]
+                      }
+                    },
+                    "exportedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "deck",
+                    "cards",
+                    "facets",
+                    "exportedAt"
+                  ]
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/decks/{id}/enroll": {
       "post": {
         "tags": [
@@ -10215,6 +11884,130 @@
                     "items",
                     "nextCursor"
                   ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reviews/export": {
+      "get": {
+        "tags": [
+          "SRS"
+        ],
+        "summary": "Export immutable review logs in JSONL or CSV format",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "jsonl",
+                "csv"
+              ],
+              "default": "jsonl"
+            },
+            "required": false,
+            "name": "format",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exported review logs",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }

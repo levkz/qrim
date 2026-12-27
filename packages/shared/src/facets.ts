@@ -84,6 +84,105 @@ export function isKnownTopicFacet(topic: string, bcp47Code?: string): boolean {
   return false;
 }
 
+/** Formats structured `CardFacets` into round-trippable tag strings. */
+export function formatFacetsToTags(facets: CardFacets): string[] {
+  const tags: string[] = [];
+  if (facets.pos) {
+    tags.push(`pos:${facets.pos}`);
+  }
+  if (facets.cefr) {
+    tags.push(`cefr:${facets.cefr}`);
+  }
+  for (const topic of facets.topics) {
+    tags.push(topic);
+  }
+  for (const grammar of facets.grammar) {
+    tags.push(grammar);
+  }
+  for (const tag of facets.userTags) {
+    tags.push(tag);
+  }
+  return tags;
+}
+
+/**
+ * Classifies raw tag strings, optional part-of-speech, and CEFR level into structured `CardFacets`.
+ * Recognizes `pos:*`, `cefr:*`, `topic:*`, `grammar:*`, bare POS/CEFR, and maps others to `user:<tag>`.
+ */
+export function mapTagsToFacets(
+  tags: readonly string[],
+  rawPos?: string,
+  rawCefr?: string,
+): CardFacets {
+  const facets: CardFacets = {
+    topics: [],
+    grammar: [],
+    userTags: [],
+  };
+
+  if (rawPos) {
+    const parsedPos = PartOfSpeechSchema.safeParse(rawPos.toLowerCase());
+    if (parsedPos.success) {
+      facets.pos = parsedPos.data;
+    }
+  }
+  if (rawCefr) {
+    const parsedCefr = CefrLevelSchema.safeParse(rawCefr.toUpperCase());
+    if (parsedCefr.success) {
+      facets.cefr = parsedCefr.data;
+    }
+  }
+
+  for (const rawTag of tags) {
+    const tag = rawTag.trim();
+    if (tag.length === 0) {
+      continue;
+    }
+    const lower = tag.toLowerCase();
+
+    if (lower.startsWith('pos:')) {
+      const parsedPos = PartOfSpeechSchema.safeParse(lower.slice(4));
+      if (parsedPos.success) {
+        facets.pos = parsedPos.data;
+      }
+      continue;
+    }
+    if (lower.startsWith('cefr:')) {
+      const parsedCefr = CefrLevelSchema.safeParse(lower.slice(5).toUpperCase());
+      if (parsedCefr.success) {
+        facets.cefr = parsedCefr.data;
+      }
+      continue;
+    }
+    if (/^topic:[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(lower)) {
+      facets.topics.push(lower);
+      continue;
+    }
+    if (/^grammar:[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(lower)) {
+      facets.grammar.push(lower);
+      continue;
+    }
+
+    const posMatch = PartOfSpeechSchema.safeParse(lower);
+    if (posMatch.success && !facets.pos) {
+      facets.pos = posMatch.data;
+      continue;
+    }
+    const cefrMatch = CefrLevelSchema.safeParse(tag.toUpperCase());
+    if (cefrMatch.success && !facets.cefr) {
+      facets.cefr = cefrMatch.data;
+      continue;
+    }
+
+    const sanitized = lower.replace(/^user:/, '').replace(/[^a-z0-9_-]/g, '-');
+    if (sanitized.length > 0) {
+      facets.userTags.push(`user:${sanitized}`);
+    }
+  }
+
+  return facets;
+}
+
 /** Extract flat `(facetKey, facetValue)` pairs from a card's structured facets. */
 export function flattenCardFacets(facets: CardFacets): Array<{ key: string; value: string }> {
   const pairs: Array<{ key: string; value: string }> = [];

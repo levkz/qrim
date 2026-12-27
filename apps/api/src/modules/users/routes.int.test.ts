@@ -1,5 +1,10 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { MeResponseSchema, ProblemDetailsSchema, UserProfileSchema } from '@qrim/shared';
+import {
+  AccountExportBundleSchema,
+  MeResponseSchema,
+  ProblemDetailsSchema,
+  UserProfileSchema,
+} from '@qrim/shared';
 import { eq } from 'drizzle-orm';
 import { createApp } from '../../app';
 import { loadConfig } from '../../config';
@@ -115,5 +120,28 @@ describe('Users & Identity integration', () => {
     });
     const meAfter = MeResponseSchema.parse(await meAfterRes.json());
     expect(meAfter.profile.displayName).toBe('Camille L.');
+
+    // GET /v1/me/export returns account portability bundle
+    const exportRes = await app.request('/v1/me/export', {
+      headers: { Cookie: cookie },
+    });
+    expect(exportRes.status).toBe(200);
+    const bundle = AccountExportBundleSchema.parse(await exportRes.json());
+    expect(bundle.version).toBe('1.0');
+    expect(bundle.user.email).toBe(email);
+    expect(bundle.profile.displayName).toBe('Camille L.');
+    expect(Array.isArray(bundle.decks)).toBe(true);
+    expect(Array.isArray(bundle.smartTags)).toBe(true);
+    expect(Array.isArray(bundle.loadouts)).toBe(true);
+    expect(Array.isArray(bundle.srsCards)).toBe(true);
+    expect(Array.isArray(bundle.reviewLogs)).toBe(true);
+  });
+
+  test('GET /v1/me/export returns 401 RFC 9457 error when unauthenticated', async () => {
+    const res = await app.request('/v1/me/export');
+    expect(res.status).toBe(401);
+    expect(res.headers.get('content-type')).toContain('application/problem+json');
+    const problem = ProblemDetailsSchema.parse(await res.json());
+    expect(problem.status).toBe(401);
   });
 });

@@ -141,6 +141,28 @@ function makeTestApp() {
         updatedAt: now.toISOString(),
       };
     },
+    async exportAccount(user) {
+      return {
+        version: '1.0',
+        exportedAt: now.toISOString(),
+        user,
+        profile: {
+          userId: user.id,
+          displayName: user.name,
+          timezone: 'UTC',
+          dayCutoffOffsetMins: 240,
+          nativeLanguages: ['en'],
+          learningLanguages: [],
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString(),
+        },
+        decks: [],
+        smartTags: [],
+        loadouts: [],
+        srsCards: [],
+        reviewLogs: [],
+      };
+    },
   };
 
   return createApp({

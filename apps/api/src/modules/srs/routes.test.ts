@@ -259,4 +259,67 @@ describe('SRS HTTP routes', () => {
     expect(stats.optimizationReady).toBe(false);
     expect(stats.optimizationThreshold).toBe(1000);
   });
+
+  test('GET /v1/reviews/export exports review logs in CSV and JSONL formats with proper headers', async () => {
+    const app = makeTestApp();
+
+    // 401 unauth
+    const unauth = await app.request('/v1/reviews/export');
+    expect(unauth.status).toBe(401);
+
+    // Enroll and submit a review first
+    const senseId = createId();
+    const createRes = await app.request('/v1/srs/cards', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-export', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        targetItemType: 'sense',
+        targetItemId: senseId,
+        skillTemplate: 'receptive_recall',
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const createdCard = SrsCardSchema.parse(await createRes.json());
+
+    const reviewRes = await app.request('/v1/reviews/batch', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-export', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        reviews: [
+          {
+            reviewId: '11111111-1111-4111-8111-111111111111',
+            cardId: createdCard.id,
+            rating: 3,
+            reviewTime: '2026-12-17T10:00:00.000Z',
+          },
+        ],
+      }),
+    });
+    expect(reviewRes.status).toBe(200);
+
+    // 200 CSV export
+    const csvRes = await app.request('/v1/reviews/export?format=csv', {
+      headers: { 'x-test-user': 'user-export' },
+    });
+    expect(csvRes.status).toBe(200);
+    expect(csvRes.headers.get('content-type')).toContain('text/csv');
+    expect(csvRes.headers.get('content-disposition')).toBe(
+      'attachment; filename="review-logs.csv"',
+    );
+    const csvText = await csvRes.text();
+    expect(csvText).toContain('reviewId,userId,cardId');
+    expect(csvText).toContain('11111111-1111-4111-8111-111111111111');
+
+    // 200 JSONL export
+    const jsonlRes = await app.request('/v1/reviews/export?format=jsonl', {
+      headers: { 'x-test-user': 'user-export' },
+    });
+    expect(jsonlRes.status).toBe(200);
+    expect(jsonlRes.headers.get('content-type')).toContain('application/x-ndjson');
+    expect(jsonlRes.headers.get('content-disposition')).toBe(
+      'attachment; filename="review-logs.jsonl"',
+    );
+    const jsonlText = await jsonlRes.text();
+    expect(jsonlText).toContain('"reviewId":"11111111-1111-4111-8111-111111111111"');
+  });
 });

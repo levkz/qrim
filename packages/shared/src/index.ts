@@ -35,6 +35,29 @@ export {
   mapCrdsDeckToCreateInputs,
 } from './crds-importer';
 export {
+  type CsvRecord,
+  CsvParseError,
+  parseCsv,
+  serializeCsv,
+} from './csv';
+export {
+  type AccountExportBundle,
+  AccountExportBundleSchema,
+  type CsvDeckParseOptions,
+  type CsvImportRequest,
+  CsvImportRequestSchema,
+  type CsvImportResponse,
+  CsvImportResponseSchema,
+  type DeckExportBundle,
+  DeckExportBundleSchema,
+  deckExportBundleToCsv,
+  deckExportBundleToMarkdown,
+  type MappedCsvDeck,
+  parseCsvDeck,
+  reviewLogsToCsv,
+  reviewLogsToJsonl,
+} from './csv-deck';
+export {
   type CreateDeckCardInput,
   CreateDeckCardSchema,
   type CreateDeckInput,
@@ -74,9 +97,11 @@ export {
   type FacetAggregate,
   FacetAggregateSchema,
   flattenCardFacets,
+  formatFacetsToTags,
   GrammarFacetSchema,
   isKnownTopicFacet,
   LANGUAGE_TOPIC_EXTENSIONS,
+  mapTagsToFacets,
   matchesSmartTag,
   parseSmartTagQuery,
   type SmartTagAst,

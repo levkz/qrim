@@ -28,6 +28,9 @@ function makeTestApp() {
         .filter((r) => !r.deletedAt && r.userId === userId)
         .slice(0, options.limit + 1);
     },
+    async listAllByUser(_db, userId) {
+      return Array.from(store.values()).filter((r) => !r.deletedAt && r.userId === userId);
+    },
     async findById(_db, id) {
       const row = store.get(id);
       return row && !row.deletedAt ? row : null;
