@@ -93,12 +93,12 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [x] [minor] `decks` / `exporters` follow-up: CSV deck import (`POST /v1/decks/import/csv`), per-deck `JSON`/`Markdown`/`CSV` export, `review_log` `CSV`/`JSONL` export, and full-account `GET /v1/me/export` *(Anki `.apkg` deferred post-Phase 1)*.
 - **Frontend & SDK:**
   - [x] Scaffold `apps/web` (Thin **Nuxt 4** hybrid SSR/SPA, TypeScript, `@qrim/client` generated OpenAPI TS client, `/login` and `/app/settings`).
-  - [ ] Web UI & test foundation (`ADR-0012`, `ADR-0013`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), touch-first + keyboard-layered `<UApp>` layout, and **Vitest + `fake-indexeddb`** test harness.
-  - [ ] Interactive UI prototype (`/dev/ui-preview`): static/mocked French A1 walkthrough of all 4 core v1 screens (`docs/specs/01..04/`) to validate mobile thumb zones and desktop keyboard flow early.
-  - [ ] [difficult] Web offline review queue: IndexedDB `active_cards` + `pending_reviews` queue, local `ts-fsrs` grading with **intra-session `< 1 day` learning-step re-queuing**, and idempotent `POST /v1/reviews/batch` sync flusher behind TanStack Query (`queryKeys`).
-  - [ ] Web study workspace (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `Spec 01` & `Spec 02`): Today launcher, Loadouts CRUD manager, and touch-first + keyboard-enhanced 4-grade flashcard session UI (`Space` flip, `1-4` / `a/h/g/e` grade).
+  - [x] Web UI & test foundation (`ADR-0012`, `ADR-0013`): **Nuxt UI v4 (`@nuxt/ui`)** + **Tailwind CSS v4** (`@tailwindcss/vite`), touch-first + keyboard-layered `<UApp>` layout, and **Vitest + `fake-indexeddb`** test harness.
+  - [x] Interactive UI prototype (`/dev/ui-preview`): static/mocked French A1 walkthrough of all 4 core v1 screens (`docs/specs/01..04/`) to validate mobile thumb zones and desktop keyboard flow early.
+  - [x] [difficult] Web offline review queue: IndexedDB `active_cards` + `pending_reviews` queue, local `ts-fsrs` grading with **intra-session `< 1 day` learning-step re-queuing**, and idempotent `POST /v1/reviews/batch` sync flusher behind TanStack Query (`queryKeys`).
+  - [x] Web study workspace (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `Spec 01` & `Spec 02`): Today launcher, Loadouts CRUD manager, and touch-first + keyboard-enhanced 4-grade flashcard session UI (`Space` flip, `1-4` / `a/h/g/e` grade).
   - [x] [difficult] Web typing quiz (`/app/study/[loadoutId]`, `Spec 02`): shared synonym + Levenshtein + `strict`/`approximate` accent-mode grading (`@qrim/shared`), `@qrim/input-mapping` live compose legend (`Ctrl+P`), touch `AccentScriptBar` + mobile flip fallback, and non-auto-advancing `DiffFeedback`.
-  - [ ] [minor] Web decks manager & stats (`/app/decks`, `/app/decks/[id]`, `/app/stats`): `crds` YAML & CSV import/export UI, card CRUD, multi-facet + Smart Tag filter bar, SRS retention/queue stats, and one-click portability exports.
+  - [x] [minor] Web decks manager & stats (`/app/decks`, `/app/decks/[id]`, `/app/stats`): `crds` YAML & CSV import/export UI, card CRUD, multi-facet + Smart Tag filter bar, SRS retention/queue stats, and one-click portability exports.
   - *(Parked in [`IDEA-004`](./ideas/IDEA-004-public-api-self-hosting-and-third-party-clients.md): external `crds` Go TUI client sync & public 3rd-party client ecosystem.)*
 
 **Phase 1 Exit Criteria:**
