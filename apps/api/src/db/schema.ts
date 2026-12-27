@@ -1,3 +1,13 @@
+export {
+  courseCanDos,
+  courseExercises,
+  courseLessons,
+  courseRevisions,
+  courseUnits,
+  courses,
+  theoryNodes,
+  userLessonProgress,
+} from '../modules/courses/schema';
 export { deckCards, deckFacets, decks, smartTags } from '../modules/decks/schema';
 export {
   accounts,
