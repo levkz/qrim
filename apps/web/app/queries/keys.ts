@@ -3,6 +3,15 @@ export type DeckListFilters = {
   limit?: number;
   languageCode?: string;
   query?: string;
+  isPublic?: boolean;
+};
+
+export type DeckCardListFilters = {
+  cursor?: string;
+  limit?: number;
+  facet?: string;
+  smartTagId?: string;
+  smartTagQuery?: string;
 };
 
 export type LexiconSearchFilters = {
@@ -33,6 +42,16 @@ export const queryKeys = {
     list: (filters: DeckListFilters) => [...queryKeys.decks.lists(), filters] as const,
     details: () => [...queryKeys.decks.all, 'detail'] as const,
     detail: (deckId: string) => [...queryKeys.decks.details(), deckId] as const,
+    cards: (deckId: string, filters?: DeckCardListFilters) =>
+      [...queryKeys.decks.detail(deckId), 'cards', filters ?? {}] as const,
+  },
+  smartTags: {
+    all: ['smartTags'] as const,
+    list: () => [...queryKeys.smartTags.all, 'list'] as const,
+  },
+  srs: {
+    all: ['srs'] as const,
+    stats: (asOf?: string) => [...queryKeys.srs.all, 'stats', asOf ?? 'now'] as const,
   },
   loadouts: {
     all: ['loadouts'] as const,
