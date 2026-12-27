@@ -5,10 +5,14 @@ import {
   type CreateDeckCardInput,
   type CreateDeckInput,
   type CreateSmartTagInput,
+  type CsvImportRequest,
+  type CsvImportResponse,
+  CsvParseError,
   type Deck,
   type DeckCard,
   type DeckCardPage,
   type DeckDetail,
+  type DeckExportBundle,
   type DeckPage,
   type EnrollDeckRequest,
   type EnrollDeckResponse,
@@ -21,6 +25,7 @@ import {
   mapCrdsDeckToCreateInputs,
   matchesSmartTag,
   normalizeNfc,
+  parseCsvDeck,
   parseSmartTagQuery,
 } from '@qrim/shared';
 import type { Database } from '../../db/client';
@@ -56,6 +61,9 @@ export interface DecksService {
   deleteSmartTag(userId: string, id: string): Promise<void>;
 
   importCrdsDeck(userId: string, input: CrdsImportRequest): Promise<CrdsImportResponse>;
+  importCsvDeck(userId: string, input: CsvImportRequest): Promise<CsvImportResponse>;
+  exportDeck(userId: string, deckId: string): Promise<DeckExportBundle>;
+  getUserDecksForExport(userId: string): Promise<DeckExportBundle[]>;
   enrollDeck(userId: string, deckId: string, input: EnrollDeckRequest): Promise<EnrollDeckResponse>;
   getDeckCardsContentByIds(
     userId: string,
@@ -489,6 +497,122 @@ export function createDecksService(deps: CreateDecksServiceDeps): DecksService {
       }
 
       return imported.response;
+    },
+
+    async importCsvDeck(userId, input) {
+      let mapped: ReturnType<typeof parseCsvDeck>;
+      try {
+        mapped = parseCsvDeck(input.csv, {
+          title: input.title,
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          languageCode: input.languageCode,
+          isPublic: input.isPublic,
+          hasHeader: input.hasHeader,
+          expandVariants: input.expandVariants,
+          enrollSrs: input.enrollSrs,
+        });
+      } catch (err) {
+        if (err instanceof CsvParseError) {
+          throw new AppError(422, 'INVALID_CSV', err.message, { row: err.row });
+        }
+        const message = err instanceof Error ? err.message : 'Invalid CSV';
+        throw new AppError(422, 'INVALID_CSV', message);
+      }
+
+      const imported = await deps.db.transaction(async (tx) => {
+        const deckId = createId();
+        const createdDeck = await deps.repo.createDeck(tx, {
+          id: deckId,
+          userId,
+          languageCode: normalizeNfc(mapped.deck.languageCode),
+          title: normalizeNfc(mapped.deck.title),
+          description: normalizeNfc(mapped.deck.description),
+          isPublic: mapped.deck.isPublic,
+        });
+
+        const cardRows = await deps.repo.createDeckCards(
+          tx,
+          mapped.cards.map((c, idx) => ({
+            id: createId(),
+            deckId,
+            senseId: null,
+            front: normalizeNfc(c.front),
+            back: normalizeNfc(c.back),
+            acceptedAnswers: c.acceptedAnswers.map(normalizeNfc),
+            facets: c.facets,
+            position: c.position ?? idx,
+          })),
+        );
+
+        const facetRows = await deps.repo.recomputeDeckFacets(tx, deckId);
+
+        await writeOutboxEvent(tx, {
+          eventType: 'decks.csv_imported',
+          aggregateId: deckId,
+          payload: {
+            deckId,
+            userId,
+            importedCount: cardRows.length,
+            expandedVariantsCount: mapped.expandedVariantsCount,
+          },
+        });
+
+        return {
+          response: {
+            deck: {
+              ...toDeck(createdDeck),
+              facets: facetRows.map(toFacetAggregate),
+              cardCount: cardRows.length,
+            },
+            importedCount: cardRows.length,
+            expandedVariantsCount: mapped.expandedVariantsCount,
+          },
+          cardRows,
+        };
+      });
+
+      if (input.enrollSrs !== false && deps.srsService && imported.cardRows.length > 0) {
+        await enrollDeckCardsInSrs(
+          deps.srsService,
+          userId,
+          imported.response.deck.id,
+          imported.cardRows,
+        );
+      }
+
+      return imported.response;
+    },
+
+    async exportDeck(userId, deckId) {
+      const deck = await requireDeckAccess(deps.repo, deps.db, userId, deckId, 'read');
+      const [cards, facets] = await Promise.all([
+        deps.repo.listAllActiveDeckCards(deps.db, deckId),
+        deps.repo.listDeckFacets(deps.db, deckId),
+      ]);
+      return {
+        deck: toDeck(deck),
+        cards: cards.map(toDeckCard),
+        facets: facets.map(toFacetAggregate),
+        exportedAt: new Date().toISOString(),
+      };
+    },
+
+    async getUserDecksForExport(userId) {
+      const userDecks = await deps.repo.listAllUserDecks(deps.db, userId);
+      const bundles: DeckExportBundle[] = [];
+      for (const d of userDecks) {
+        const [cards, facets] = await Promise.all([
+          deps.repo.listAllActiveDeckCards(deps.db, d.id),
+          deps.repo.listDeckFacets(deps.db, d.id),
+        ]);
+        bundles.push({
+          deck: toDeck(d),
+          cards: cards.map(toDeckCard),
+          facets: facets.map(toFacetAggregate),
+          exportedAt: new Date().toISOString(),
+        });
+      }
+      return bundles;
     },
 
     async enrollDeck(userId, deckId, input) {

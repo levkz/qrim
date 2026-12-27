@@ -5,10 +5,13 @@ import {
   CreateDeckCardSchema,
   CreateDeckSchema,
   CreateSmartTagSchema,
+  CsvImportRequestSchema,
+  CsvImportResponseSchema,
   CursorQuerySchema,
   DeckCardPageSchema,
   DeckCardSchema,
   DeckDetailSchema,
+  DeckExportBundleSchema,
   DeckPageSchema,
   EnrollDeckRequestSchema,
   EnrollDeckResponseSchema,
@@ -16,6 +19,8 @@ import {
   SmartTagSchema,
   UpdateDeckCardSchema,
   UpdateDeckSchema,
+  deckExportBundleToCsv,
+  deckExportBundleToMarkdown,
 } from '@qrim/shared';
 import { UnauthorizedError } from '../../lib/errors';
 import { type AppEnv, requireAuth, requireScope } from '../identity';
@@ -362,6 +367,73 @@ const importCrdsRoute = createRoute({
   },
 });
 
+const importCsvRoute = createRoute({
+  method: 'post',
+  path: '/v1/decks/import/csv',
+  tags: ['Decks'],
+  summary: 'Import a CSV deck with RFC 4180 parsing and variant expansion',
+  middleware: [requireAuth(), requireScope('decks:write')] as const,
+  request: {
+    body: { content: { 'application/json': { schema: CsvImportRequestSchema } } },
+  },
+  responses: {
+    201: {
+      content: { 'application/json': { schema: CsvImportResponseSchema } },
+      description: 'Imported CSV deck summary',
+    },
+    401: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Authentication required',
+    },
+    422: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Validation failed or invalid CSV syntax',
+    },
+  },
+});
+
+const ExportDeckQuerySchema = z.object({
+  format: z.enum(['json', 'markdown', 'csv']).default('json'),
+});
+
+const exportDeckRoute = createRoute({
+  method: 'get',
+  path: '/v1/decks/{id}/export',
+  tags: ['Decks'],
+  summary: 'Export a deck as JSON bundle, Markdown table, or RFC 4180 CSV',
+  middleware: [requireAuth(), requireScope('decks:read')] as const,
+  request: {
+    params: IdParamSchema,
+    query: ExportDeckQuerySchema,
+  },
+  responses: {
+    200: {
+      content: {
+        'application/json': { schema: DeckExportBundleSchema },
+        'text/markdown': { schema: z.string() },
+        'text/csv': { schema: z.string() },
+      },
+      description: 'Exported deck in requested format',
+    },
+    401: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Authentication required',
+    },
+    403: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Forbidden',
+    },
+    404: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Deck not found',
+    },
+    422: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Validation failed',
+    },
+  },
+});
+
 const enrollDeckRoute = createRoute({
   method: 'post',
   path: '/v1/decks/{id}/enroll',
@@ -512,6 +584,36 @@ export function createDecksRoutes(decksService: DecksService): OpenAPIHono<AppEn
     const body = c.req.valid('json');
     const result = await decksService.importCrdsDeck(userId, body);
     return c.json(result, 201);
+  });
+
+  router.openapi(importCsvRoute, async (c) => {
+    const userId = requireUserId(c);
+    const body = c.req.valid('json');
+    const result = await decksService.importCsvDeck(userId, body);
+    return c.json(result, 201);
+  });
+
+  router.openapi(exportDeckRoute, async (c) => {
+    const userId = requireUserId(c);
+    const { id } = c.req.valid('param');
+    const { format } = c.req.valid('query');
+    const bundle = await decksService.exportDeck(userId, id);
+
+    if (format === 'markdown') {
+      const md = deckExportBundleToMarkdown(bundle);
+      return c.text(md, 200, {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Content-Disposition': `attachment; filename="deck-${id}.md"`,
+      });
+    }
+    if (format === 'csv') {
+      const csv = deckExportBundleToCsv(bundle);
+      return c.text(csv, 200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="deck-${id}.csv"`,
+      });
+    }
+    return c.json(bundle, 200);
   });
 
   router.openapi(enrollDeckRoute, async (c) => {

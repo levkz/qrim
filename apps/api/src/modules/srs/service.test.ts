@@ -34,6 +34,28 @@ function makeFakeUsersService(timezone = 'Europe/Paris', dayCutoffOffsetMins = 2
         updatedAt: nowIso,
       };
     },
+    async exportAccount(user) {
+      return {
+        version: '1.0',
+        exportedAt: nowIso,
+        user,
+        profile: {
+          userId: user.id,
+          displayName: user.name,
+          timezone,
+          dayCutoffOffsetMins,
+          nativeLanguages: ['en'],
+          learningLanguages: ['fr'],
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        },
+        decks: [],
+        smartTags: [],
+        loadouts: [],
+        srsCards: [],
+        reviewLogs: [],
+      };
+    },
   };
 }
 

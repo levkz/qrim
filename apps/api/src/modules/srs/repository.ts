@@ -104,6 +104,8 @@ export interface SrsRepository {
     row: NewReviewLogRow,
   ): Promise<{ row: ReviewLogRow; inserted: boolean }>;
   listReviewLogs(db: Db, userId: string, filter: SrsListReviewsFilter): Promise<ReviewLogRow[]>;
+  listAllUserReviewLogs(db: Db, userId: string): Promise<ReviewLogRow[]>;
+  listAllUserCards(db: Db, userId: string): Promise<CardRow[]>;
   getStats(db: Db, userId: string, asOf: Date): Promise<SrsStatsSnapshot>;
 }
 
@@ -396,6 +398,22 @@ export function createSrsRepository(): SrsRepository {
         .where(and(...conditions))
         .orderBy(...orderClauses)
         .limit(filter.limit + 1);
+    },
+
+    async listAllUserReviewLogs(db, userId) {
+      return db
+        .select()
+        .from(reviewLog)
+        .where(eq(reviewLog.userId, userId))
+        .orderBy(asc(reviewLog.reviewTime), asc(reviewLog.reviewId));
+    },
+
+    async listAllUserCards(db, userId) {
+      return db
+        .select()
+        .from(cards)
+        .where(and(eq(cards.userId, userId), isNull(cards.deletedAt)))
+        .orderBy(asc(cards.createdAt));
     },
 
     async getStats(db, userId, asOf) {

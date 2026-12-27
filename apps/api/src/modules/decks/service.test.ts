@@ -20,6 +20,9 @@ function makeFakeDecksRepo(): DecksRepository {
         .filter((d) => !d.deletedAt && (d.userId === userId || d.isPublic))
         .slice(0, options.limit + 1);
     },
+    async listAllUserDecks(_db, userId) {
+      return Array.from(deckStore.values()).filter((d) => !d.deletedAt && d.userId === userId);
+    },
     async findDeckById(_db, deckId) {
       const d = deckStore.get(deckId);
       return d && !d.deletedAt ? d : null;

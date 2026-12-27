@@ -573,6 +573,279 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export full single-user account portability bundle */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Account portability archive bundle */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            version: "1.0";
+                            /** Format: date-time */
+                            exportedAt: string;
+                            user: {
+                                id: string;
+                                /** Format: email */
+                                email: string;
+                                name: string;
+                            };
+                            profile: {
+                                userId: string;
+                                displayName: string;
+                                timezone: string;
+                                dayCutoffOffsetMins: number;
+                                nativeLanguages: string[];
+                                learningLanguages: string[];
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            decks: {
+                                deck: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    userId: string;
+                                    languageCode: string;
+                                    title: string;
+                                    description: string;
+                                    isPublic: boolean;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                };
+                                cards: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    deckId: string;
+                                    /** Format: uuid */
+                                    senseId: string | null;
+                                    front: string;
+                                    back: string;
+                                    acceptedAnswers: string[];
+                                    facets: {
+                                        /** @enum {string} */
+                                        pos?: "noun" | "verb" | "adjective" | "adverb" | "pronoun" | "preposition" | "conjunction" | "interjection" | "determiner" | "collocation" | "phrase" | "particle" | "other";
+                                        /** @enum {string} */
+                                        cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                        /** @default [] */
+                                        topics: string[];
+                                        /** @default [] */
+                                        grammar: string[];
+                                        /** @default [] */
+                                        userTags: string[];
+                                    };
+                                    position: number;
+                                    /** Format: date-time */
+                                    createdAt: string;
+                                    /** Format: date-time */
+                                    updatedAt: string;
+                                }[];
+                                facets: {
+                                    facetKey: string;
+                                    facetValue: string;
+                                    cardCount: number;
+                                }[];
+                                /** Format: date-time */
+                                exportedAt: string;
+                            }[];
+                            smartTags: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                name: string;
+                                query: string;
+                                parsedAst: {
+                                    [key: string]: unknown;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            loadouts: {
+                                id: string;
+                                userId: string;
+                                slug: string | null;
+                                name: string;
+                                description: string;
+                                isBuiltin: boolean;
+                                isPinned: boolean;
+                                isPublic: boolean;
+                                sources: {
+                                    /** @default [] */
+                                    deckIds: string[];
+                                    /** @default [] */
+                                    smartTagIds: string[];
+                                    /** @default [] */
+                                    smartTagQueries: string[];
+                                };
+                                filters: {
+                                    /** @default [] */
+                                    includeFacets: string[];
+                                    /** @default [] */
+                                    excludeTags: string[];
+                                };
+                                session: {
+                                    /** @default [] */
+                                    modes: ("receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast")[];
+                                    /** @default [] */
+                                    directions: ("l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast")[];
+                                    /** @default false */
+                                    interleaveContrasts: boolean;
+                                    /** @default true */
+                                    includeNew: boolean;
+                                    /** @default 20 */
+                                    maxNew: number;
+                                    /** @default 100 */
+                                    maxReviews: number;
+                                    /** @default null */
+                                    desiredRetention: number | null;
+                                };
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            srsCards: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            reviewLogs: {
+                                /** Format: uuid */
+                                reviewId: string;
+                                userId: string;
+                                /** Format: uuid */
+                                cardId: string;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: date-time */
+                                reviewTime: string;
+                                dayCutoffOffsetMins: number;
+                                timezone: string;
+                                rating: 1 | 2 | 3 | 4;
+                                /** @enum {string} */
+                                stateBefore: "new" | "learning" | "review" | "relearning";
+                                /** @enum {string} */
+                                stateAfter: "new" | "learning" | "review" | "relearning";
+                                /** @enum {string} */
+                                reviewType: "scheduled" | "cram" | "filtered" | "reset";
+                                elapsedSeconds: number;
+                                scheduledIntervalDays: number;
+                                dBefore: number;
+                                sBefore: number;
+                                dAfter: number;
+                                sAfter: number;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                durationMs: number;
+                                answerGiven: string | null;
+                                correct: boolean | null;
+                                hintUsed: boolean;
+                                clientId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/input-mappings": {
         parameters: {
             query?: never;
@@ -2718,6 +2991,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/decks/import/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a CSV deck with RFC 4180 parsing and variant expansion */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        csv: string;
+                        title: string;
+                        description?: string;
+                        languageCode: string;
+                        /** @default false */
+                        isPublic?: boolean;
+                        /** @default true */
+                        hasHeader?: boolean;
+                        /** @default true */
+                        expandVariants?: boolean;
+                        /** @default true */
+                        enrollSrs?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Imported CSV deck summary */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deck: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                languageCode: string;
+                                title: string;
+                                description: string;
+                                isPublic: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                facets: {
+                                    facetKey: string;
+                                    facetValue: string;
+                                    cardCount: number;
+                                }[];
+                                cardCount: number;
+                            };
+                            importedCount: number;
+                            expandedVariantsCount: number;
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed or invalid CSV syntax */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/decks/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export a deck as JSON bundle, Markdown table, or RFC 4180 CSV */
+        get: {
+            parameters: {
+                query?: {
+                    format?: "json" | "markdown" | "csv";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exported deck in requested format */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deck: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                languageCode: string;
+                                title: string;
+                                description: string;
+                                isPublic: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            cards: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                deckId: string;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                front: string;
+                                back: string;
+                                acceptedAnswers: string[];
+                                facets: {
+                                    /** @enum {string} */
+                                    pos?: "noun" | "verb" | "adjective" | "adverb" | "pronoun" | "preposition" | "conjunction" | "interjection" | "determiner" | "collocation" | "phrase" | "particle" | "other";
+                                    /** @enum {string} */
+                                    cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                    /** @default [] */
+                                    topics: string[];
+                                    /** @default [] */
+                                    grammar: string[];
+                                    /** @default [] */
+                                    userTags: string[];
+                                };
+                                position: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            facets: {
+                                facetKey: string;
+                                facetValue: string;
+                                cardCount: number;
+                            }[];
+                            /** Format: date-time */
+                            exportedAt: string;
+                        };
+                        "text/markdown": string;
+                        "text/csv": string;
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Deck not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/decks/{id}/enroll": {
         parameters: {
             query?: never;
@@ -4091,6 +4644,83 @@ export interface paths {
                             }[];
                             nextCursor: string | null;
                         };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reviews/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export immutable review logs in JSONL or CSV format */
+        get: {
+            parameters: {
+                query?: {
+                    format?: "jsonl" | "csv";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exported review logs */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/x-ndjson": string;
+                        "text/csv": string;
                     };
                 };
                 /** @description Authentication required */

@@ -276,6 +276,21 @@ export function makeFakeSrsRepo(): {
         .slice(0, filter.limit + 1);
     },
 
+    async listAllUserReviewLogs(_db, userId) {
+      return Array.from(reviewStore.values())
+        .filter((r) => r.userId === userId)
+        .sort(
+          (a, b) =>
+            a.reviewTime.getTime() - b.reviewTime.getTime() || a.reviewId.localeCompare(b.reviewId),
+        );
+    },
+
+    async listAllUserCards(_db, userId) {
+      return Array.from(cardStore.values())
+        .filter((c) => !c.deletedAt && c.userId === userId)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    },
+
     async getStats(_db, userId, asOf) {
       const userCards = Array.from(cardStore.values()).filter(
         (c) => !c.deletedAt && c.userId === userId,

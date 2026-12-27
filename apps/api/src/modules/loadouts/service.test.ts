@@ -45,6 +45,15 @@ function makeFakeLoadoutsRepo(): {
         .slice(0, options.limit + 1);
     },
 
+    async listAllByUser(_db, userId) {
+      return Array.from(store.values())
+        .filter((row) => !row.deletedAt && row.userId === userId)
+        .sort((a, b) => {
+          if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+          return a.id.localeCompare(b.id);
+        });
+    },
+
     async findById(_db, id) {
       const row = store.get(id);
       return row && !row.deletedAt ? row : null;

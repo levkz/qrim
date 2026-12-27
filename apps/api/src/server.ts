@@ -38,7 +38,13 @@ const identityService = createIdentityService({
 });
 
 const usersRepo = createUsersRepository();
-const usersService = createUsersService({ db, repo: usersRepo });
+const usersService = createUsersService({
+  db,
+  repo: usersRepo,
+  decksService: () => decksService,
+  srsService: () => srsService,
+  loadoutsService: () => loadoutsService,
+});
 const inputService = createInputService();
 const lexiconService = createLexiconService({ db, repo: createLexiconRepository() });
 const srsService = createSrsService({

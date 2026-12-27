@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
   type CardFacets,
+  CsvImportResponseSchema,
   DeckCardSchema,
   DeckDetailSchema,
+  DeckExportBundleSchema,
   EnrollDeckResponseSchema,
   type EnrollSrsCardsInput,
   ProblemDetailsSchema,
@@ -30,6 +32,9 @@ function makeFakeDecksRepo(): DecksRepository {
       return Array.from(deckStore.values())
         .filter((d) => !d.deletedAt && (d.userId === userId || d.isPublic))
         .slice(0, options.limit + 1);
+    },
+    async listAllUserDecks(_db, userId) {
+      return Array.from(deckStore.values()).filter((d) => !d.deletedAt && d.userId === userId);
     },
     async findDeckById(_db, deckId) {
       const d = deckStore.get(deckId);
@@ -325,5 +330,134 @@ describe('Decks HTTP routes', () => {
       totalDeckCards: 1,
       createdSrsCardsCount: 0,
     });
+  });
+
+  test('POST /v1/decks/import/csv imports CSV, expands variants, and validates rows', async () => {
+    const { app } = makeTestApp();
+
+    // 401 unauthenticated
+    const unauth = await app.request('/v1/decks/import/csv', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'CSV Deck',
+        languageCode: 'fr',
+        csv: 'front,back\nchat,cat',
+      }),
+    });
+    expect(unauth.status).toBe(401);
+
+    // 422 on malformed CSV (missing front/back)
+    const malformed = await app.request('/v1/decks/import/csv', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'CSV Deck',
+        languageCode: 'fr',
+        csv: 'front,back\n,missing front',
+      }),
+    });
+    expect(malformed.status).toBe(422);
+    const malformedProblem = ProblemDetailsSchema.parse(await malformed.json());
+    expect(malformedProblem.code).toBe('INVALID_CSV');
+    expect((malformedProblem.details as { row: number }).row).toBe(2);
+
+    // 201 valid import with variant expansion
+    const validCsv = [
+      'front,back,tags,accepted_answers',
+      'mang[er/ez],to eat,pos:verb;cefr:A1,manger;mangez;to eat',
+      'eau,water,pos:noun;topic:food/drink,eau;water',
+    ].join('\n');
+
+    const importRes = await app.request('/v1/decks/import/csv', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Imported French',
+        languageCode: 'fr',
+        csv: validCsv,
+        expandVariants: true,
+      }),
+    });
+    expect(importRes.status).toBe(201);
+    const summary = CsvImportResponseSchema.parse(await importRes.json());
+    expect(summary.deck.title).toBe('Imported French');
+    expect(summary.importedCount).toBe(2);
+    expect(summary.expandedVariantsCount).toBe(3);
+  });
+
+  test('GET /v1/decks/{id}/export supports json, markdown, csv and lossless round-trip', async () => {
+    const { app } = makeTestApp();
+
+    // Import a deck to export
+    const csvContent = [
+      'front,back,tags,accepted_answers',
+      'pomme,apple,pos:noun;cefr:A1;topic:food/fruit,pomme;apple',
+      'pain,bread,pos:noun;cefr:A1,pain;bread',
+    ].join('\n');
+
+    const importRes = await app.request('/v1/decks/import/csv', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Food Deck',
+        languageCode: 'fr',
+        csv: csvContent,
+        expandVariants: false,
+      }),
+    });
+    expect(importRes.status).toBe(201);
+    const { deck } = CsvImportResponseSchema.parse(await importRes.json());
+
+    // 401 unauth export
+    const unauthExport = await app.request(`/v1/decks/${deck.id}/export?format=json`);
+    expect(unauthExport.status).toBe(401);
+
+    // 403 non-owner export on private deck
+    const forbiddenExport = await app.request(`/v1/decks/${deck.id}/export?format=json`, {
+      headers: { 'x-test-user': 'user-2' },
+    });
+    expect(forbiddenExport.status).toBe(403);
+
+    // 200 owner export JSON
+    const jsonExport = await app.request(`/v1/decks/${deck.id}/export?format=json`, {
+      headers: { 'x-test-user': 'user-1' },
+    });
+    expect(jsonExport.status).toBe(200);
+    const bundle = DeckExportBundleSchema.parse(await jsonExport.json());
+    expect(bundle.deck.id).toBe(deck.id);
+    expect(bundle.cards).toHaveLength(2);
+
+    // 200 owner export Markdown
+    const mdExport = await app.request(`/v1/decks/${deck.id}/export?format=markdown`, {
+      headers: { 'x-test-user': 'user-1' },
+    });
+    expect(mdExport.status).toBe(200);
+    expect(mdExport.headers.get('content-type')).toContain('text/markdown');
+    const mdText = await mdExport.text();
+    expect(mdText).toContain('title: Food Deck');
+    expect(mdText).toContain('| pomme | apple |');
+
+    // 200 owner export CSV and lossless re-import
+    const csvExport = await app.request(`/v1/decks/${deck.id}/export?format=csv`, {
+      headers: { 'x-test-user': 'user-1' },
+    });
+    expect(csvExport.status).toBe(200);
+    expect(csvExport.headers.get('content-type')).toContain('text/csv');
+    const exportedCsv = await csvExport.text();
+
+    const reimportRes = await app.request('/v1/decks/import/csv', {
+      method: 'POST',
+      headers: { 'x-test-user': 'user-1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Reimported Deck',
+        languageCode: 'fr',
+        csv: exportedCsv,
+        expandVariants: false,
+      }),
+    });
+    expect(reimportRes.status).toBe(201);
+    const reimported = CsvImportResponseSchema.parse(await reimportRes.json());
+    expect(reimported.importedCount).toBe(2);
   });
 });

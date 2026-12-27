@@ -10,6 +10,7 @@ export interface LoadoutsRepository {
     userId: string,
     options: { cursor?: string; limit: number },
   ): Promise<LoadoutRow[]>;
+  listAllByUser(db: Db, userId: string): Promise<LoadoutRow[]>;
   findById(db: Db, id: string): Promise<LoadoutRow | null>;
   findByUserAndSlug(db: Db, userId: string, slug: string): Promise<LoadoutRow | null>;
   create(db: Db, row: NewLoadoutRow): Promise<LoadoutRow>;
@@ -31,6 +32,14 @@ export function createLoadoutsRepository(): LoadoutsRepository {
         .where(and(...conditions))
         .orderBy(desc(loadouts.isPinned), asc(loadouts.id))
         .limit(options.limit + 1);
+    },
+
+    async listAllByUser(db, userId) {
+      return db
+        .select()
+        .from(loadouts)
+        .where(and(eq(loadouts.userId, userId), isNull(loadouts.deletedAt)))
+        .orderBy(desc(loadouts.isPinned), asc(loadouts.id));
     },
 
     async findById(db, id) {

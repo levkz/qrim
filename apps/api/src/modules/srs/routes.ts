@@ -16,6 +16,8 @@ import {
   SrsStatsSchema,
   SubmitReviewBatchSchema,
   UpdateSrsCardSchema,
+  reviewLogsToCsv,
+  reviewLogsToJsonl,
 } from '@qrim/shared';
 import { UnauthorizedError } from '../../lib/errors';
 import { createOpenApiRouter } from '../../lib/openapi';
@@ -263,6 +265,36 @@ const listReviewLogsRoute = createRoute({
   },
 });
 
+const ExportReviewsQuerySchema = z.object({
+  format: z.enum(['jsonl', 'csv']).default('jsonl'),
+});
+
+const exportReviewsRoute = createRoute({
+  method: 'get',
+  path: '/v1/reviews/export',
+  tags: ['SRS'],
+  summary: 'Export immutable review logs in JSONL or CSV format',
+  middleware: [requireAuth(), requireScope('srs:read')] as const,
+  request: { query: ExportReviewsQuerySchema },
+  responses: {
+    200: {
+      content: {
+        'application/x-ndjson': { schema: z.string() },
+        'text/csv': { schema: z.string() },
+      },
+      description: 'Exported review logs',
+    },
+    401: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Authentication required',
+    },
+    422: {
+      content: { 'application/problem+json': { schema: ProblemDetailsSchema } },
+      description: 'Validation failed',
+    },
+  },
+});
+
 const getSrsStatsRoute = createRoute({
   method: 'get',
   path: '/v1/srs/stats',
@@ -359,6 +391,26 @@ export function createSrsRoutes(srsService: SrsService): OpenAPIHono<AppEnv> {
     const query = c.req.valid('query');
     const page = await srsService.listReviewLogs(userId, query);
     return c.json(page, 200);
+  });
+
+  router.openapi(exportReviewsRoute, async (c) => {
+    const userId = requireUserId(c);
+    const { format } = c.req.valid('query');
+    const logs = await srsService.exportReviewLogs(userId);
+
+    if (format === 'csv') {
+      const csv = reviewLogsToCsv(logs);
+      return c.text(csv, 200, {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="review-logs.csv"',
+      });
+    }
+
+    const jsonl = reviewLogsToJsonl(logs);
+    return c.text(jsonl, 200, {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="review-logs.jsonl"',
+    });
   });
 
   router.openapi(getSrsStatsRoute, async (c) => {

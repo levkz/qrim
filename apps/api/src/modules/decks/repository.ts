@@ -23,6 +23,7 @@ export interface DecksRepository {
     userId: string,
     options: { cursor?: string; limit: number },
   ): Promise<DeckRow[]>;
+  listAllUserDecks(db: Db, userId: string): Promise<DeckRow[]>;
   findDeckById(db: Db, deckId: string): Promise<DeckRow | null>;
   createDeck(db: Db, row: NewDeckRow): Promise<DeckRow>;
   updateDeck(
@@ -81,6 +82,14 @@ export function createDecksRepository(): DecksRepository {
         .where(and(...conditions))
         .orderBy(asc(decks.id))
         .limit(options.limit + 1);
+    },
+
+    async listAllUserDecks(db, userId) {
+      return db
+        .select()
+        .from(decks)
+        .where(and(eq(decks.userId, userId), isNull(decks.deletedAt)))
+        .orderBy(asc(decks.createdAt));
     },
 
     async findDeckById(db, deckId) {

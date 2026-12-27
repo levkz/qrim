@@ -35,6 +35,7 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 | `GET` | `/v1/auth/providers` | Public | List enabled OAuth providers (`github`, `google`, `Cache-Control: public, max-age=60`) |
 | `GET` | `/v1/me` | Required (`profile:read`) | Caller identity + lazily created `user_profiles` record |
 | `PATCH` | `/v1/me/profile` | Required (`profile:write`) | Update display name, timezone, day cutoff, and language declarations |
+| `GET` | `/v1/me/export` | Required (`profile:read`) | Full single-user account portability archive (`user`, `profile`, `decks`, `smartTags`, `loadouts`, `srsCards`, `reviewLogs`) |
 | `GET` | `/v1/me/tokens` | Required (`tokens:manage`) | List caller's scoped Personal Access Tokens (metadata only) |
 | `POST` | `/v1/me/tokens` | Required (`tokens:manage`) | Create a scoped Personal Access Token (`qrim_pat_*`, plaintext returned once) |
 | `DELETE` | `/v1/me/tokens/{id}` | Required (`tokens:manage`) | Revoke a Personal Access Token |
@@ -72,6 +73,8 @@ Related documents: [System Architecture](./architecture.md) · [Backend Conventi
 | `POST` | `/v1/smart-tags` | Required | Validate and save a boolean smart tag query (e.g. `(pos:verb AND cefr:A2) NOT user:mastered`) |
 | `DELETE` | `/v1/smart-tags/{id}` | Required | Soft-delete a saved smart tag |
 | `POST` | `/v1/decks/import/crds` | Required | Import a `crds` YAML deck with variant expansion (`mang[er/ez]`, `petit(e)`) and auto-enroll SRS cards unless `enrollSrs: false` |
+| `POST` | `/v1/decks/import/csv` | Required | Import an RFC 4180 CSV deck with header/positional parsing, variant expansion, and auto-enroll SRS cards unless `enrollSrs: false` |
+| `GET` | `/v1/decks/{id}/export` | Required | Export a deck as structured JSON bundle, Markdown table, or RFC 4180 CSV (`?format=json\|markdown\|csv`) |
 
 ### `crds` YAML Import Format
 
@@ -100,6 +103,20 @@ cards:
 - Bracket (`[a/b]`) and parenthesis (`(e)`) groups expand via `expandVariants()` into `acceptedAnswers`.
 - Recognized `pos:*`, `cefr:*`, `topic:*`, and `grammar:*` tags map to structured `CardFacets`; unrecognized tags are preserved under `user:<tag>`.
 
+### CSV Import & Export Format
+
+`POST /v1/decks/import/csv` accepts `{ csv, title, description?, languageCode, isPublic?, hasHeader?, expandVariants?, enrollSrs? }`:
+- **Parser:** RFC 4180 compliant parser supporting quotes, escaped `""`, CRLF/LF, and newlines inside quoted cells.
+- **Header recognition (case-insensitive):** `front`/`term`, `back`/`translation`/`translations`, `tags`, `accepted_answers`.
+- **Positional fallback (`hasHeader: false`):** `0=front`, `1=back`, `2=tags`, `3=accepted_answers`.
+- Multiple tags or accepted answers in a cell are separated by `;`.
+- Returns `422` RFC 9457 Problem Details with `{ row }` on malformed CSV rows.
+
+`GET /v1/decks/{id}/export?format=json|markdown|csv`:
+- `json`: Structured `DeckExportBundle` (`deck`, `cards`, `facets`, `exportedAt`).
+- `markdown`: YAML frontmatter (`title`, `languageCode`, `exportedAt`) + GFM Markdown table.
+- `csv`: RFC 4180 CSV (`front,back,tags,accepted_answers`) capable of lossless round-trip re-import via `POST /v1/decks/import/csv`.
+
 ---
 
 ## SRS (FSRS-6 Scheduling, Sibling Burying & Append-Only `review_log`)
@@ -115,6 +132,7 @@ cards:
 | `DELETE` | `/v1/srs/cards/{id}` | Required | Soft-delete a card while preserving immutable `review_log` history |
 | `POST` | `/v1/reviews/batch` | Required | Idempotent batch review submission deduplicated on `reviewId` (`ON CONFLICT (review_id) DO NOTHING`), applying FSRS-6 updates and burying siblings until next study day |
 | `GET` | `/v1/reviews` | Required | List append-only `review_log` history (`?cardId=`, `?since=`, `?until=`, `?order=asc\|desc`, `?cursor=`, `?limit=`) |
+| `GET` | `/v1/reviews/export` | Required | Export caller's immutable `review_log` history in JSONL or RFC 4180 CSV (`?format=jsonl\|csv`) with `Content-Disposition` attachment filename |
 | `GET` | `/v1/srs/stats` | Required | Queue counts, state breakdown, and `fsrs-rs` WASM optimization readiness (`>= 1,000` scheduled reviews) |
 
 ### Loadouts

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CardFacetsSchema, FacetAggregateSchema, SmartTagAstSchema } from './facets';
+import { CardFacetsSchema, FacetAggregateSchema, type SmartTagAst } from './facets';
 import { createCursorPageSchema } from './pagination';
 import { EnrollDirectionSpecSchema } from './srs';
 
@@ -83,7 +83,7 @@ export const SmartTagSchema = z.object({
   userId: z.string(),
   name: z.string().min(1).max(100),
   query: z.string().min(1).max(500),
-  parsedAst: SmartTagAstSchema,
+  parsedAst: z.record(z.string(), z.unknown()) as unknown as z.ZodType<SmartTagAst>,
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
