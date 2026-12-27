@@ -9,6 +9,7 @@ import { ZodError } from 'zod';
 import { AppError, type AppErrorStatus } from './lib/errors';
 import type { Logger } from './lib/logger';
 import { createOpenApiRouter } from './lib/openapi';
+import { type CoursesService, createCoursesRoutes } from './modules/courses';
 import { type DecksService, createDecksRoutes } from './modules/decks';
 import {
   type AppEnv,
@@ -37,6 +38,7 @@ export type CreateAppOptions = {
   decksService?: DecksService;
   srsService?: SrsService;
   loadoutsService?: LoadoutsService;
+  coursesService?: CoursesService;
 };
 
 const unconfiguredUsersService: UsersService = {
@@ -148,6 +150,10 @@ export function createApp(options: CreateAppOptions): OpenAPIHono<AppEnv> {
     createLoadoutsRoutes(
       options.loadoutsService ?? unconfiguredService<LoadoutsService>('Loadouts'),
     ),
+  );
+  app.route(
+    '/',
+    createCoursesRoutes(options.coursesService ?? unconfiguredService<CoursesService>('Courses')),
   );
 
   app.doc31('/openapi.json', {

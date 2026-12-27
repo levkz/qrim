@@ -146,3 +146,17 @@ cards:
 | `PATCH` | `/v1/loadouts/{id}` | Required | Update a saved loadout |
 | `DELETE` | `/v1/loadouts/{id}` | Required | Soft-delete a saved loadout |
 | `GET` | `/v1/loadouts/{id}/due` | Required | Assemble due SRS cards matching a loadout (pass `id=today` for the built-in `"Today"` auto-loadout; applies deck, mode, direction, smart-tag/facet filters, `maxNew`/`maxReviews`, optional contrast interleaving, and hydrates `content` + 4-grade FSRS-6 `preview`) |
+
+---
+
+## Courses (`courses` Compiler, Bidirectional Graph & CEFR Competence)
+
+| Method | Path | Auth | Caching | Description |
+|---|---|---|---|---|
+| `POST` | `/v1/courses/bundles` | Required | — | Parse `qrim.yaml` + Markdown file map via `@qrim/markdown`, validate `:theory[...]{ref}`, exercise, and unit file references (`422` diagnostics on broken refs), persist immutable `course_revision` + compiled ProseMirror JSONB nodes inside a DB transaction, and write a `course.compiled` outbox event |
+| `GET` | `/v1/courses` | Public | `ETag` + `304`, `max-age=60` | List published courses with cursor pagination (`?targetLanguage=`, `?cursor=`, `?limit=`) |
+| `GET` | `/v1/courses/{slugOrId}` | Public | `ETag` + `304`, `max-age=60` | Course tree: metadata, active revision, CEFR can-dos, units/lessons, and theory node summaries |
+| `GET` | `/v1/courses/{slugOrId}/lessons/{lessonSlug}` | Public | `ETag` + `304`, `max-age=60` | Compiled lesson ProseMirror JSONB doc, `{#block-id}` anchors, linked theory previews, and inline exercises enriched with `theory` summaries |
+| `GET` | `/v1/courses/{slugOrId}/theory/{theorySlug}` | Public | `ETag` + `304`, `max-age=60` | Compiled theory node doc, back-referenced `exercises[]` for `"Practice this"` launching, and `referencedByLessons[]` |
+| `POST` | `/v1/courses/{slugOrId}/lessons/{lessonSlug}/progress` | Required | — | Record attempted inline exercise IDs, `walkthroughCompleted`, and optional `enrollSrs: true` via `SrsService.enrollTarget` |
+| `GET` | `/v1/courses/{slugOrId}/competence` | Required | — | Deterministic CEFR lesson & can-do competence (`not_started` / `in_progress` / `covered` / `demonstrated`): `covered` requires walkthrough + 100% inline exercises attempted; `demonstrated` requires `covered` + `>= 80%` linked SRS items at `state === "review"` with `stability >= 3` days or a scheduled review log with `rating >= 3` and `scheduledIntervalDays >= 1` |

@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createLogger } from './lib/logger';
+import { createCoursesRepository, createCoursesService } from './modules/courses';
 import { createDecksRepository, createDecksService } from './modules/decks';
 import {
   buildSocialProvidersConfig,
@@ -65,6 +66,11 @@ const loadoutsService = createLoadoutsService({
   decksService,
   lexiconService,
 });
+const coursesService = createCoursesService({
+  db,
+  repo: createCoursesRepository(),
+  srsService,
+});
 
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
@@ -79,6 +85,7 @@ const app = createApp({
   decksService,
   srsService,
   loadoutsService,
+  coursesService,
 });
 
 const server = Bun.serve({

@@ -15073,6 +15073,3192 @@
           }
         }
       }
+    },
+    "/v1/courses/bundles": {
+      "post": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Compile a JSON course bundle into an immutable revision and relational graph",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "manifestYaml": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200000
+                  },
+                  "files": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "manifestYaml",
+                  "files"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Compiled course revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "sourceLanguage": {
+                          "type": "string"
+                        },
+                        "targetLanguage": {
+                          "type": "string"
+                        },
+                        "cefrLevels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "A1",
+                              "A2",
+                              "B1",
+                              "B2",
+                              "C1",
+                              "C2"
+                            ]
+                          }
+                        },
+                        "license": {
+                          "type": "string",
+                          "enum": [
+                            "CC-BY-SA-4.0",
+                            "CC-BY-4.0",
+                            "CC-BY-2.0",
+                            "CC0-1.0",
+                            "proprietary"
+                          ]
+                        },
+                        "activeRevisionId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        },
+                        "authorUserId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "description",
+                        "sourceLanguage",
+                        "targetLanguage",
+                        "cefrLevels",
+                        "license",
+                        "activeRevisionId",
+                        "authorUserId",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "revision": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "courseId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "type": "string"
+                        },
+                        "lexiconRevision": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "manifest": {
+                          "type": "object",
+                          "properties": {
+                            "slug": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 80,
+                              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                            },
+                            "version": {
+                              "type": "string",
+                              "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "default": ""
+                            },
+                            "sourceLanguage": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 32
+                            },
+                            "targetLanguage": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 32
+                            },
+                            "cefrLevels": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "A1",
+                                  "A2",
+                                  "B1",
+                                  "B2",
+                                  "C1",
+                                  "C2"
+                                ]
+                              },
+                              "minItems": 1
+                            },
+                            "license": {
+                              "type": "string",
+                              "enum": [
+                                "CC-BY-SA-4.0",
+                                "CC-BY-4.0",
+                                "CC-BY-2.0",
+                                "CC0-1.0",
+                                "proprietary"
+                              ]
+                            },
+                            "lexiconRevision": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "canDos": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "cefr": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A1",
+                                      "A2",
+                                      "B1",
+                                      "B2",
+                                      "C1",
+                                      "C2"
+                                    ]
+                                  },
+                                  "statement": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "cefr",
+                                  "statement"
+                                ]
+                              },
+                              "default": []
+                            },
+                            "units": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "slug": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 80,
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  },
+                                  "lessons": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 240
+                                    },
+                                    "default": []
+                                  },
+                                  "theoryRefs": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 240
+                                    },
+                                    "default": []
+                                  },
+                                  "canDoIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                    },
+                                    "default": []
+                                  },
+                                  "position": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "slug",
+                                  "title"
+                                ]
+                              },
+                              "minItems": 1
+                            }
+                          },
+                          "required": [
+                            "slug",
+                            "version",
+                            "title",
+                            "sourceLanguage",
+                            "targetLanguage",
+                            "cefrLevels",
+                            "license",
+                            "lexiconRevision",
+                            "units"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "courseId",
+                        "version",
+                        "contentHash",
+                        "lexiconRevision",
+                        "createdAt",
+                        "manifest"
+                      ]
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "canDos": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "units": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "lessons": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "theoryNodes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "exercises": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "canDos",
+                        "units",
+                        "lessons",
+                        "theoryNodes",
+                        "exercises"
+                      ]
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "severity": {
+                            "type": "string",
+                            "enum": [
+                              "error",
+                              "warning"
+                            ]
+                          },
+                          "file": {
+                            "type": "string"
+                          },
+                          "line": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "column": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "blockId": {
+                            "type": "string"
+                          },
+                          "ref": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "message",
+                          "severity"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "course",
+                    "revision",
+                    "counts",
+                    "warnings"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (not course author)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Course manifest, Markdown, or cross-reference validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses": {
+      "get": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "List published courses with cursor pagination",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 32
+            },
+            "required": false,
+            "name": "targetLanguage",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated course catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "sourceLanguage": {
+                            "type": "string"
+                          },
+                          "targetLanguage": {
+                            "type": "string"
+                          },
+                          "cefrLevels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "A1",
+                                "A2",
+                                "B1",
+                                "B2",
+                                "C1",
+                                "C2"
+                              ]
+                            }
+                          },
+                          "license": {
+                            "type": "string",
+                            "enum": [
+                              "CC-BY-SA-4.0",
+                              "CC-BY-4.0",
+                              "CC-BY-2.0",
+                              "CC0-1.0",
+                              "proprietary"
+                            ]
+                          },
+                          "activeRevisionId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "authorUserId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "title",
+                          "description",
+                          "sourceLanguage",
+                          "targetLanguage",
+                          "cefrLevels",
+                          "license",
+                          "activeRevisionId",
+                          "authorUserId",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified (ETag matched)"
+          }
+        }
+      }
+    },
+    "/v1/courses/{slugOrId}": {
+      "get": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Get a course tree (units, lessons, theory nodes, can-dos, and active revision)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": true,
+            "name": "slugOrId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course tree",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "sourceLanguage": {
+                          "type": "string"
+                        },
+                        "targetLanguage": {
+                          "type": "string"
+                        },
+                        "cefrLevels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "A1",
+                              "A2",
+                              "B1",
+                              "B2",
+                              "C1",
+                              "C2"
+                            ]
+                          }
+                        },
+                        "license": {
+                          "type": "string",
+                          "enum": [
+                            "CC-BY-SA-4.0",
+                            "CC-BY-4.0",
+                            "CC-BY-2.0",
+                            "CC0-1.0",
+                            "proprietary"
+                          ]
+                        },
+                        "activeRevisionId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        },
+                        "authorUserId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "description",
+                        "sourceLanguage",
+                        "targetLanguage",
+                        "cefrLevels",
+                        "license",
+                        "activeRevisionId",
+                        "authorUserId",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "revision": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "courseId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "type": "string"
+                        },
+                        "lexiconRevision": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "courseId",
+                        "version",
+                        "contentHash",
+                        "lexiconRevision",
+                        "createdAt"
+                      ]
+                    },
+                    "canDos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "canDoKey": {
+                            "type": "string"
+                          },
+                          "cefr": {
+                            "type": "string",
+                            "enum": [
+                              "A1",
+                              "A2",
+                              "B1",
+                              "B2",
+                              "C1",
+                              "C2"
+                            ]
+                          },
+                          "statement": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "canDoKey",
+                          "cefr",
+                          "statement",
+                          "position"
+                        ]
+                      }
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "canDoIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "lessons": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "filePath": {
+                                  "type": "string"
+                                },
+                                "position": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "theoryRefs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "exerciseCount": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "blockCount": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "slug",
+                                "title",
+                                "filePath",
+                                "position",
+                                "theoryRefs",
+                                "exerciseCount",
+                                "blockCount"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "title",
+                          "description",
+                          "canDoIds",
+                          "position",
+                          "lessons"
+                        ]
+                      }
+                    },
+                    "theoryNodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "filePath": {
+                            "type": "string"
+                          },
+                          "blockCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "exerciseCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "title",
+                          "filePath",
+                          "blockCount",
+                          "exerciseCount"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "course",
+                    "revision",
+                    "canDos",
+                    "units",
+                    "theoryNodes"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified (ETag matched)"
+          },
+          "404": {
+            "description": "Course not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{slugOrId}/lessons/{lessonSlug}": {
+      "get": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Get a compiled lesson document and inline exercises enriched with theory summaries",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": true,
+            "name": "slugOrId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "required": true,
+            "name": "lessonSlug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compiled lesson detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "sourceLanguage": {
+                          "type": "string"
+                        },
+                        "targetLanguage": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "sourceLanguage",
+                        "targetLanguage"
+                      ]
+                    },
+                    "revision": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "type": "string"
+                        },
+                        "lexiconRevision": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "contentHash",
+                        "lexiconRevision"
+                      ]
+                    },
+                    "unit": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "position": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "canDoIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "position",
+                        "canDoIds"
+                      ]
+                    },
+                    "lesson": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "filePath": {
+                          "type": "string"
+                        },
+                        "position": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "markdownSource": {
+                          "type": "string"
+                        },
+                        "compiledDoc": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "blockIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "blockId": {
+                                "type": "string"
+                              },
+                              "explicit": {
+                                "type": "boolean"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "heading",
+                                  "paragraph",
+                                  "blockquote",
+                                  "bullet-list",
+                                  "ordered-list",
+                                  "list-item",
+                                  "code-block",
+                                  "table",
+                                  "audio",
+                                  "exercise",
+                                  "directive"
+                                ]
+                              },
+                              "line": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "blockId",
+                              "explicit",
+                              "kind",
+                              "line",
+                              "text"
+                            ]
+                          }
+                        },
+                        "theoryRefs": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "filePath",
+                        "position",
+                        "markdownSource",
+                        "compiledDoc",
+                        "blockIds",
+                        "theoryRefs"
+                      ]
+                    },
+                    "linkedTheoryNodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "filePath": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "title",
+                          "filePath"
+                        ]
+                      }
+                    },
+                    "exercises": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "exerciseKey": {
+                            "type": "string"
+                          },
+                          "lessonId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "senseRef": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "canDoKey": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "theory": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "filePath": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "title",
+                              "filePath"
+                            ]
+                          },
+                          "spec": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "cloze"
+                                    ]
+                                  },
+                                  "sentence": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000,
+                                    "pattern": "\\{\\{[^{}]+\\}\\}"
+                                  },
+                                  "acceptedAnswers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "sentence"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "multiple_choice"
+                                    ]
+                                  },
+                                  "options": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "minItems": 2,
+                                    "maxItems": 10
+                                  },
+                                  "correctIndex": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "explanation": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "options",
+                                  "correctIndex"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "word_bank"
+                                    ]
+                                  },
+                                  "tokens": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "minItems": 1
+                                  },
+                                  "answer": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "minItems": 1
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "tokens",
+                                  "answer"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "typed"
+                                    ]
+                                  },
+                                  "expectedAnswer": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  },
+                                  "acceptedAnswers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "accentMode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "approximate",
+                                      "strict"
+                                    ],
+                                    "default": "approximate"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "expectedAnswer"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "exerciseKey",
+                          "lessonId",
+                          "position",
+                          "senseRef",
+                          "canDoKey",
+                          "theory",
+                          "spec"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "course",
+                    "revision",
+                    "unit",
+                    "lesson",
+                    "linkedTheoryNodes",
+                    "exercises"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified (ETag matched)"
+          },
+          "404": {
+            "description": "Course or lesson not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{slugOrId}/theory/{theorySlug}": {
+      "get": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Get a compiled theory node and back-referenced exercises that drill it",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": true,
+            "name": "slugOrId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "required": true,
+            "name": "theorySlug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compiled theory node detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "sourceLanguage": {
+                          "type": "string"
+                        },
+                        "targetLanguage": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "sourceLanguage",
+                        "targetLanguage"
+                      ]
+                    },
+                    "revision": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "contentHash": {
+                          "type": "string"
+                        },
+                        "lexiconRevision": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "contentHash",
+                        "lexiconRevision"
+                      ]
+                    },
+                    "theory": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "filePath": {
+                          "type": "string"
+                        },
+                        "markdownSource": {
+                          "type": "string"
+                        },
+                        "compiledDoc": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "blockIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "blockId": {
+                                "type": "string"
+                              },
+                              "explicit": {
+                                "type": "boolean"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "heading",
+                                  "paragraph",
+                                  "blockquote",
+                                  "bullet-list",
+                                  "ordered-list",
+                                  "list-item",
+                                  "code-block",
+                                  "table",
+                                  "audio",
+                                  "exercise",
+                                  "directive"
+                                ]
+                              },
+                              "line": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "blockId",
+                              "explicit",
+                              "kind",
+                              "line",
+                              "text"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "title",
+                        "filePath",
+                        "markdownSource",
+                        "compiledDoc",
+                        "blockIds"
+                      ]
+                    },
+                    "exercises": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "exerciseKey": {
+                            "type": "string"
+                          },
+                          "lessonId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "lessonSlug": {
+                            "type": "string"
+                          },
+                          "lessonTitle": {
+                            "type": "string"
+                          },
+                          "unitSlug": {
+                            "type": "string"
+                          },
+                          "unitTitle": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "senseRef": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "canDoKey": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "spec": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "cloze"
+                                    ]
+                                  },
+                                  "sentence": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000,
+                                    "pattern": "\\{\\{[^{}]+\\}\\}"
+                                  },
+                                  "acceptedAnswers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "sentence"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "multiple_choice"
+                                    ]
+                                  },
+                                  "options": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "minItems": 2,
+                                    "maxItems": 10
+                                  },
+                                  "correctIndex": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "explanation": {
+                                    "type": "string",
+                                    "maxLength": 1000
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "options",
+                                  "correctIndex"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "word_bank"
+                                    ]
+                                  },
+                                  "tokens": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "minItems": 1
+                                  },
+                                  "answer": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "minItems": 1
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "tokens",
+                                  "answer"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "prompt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "theoryRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 240
+                                  },
+                                  "canDoId": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9-_]{1,79}$"
+                                  },
+                                  "senseRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "skill": {
+                                    "type": "string",
+                                    "enum": [
+                                      "receptive_recall",
+                                      "productive_typed",
+                                      "listening_dictation",
+                                      "cloze",
+                                      "speaking",
+                                      "grammar_contrast"
+                                    ]
+                                  },
+                                  "hints": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "typed"
+                                    ]
+                                  },
+                                  "expectedAnswer": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  },
+                                  "acceptedAnswers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "default": []
+                                  },
+                                  "accentMode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "approximate",
+                                      "strict"
+                                    ],
+                                    "default": "approximate"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "prompt",
+                                  "type",
+                                  "expectedAnswer"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "exerciseKey",
+                          "lessonId",
+                          "lessonSlug",
+                          "lessonTitle",
+                          "unitSlug",
+                          "unitTitle",
+                          "position",
+                          "senseRef",
+                          "canDoKey",
+                          "spec"
+                        ]
+                      }
+                    },
+                    "referencedByLessons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "unitSlug": {
+                            "type": "string"
+                          },
+                          "unitTitle": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "title",
+                          "unitSlug",
+                          "unitTitle"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "course",
+                    "revision",
+                    "theory",
+                    "exercises",
+                    "referencedByLessons"
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified (ETag matched)"
+          },
+          "404": {
+            "description": "Course or theory node not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{slugOrId}/lessons/{lessonSlug}/progress": {
+      "post": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Record lesson exercise attempts, walkthrough completion, and optional SRS enrollment",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": true,
+            "name": "slugOrId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "required": true,
+            "name": "lessonSlug",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "attemptedExerciseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "default": []
+                  },
+                  "walkthroughCompleted": {
+                    "type": "boolean"
+                  },
+                  "enrollSrs": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "desiredRetention": {
+                    "type": "number",
+                    "minimum": 0.7,
+                    "maximum": 0.99
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated lesson progress and competence status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "lessonId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "lessonSlug": {
+                      "type": "string"
+                    },
+                    "attemptedExerciseIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "walkthroughCompletedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "enrolledCardCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "enrolledCards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "deckId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "targetItemType": {
+                            "type": "string",
+                            "enum": [
+                              "sense",
+                              "chunk",
+                              "grammar_point",
+                              "minimal_pair",
+                              "deck_card"
+                            ]
+                          },
+                          "targetItemId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "targetRevision": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "senseId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "lexemeId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "siblingGroupKey": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "skillTemplate": {
+                            "type": "string",
+                            "enum": [
+                              "receptive_recall",
+                              "productive_typed",
+                              "listening_dictation",
+                              "cloze",
+                              "speaking",
+                              "grammar_contrast"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "l2_to_l1",
+                              "l1_to_l2",
+                              "listening",
+                              "cloze",
+                              "speaking",
+                              "contrast"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "learning",
+                              "review",
+                              "relearning"
+                            ]
+                          },
+                          "stability": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "difficulty": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "reps": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "lapses": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "scheduledDays": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "learningStep": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "dueAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "lastReviewAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "buriedUntil": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "suspended": {
+                            "type": "boolean"
+                          },
+                          "schedulerId": {
+                            "type": "string",
+                            "enum": [
+                              "fsrs-6"
+                            ]
+                          },
+                          "paramsHash": {
+                            "type": "string"
+                          },
+                          "desiredRetention": {
+                            "type": "number",
+                            "minimum": 0.7,
+                            "maximum": 0.99
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "deckId",
+                          "targetItemType",
+                          "targetItemId",
+                          "targetRevision",
+                          "senseId",
+                          "lexemeId",
+                          "siblingGroupKey",
+                          "skillTemplate",
+                          "direction",
+                          "state",
+                          "stability",
+                          "difficulty",
+                          "reps",
+                          "lapses",
+                          "scheduledDays",
+                          "learningStep",
+                          "dueAt",
+                          "lastReviewAt",
+                          "buriedUntil",
+                          "suspended",
+                          "schedulerId",
+                          "paramsHash",
+                          "desiredRetention",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "in_progress",
+                        "covered",
+                        "demonstrated"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "revisionId",
+                    "lessonId",
+                    "lessonSlug",
+                    "attemptedExerciseIds",
+                    "walkthroughCompletedAt",
+                    "enrolledCardCount",
+                    "enrolledCards",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Course or lesson not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (e.g. unknown exercise IDs)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{slugOrId}/competence": {
+      "get": {
+        "tags": [
+          "Courses"
+        ],
+        "summary": "Evaluate deterministic CEFR lesson and can-do competence for the authenticated learner",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": true,
+            "name": "slugOrId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Course lesson and can-do competence report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "courseSlug": {
+                      "type": "string"
+                    },
+                    "revisionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "lessonCounts": {
+                          "type": "object",
+                          "properties": {
+                            "not_started": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "in_progress": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "covered": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "demonstrated": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "not_started",
+                            "in_progress",
+                            "covered",
+                            "demonstrated"
+                          ]
+                        },
+                        "canDoCounts": {
+                          "type": "object",
+                          "properties": {
+                            "not_started": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "in_progress": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "covered": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "demonstrated": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "not_started",
+                            "in_progress",
+                            "covered",
+                            "demonstrated"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "lessonCounts",
+                        "canDoCounts"
+                      ]
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "lessonId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "lessonSlug": {
+                            "type": "string"
+                          },
+                          "lessonTitle": {
+                            "type": "string"
+                          },
+                          "unitSlug": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "in_progress",
+                              "covered",
+                              "demonstrated"
+                            ]
+                          },
+                          "walkthroughCompleted": {
+                            "type": "boolean"
+                          },
+                          "walkthroughCompletedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "attemptedExerciseIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "attemptedExerciseCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "totalExerciseCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "demonstratedSrsCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "totalSrsCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "lessonId",
+                          "lessonSlug",
+                          "lessonTitle",
+                          "unitSlug",
+                          "status",
+                          "walkthroughCompleted",
+                          "walkthroughCompletedAt",
+                          "attemptedExerciseIds",
+                          "attemptedExerciseCount",
+                          "totalExerciseCount",
+                          "demonstratedSrsCount",
+                          "totalSrsCount"
+                        ]
+                      }
+                    },
+                    "canDos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "canDoKey": {
+                            "type": "string"
+                          },
+                          "cefr": {
+                            "type": "string",
+                            "enum": [
+                              "A1",
+                              "A2",
+                              "B1",
+                              "B2",
+                              "C1",
+                              "C2"
+                            ]
+                          },
+                          "statement": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "in_progress",
+                              "covered",
+                              "demonstrated"
+                            ]
+                          },
+                          "lessonSlugs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "attemptedExerciseCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "totalExerciseCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "demonstratedSrsCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "totalSrsCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "canDoKey",
+                          "cefr",
+                          "statement",
+                          "status",
+                          "lessonSlugs",
+                          "attemptedExerciseCount",
+                          "totalExerciseCount",
+                          "demonstratedSrsCount",
+                          "totalSrsCount"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "courseSlug",
+                    "revisionId",
+                    "version",
+                    "summary",
+                    "lessons",
+                    "canDos"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Course not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {}

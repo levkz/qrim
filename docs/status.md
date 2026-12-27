@@ -56,7 +56,11 @@
 - **Phase 2, Slice 1 (`@qrim/markdown` Extended Markdown, `qrim.yaml` Manifest & ProseMirror Serializer — `#8`):**
   - Added `CourseManifestSchema`, `CourseExerciseSpecSchema` (discriminated union on `cloze | multiple_choice | word_bank | typed`), `CourseBundleUploadSchema`, and `BLOCK_ID_PATTERN` in `@qrim/shared` (`packages/shared/src/courses.ts`), keeping plain Zod objects/discriminated unions compatible with `@hono/zod-openapi`.
   - Added pure runtime-agnostic `@qrim/markdown` modules using `yaml`, `remark-stringify`, and `@qrim/shared`: `manifest.ts` (`parseCourseManifest`, `parseCourseExercisePayload`, `parseCourseExerciseYaml` with YAML line/column/path diagnostics and semantic checks), `block-ids.ts` (trailing `{#block-id}` extraction/validation, deterministic `auto-<kind>-<index>` fallbacks, duplicate-ID diagnostics), and `prosemirror.ts` (pure ProseMirror JSON types, lossless `markdownToProseMirrorDoc` & `proseMirrorDocToMarkdown` supporting CommonMark, GFM tables, marks, `blockId` attrs, `:word`, `:theory`, `::audio`, and `:::exercise` blocks) with colocated table-driven tests.
-- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0005`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
+- **Phase 2, Slice 2 (Backend `courses` Module: Bundle Compiler, JSONB Graph & CEFR Competence — `#9`):**
+  - Added Drizzle schema & migration `0006_uneven_leper_queen.sql` for `courses`, `course_revisions`, `course_can_dos`, `course_units`, `course_lessons`, `theory_nodes`, `course_exercises`, and `user_lesson_progress` (UUIDv7 PKs, ProseMirror JSONB ASTs, `blockIds` JSONB, relational `theory <-> exercise` links).
+  - Implemented `apps/api/src/modules/courses` (`schema.ts`, `repository.ts`, `service.ts`, `routes.ts`, `index.ts`) consuming only the `SrsService` public interface: transactional `POST /v1/courses/bundles` compiler validating `:theory[...]{ref}`, exercise, and unit file references (`422` diagnostics) + emitting `course.compiled` outbox events; `ETag`/`304` cached read endpoints (`/v1/courses`, `/{slugOrId}`, `/lessons/{lessonSlug}`, `/theory/{theorySlug}`); `POST .../progress` with optional SRS enrollment; and deterministic `GET .../competence` (`not_started` -> `in_progress` -> `covered` -> `demonstrated`).
+  - Added unit and HTTP route tests (`service.test.ts`, `routes.test.ts`) and updated OpenAPI 3.1 / `@qrim/client` SDK.
+- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0006`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
 
@@ -67,8 +71,7 @@
 1. **Phase 1 Completion (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - `#7`: Remaining `/app/**` MVP study workspace screens: `/app/decks`, `/app/decks/[id]`, and `/app/stats` (`#5` dashboard/loadouts/flashcards and `#6` typing quiz landed; `#2` data portability import/export landed).
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
-   - `#9`: `courses` backend module (`POST /v1/courses/bundles` JSON bundle compiler, Postgres JSONB AST/graph, binary media in S3, deterministic `covered` vs `demonstrated` CEFR competence). (`#8` `@qrim/markdown` compiler & serializer landed.)
-   - `#10`: `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` bookmarks, highlights, **side-by-side personal notes** per `ADR-0014`, backlinks, and personal notebook chapters — inline 3-way overlays parked in `IDEA-002`).
+   - `#10`: `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` bookmarks, highlights, **side-by-side personal notes** per `ADR-0014`, backlinks, and personal notebook chapters — inline 3-way overlays parked in `IDEA-002`). (`#8` `@qrim/markdown` and `#9` `courses` backend module landed.)
    - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes.
 3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 

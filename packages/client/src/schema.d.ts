@@ -5873,6 +5873,1071 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/courses/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compile a JSON course bundle into an immutable revision and relational graph */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        manifestYaml: string;
+                        files: {
+                            [key: string]: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Compiled course revision */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                description: string;
+                                sourceLanguage: string;
+                                targetLanguage: string;
+                                cefrLevels: ("A1" | "A2" | "B1" | "B2" | "C1" | "C2")[];
+                                /** @enum {string} */
+                                license: "CC-BY-SA-4.0" | "CC-BY-4.0" | "CC-BY-2.0" | "CC0-1.0" | "proprietary";
+                                /** Format: uuid */
+                                activeRevisionId: string | null;
+                                authorUserId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            revision: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                courseId: string;
+                                version: string;
+                                contentHash: string;
+                                lexiconRevision: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                                manifest: {
+                                    slug: string;
+                                    version: string;
+                                    title: string;
+                                    /** @default  */
+                                    description: string;
+                                    sourceLanguage: string;
+                                    targetLanguage: string;
+                                    cefrLevels: ("A1" | "A2" | "B1" | "B2" | "C1" | "C2")[];
+                                    /** @enum {string} */
+                                    license: "CC-BY-SA-4.0" | "CC-BY-4.0" | "CC-BY-2.0" | "CC0-1.0" | "proprietary";
+                                    lexiconRevision: string;
+                                    /** @default [] */
+                                    canDos: {
+                                        id: string;
+                                        /** @enum {string} */
+                                        cefr: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                        statement: string;
+                                    }[];
+                                    units: {
+                                        slug: string;
+                                        title: string;
+                                        description?: string;
+                                        /** @default [] */
+                                        lessons: string[];
+                                        /** @default [] */
+                                        theoryRefs: string[];
+                                        /** @default [] */
+                                        canDoIds: string[];
+                                        position?: number;
+                                    }[];
+                                };
+                            };
+                            counts: {
+                                canDos: number;
+                                units: number;
+                                lessons: number;
+                                theoryNodes: number;
+                                exercises: number;
+                            };
+                            warnings: {
+                                code: string;
+                                message: string;
+                                /** @enum {string} */
+                                severity: "error" | "warning";
+                                file?: string;
+                                line?: number;
+                                column?: number;
+                                path?: string;
+                                blockId?: string;
+                                ref?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Forbidden (not course author) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Course manifest, Markdown, or cross-reference validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published courses with cursor pagination */
+        get: {
+            parameters: {
+                query?: {
+                    targetLanguage?: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated course catalog */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                description: string;
+                                sourceLanguage: string;
+                                targetLanguage: string;
+                                cefrLevels: ("A1" | "A2" | "B1" | "B2" | "C1" | "C2")[];
+                                /** @enum {string} */
+                                license: "CC-BY-SA-4.0" | "CC-BY-4.0" | "CC-BY-2.0" | "CC0-1.0" | "proprietary";
+                                /** Format: uuid */
+                                activeRevisionId: string | null;
+                                authorUserId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+                /** @description Not Modified (ETag matched) */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{slugOrId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a course tree (units, lessons, theory nodes, can-dos, and active revision) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slugOrId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Course tree */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                description: string;
+                                sourceLanguage: string;
+                                targetLanguage: string;
+                                cefrLevels: ("A1" | "A2" | "B1" | "B2" | "C1" | "C2")[];
+                                /** @enum {string} */
+                                license: "CC-BY-SA-4.0" | "CC-BY-4.0" | "CC-BY-2.0" | "CC0-1.0" | "proprietary";
+                                /** Format: uuid */
+                                activeRevisionId: string | null;
+                                authorUserId: string | null;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            };
+                            revision: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                courseId: string;
+                                version: string;
+                                contentHash: string;
+                                lexiconRevision: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            canDos: {
+                                /** Format: uuid */
+                                id: string;
+                                canDoKey: string;
+                                /** @enum {string} */
+                                cefr: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                statement: string;
+                                position: number;
+                            }[];
+                            units: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                description: string;
+                                canDoIds: string[];
+                                position: number;
+                                lessons: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    title: string;
+                                    filePath: string;
+                                    position: number;
+                                    theoryRefs: string[];
+                                    exerciseCount: number;
+                                    blockCount: number;
+                                }[];
+                            }[];
+                            theoryNodes: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                filePath: string;
+                                blockCount: number;
+                                exerciseCount: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not Modified (ETag matched) */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Course not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{slugOrId}/lessons/{lessonSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a compiled lesson document and inline exercises enriched with theory summaries */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slugOrId: string;
+                    lessonSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Compiled lesson detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                sourceLanguage: string;
+                                targetLanguage: string;
+                            };
+                            revision: {
+                                /** Format: uuid */
+                                id: string;
+                                version: string;
+                                contentHash: string;
+                                lexiconRevision: string;
+                            };
+                            unit: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                position: number;
+                                canDoIds: string[];
+                            };
+                            lesson: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                filePath: string;
+                                position: number;
+                                markdownSource: string;
+                                compiledDoc: {
+                                    [key: string]: unknown;
+                                };
+                                blockIds: {
+                                    blockId: string;
+                                    explicit: boolean;
+                                    /** @enum {string} */
+                                    kind: "heading" | "paragraph" | "blockquote" | "bullet-list" | "ordered-list" | "list-item" | "code-block" | "table" | "audio" | "exercise" | "directive";
+                                    line: number;
+                                    text: string;
+                                }[];
+                                theoryRefs: string[];
+                            };
+                            linkedTheoryNodes: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                filePath: string;
+                            }[];
+                            exercises: {
+                                /** Format: uuid */
+                                id: string;
+                                exerciseKey: string;
+                                /** Format: uuid */
+                                lessonId: string;
+                                position: number;
+                                senseRef: string | null;
+                                canDoKey: string | null;
+                                theory: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    slug: string;
+                                    title: string;
+                                    filePath: string;
+                                } | null;
+                                spec: {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "cloze";
+                                    sentence: string;
+                                    /** @default [] */
+                                    acceptedAnswers: string[];
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "multiple_choice";
+                                    options: string[];
+                                    correctIndex: number;
+                                    explanation?: string;
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "word_bank";
+                                    tokens: string[];
+                                    answer: string[];
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "typed";
+                                    expectedAnswer: string;
+                                    /** @default [] */
+                                    acceptedAnswers: string[];
+                                    /**
+                                     * @default approximate
+                                     * @enum {string}
+                                     */
+                                    accentMode: "approximate" | "strict";
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not Modified (ETag matched) */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Course or lesson not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{slugOrId}/theory/{theorySlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a compiled theory node and back-referenced exercises that drill it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slugOrId: string;
+                    theorySlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Compiled theory node detail */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            course: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                sourceLanguage: string;
+                                targetLanguage: string;
+                            };
+                            revision: {
+                                /** Format: uuid */
+                                id: string;
+                                version: string;
+                                contentHash: string;
+                                lexiconRevision: string;
+                            };
+                            theory: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                filePath: string;
+                                markdownSource: string;
+                                compiledDoc: {
+                                    [key: string]: unknown;
+                                };
+                                blockIds: {
+                                    blockId: string;
+                                    explicit: boolean;
+                                    /** @enum {string} */
+                                    kind: "heading" | "paragraph" | "blockquote" | "bullet-list" | "ordered-list" | "list-item" | "code-block" | "table" | "audio" | "exercise" | "directive";
+                                    line: number;
+                                    text: string;
+                                }[];
+                            };
+                            exercises: {
+                                /** Format: uuid */
+                                id: string;
+                                exerciseKey: string;
+                                /** Format: uuid */
+                                lessonId: string;
+                                lessonSlug: string;
+                                lessonTitle: string;
+                                unitSlug: string;
+                                unitTitle: string;
+                                position: number;
+                                senseRef: string | null;
+                                canDoKey: string | null;
+                                spec: {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "cloze";
+                                    sentence: string;
+                                    /** @default [] */
+                                    acceptedAnswers: string[];
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "multiple_choice";
+                                    options: string[];
+                                    correctIndex: number;
+                                    explanation?: string;
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "word_bank";
+                                    tokens: string[];
+                                    answer: string[];
+                                } | {
+                                    id: string;
+                                    prompt: string;
+                                    theoryRef?: string;
+                                    canDoId?: string;
+                                    senseRef?: string;
+                                    /** @enum {string} */
+                                    skill?: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                    /** @default [] */
+                                    hints: string[];
+                                    /** @enum {string} */
+                                    type: "typed";
+                                    expectedAnswer: string;
+                                    /** @default [] */
+                                    acceptedAnswers: string[];
+                                    /**
+                                     * @default approximate
+                                     * @enum {string}
+                                     */
+                                    accentMode: "approximate" | "strict";
+                                };
+                            }[];
+                            referencedByLessons: {
+                                /** Format: uuid */
+                                id: string;
+                                slug: string;
+                                title: string;
+                                unitSlug: string;
+                                unitTitle: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not Modified (ETag matched) */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Course or theory node not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{slugOrId}/lessons/{lessonSlug}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record lesson exercise attempts, walkthrough completion, and optional SRS enrollment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slugOrId: string;
+                    lessonSlug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @default [] */
+                        attemptedExerciseIds?: string[];
+                        walkthroughCompleted?: boolean;
+                        /** @default false */
+                        enrollSrs?: boolean;
+                        desiredRetention?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated lesson progress and competence status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            courseId: string;
+                            /** Format: uuid */
+                            revisionId: string;
+                            /** Format: uuid */
+                            lessonId: string;
+                            lessonSlug: string;
+                            attemptedExerciseIds: string[];
+                            /** Format: date-time */
+                            walkthroughCompletedAt: string | null;
+                            enrolledCardCount: number;
+                            enrolledCards: {
+                                /** Format: uuid */
+                                id: string;
+                                userId: string;
+                                /** Format: uuid */
+                                deckId: string | null;
+                                /** @enum {string} */
+                                targetItemType: "sense" | "chunk" | "grammar_point" | "minimal_pair" | "deck_card";
+                                /** Format: uuid */
+                                targetItemId: string;
+                                targetRevision: string | null;
+                                /** Format: uuid */
+                                senseId: string | null;
+                                /** Format: uuid */
+                                lexemeId: string | null;
+                                siblingGroupKey: string | null;
+                                /** @enum {string} */
+                                skillTemplate: "receptive_recall" | "productive_typed" | "listening_dictation" | "cloze" | "speaking" | "grammar_contrast";
+                                /** @enum {string} */
+                                direction: "l2_to_l1" | "l1_to_l2" | "listening" | "cloze" | "speaking" | "contrast";
+                                /** @enum {string} */
+                                state: "new" | "learning" | "review" | "relearning";
+                                stability: number;
+                                difficulty: number;
+                                reps: number;
+                                lapses: number;
+                                scheduledDays: number;
+                                learningStep: number;
+                                /** Format: date-time */
+                                dueAt: string;
+                                /** Format: date-time */
+                                lastReviewAt: string | null;
+                                /** Format: date-time */
+                                buriedUntil: string | null;
+                                suspended: boolean;
+                                /** @enum {string} */
+                                schedulerId: "fsrs-6";
+                                paramsHash: string;
+                                desiredRetention: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            /** @enum {string} */
+                            status: "not_started" | "in_progress" | "covered" | "demonstrated";
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Course or lesson not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed (e.g. unknown exercise IDs) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses/{slugOrId}/competence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evaluate deterministic CEFR lesson and can-do competence for the authenticated learner */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slugOrId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Course lesson and can-do competence report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            courseId: string;
+                            courseSlug: string;
+                            /** Format: uuid */
+                            revisionId: string;
+                            version: string;
+                            summary: {
+                                lessonCounts: {
+                                    not_started: number;
+                                    in_progress: number;
+                                    covered: number;
+                                    demonstrated: number;
+                                };
+                                canDoCounts: {
+                                    not_started: number;
+                                    in_progress: number;
+                                    covered: number;
+                                    demonstrated: number;
+                                };
+                            };
+                            lessons: {
+                                /** Format: uuid */
+                                lessonId: string;
+                                lessonSlug: string;
+                                lessonTitle: string;
+                                unitSlug: string;
+                                /** @enum {string} */
+                                status: "not_started" | "in_progress" | "covered" | "demonstrated";
+                                walkthroughCompleted: boolean;
+                                /** Format: date-time */
+                                walkthroughCompletedAt: string | null;
+                                attemptedExerciseIds: string[];
+                                attemptedExerciseCount: number;
+                                totalExerciseCount: number;
+                                demonstratedSrsCount: number;
+                                totalSrsCount: number;
+                            }[];
+                            canDos: {
+                                /** Format: uuid */
+                                id: string;
+                                canDoKey: string;
+                                /** @enum {string} */
+                                cefr: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+                                statement: string;
+                                /** @enum {string} */
+                                status: "not_started" | "in_progress" | "covered" | "demonstrated";
+                                lessonSlugs: string[];
+                                attemptedExerciseCount: number;
+                                totalExerciseCount: number;
+                                demonstratedSrsCount: number;
+                                totalSrsCount: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                /** @description Course not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            type: string;
+                            title: string;
+                            status: number;
+                            detail: string;
+                            code: string;
+                            requestId: string;
+                            details?: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
