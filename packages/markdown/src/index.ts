@@ -126,6 +126,37 @@ function walkNode(node: unknown, buckets: DirectiveBuckets): void {
   }
 }
 
+export {
+  BLOCK_ID_REGEX,
+  type BlockIdExtractionResult,
+  type BlockKind,
+  type ExtractedBlock,
+  extractBlockIds,
+  findBlockIdOwnerParagraph,
+  isAutoBlockId,
+  isValidBlockId,
+  stripTrailingBlockId,
+  type TrailingBlockIdResult,
+} from './block-ids';
+export {
+  type CourseExerciseParseResult,
+  type CourseManifestParseResult,
+  type DiagnosticSeverity,
+  type MarkdownDiagnostic,
+  type ParseExerciseOptions,
+  parseCourseExercisePayload,
+  parseCourseExerciseYaml,
+  parseCourseManifest,
+} from './manifest';
+export {
+  markdownToProseMirrorDoc,
+  type ProseMirrorAttrValue,
+  type ProseMirrorDocResult,
+  type ProseMirrorMarkJson,
+  type ProseMirrorNodeJson,
+  proseMirrorDocToMarkdown,
+} from './prosemirror';
+
 /** Parse Qrim-flavored Markdown (GFM + directives) and extract structured directive references. */
 export function parseQrimMarkdown(source: string): ParsedDocument {
   const ast = parser.parse(source);

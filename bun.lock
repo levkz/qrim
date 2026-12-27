@@ -75,10 +75,16 @@
     "packages/markdown": {
       "name": "@qrim/markdown",
       "dependencies": {
+        "@qrim/shared": "workspace:*",
         "remark-directive": "^3.0.1",
         "remark-gfm": "^4.0.1",
         "remark-parse": "^11.0.0",
+        "remark-stringify": "^11.0.0",
         "unified": "^11.0.5",
+        "yaml": "^2.9.1",
+      },
+      "devDependencies": {
+        "@types/mdast": "^4.0.4",
       },
     },
     "packages/shared": {
