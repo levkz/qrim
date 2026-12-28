@@ -127,6 +127,12 @@ function walkNode(node: unknown, buckets: DirectiveBuckets): void {
 }
 
 export {
+  type AnnotationAnchorInput,
+  type AnnotationTextQuoteSelector,
+  type ResolvedAnnotationAnchor,
+  resolveAnnotationAnchor,
+} from './anchor-selector';
+export {
   BLOCK_ID_REGEX,
   type BlockIdExtractionResult,
   type BlockKind,

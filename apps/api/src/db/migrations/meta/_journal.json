@@ -50,6 +50,13 @@
       "when": 1798412993624,
       "tag": "0006_uneven_leper_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798461281267,
+      "tag": "0007_living_kinsey_walden",
+      "breakpoints": true
     }
   ]
 }

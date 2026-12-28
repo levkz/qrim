@@ -54,6 +54,8 @@ function makeFakeUsersService(timezone = 'Europe/Paris', dayCutoffOffsetMins = 2
         loadouts: [],
         srsCards: [],
         reviewLogs: [],
+        annotations: [],
+        userCourseChapters: [],
       };
     },
   };
