@@ -1,3 +1,4 @@
+export { annotations, userCourseChapters } from '../modules/annotations/schema';
 export {
   courseCanDos,
   courseExercises,

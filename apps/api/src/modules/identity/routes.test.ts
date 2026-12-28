@@ -161,6 +161,8 @@ function makeTestApp() {
         loadouts: [],
         srsCards: [],
         reviewLogs: [],
+        annotations: [],
+        userCourseChapters: [],
       };
     },
   };

@@ -160,3 +160,19 @@ cards:
 | `GET` | `/v1/courses/{slugOrId}/theory/{theorySlug}` | Public | `ETag` + `304`, `max-age=60` | Compiled theory node doc, back-referenced `exercises[]` for `"Practice this"` launching, and `referencedByLessons[]` |
 | `POST` | `/v1/courses/{slugOrId}/lessons/{lessonSlug}/progress` | Required | — | Record attempted inline exercise IDs, `walkthroughCompleted`, and optional `enrollSrs: true` via `SrsService.enrollTarget` |
 | `GET` | `/v1/courses/{slugOrId}/competence` | Required | — | Deterministic CEFR lesson & can-do competence (`not_started` / `in_progress` / `covered` / `demonstrated`): `covered` requires walkthrough + 100% inline exercises attempted; `demonstrated` requires `covered` + `>= 80%` linked SRS items at `state === "review"` with `stability >= 3` days or a scheduled review log with `rating >= 3` and `scheduledIntervalDays >= 1` |
+
+### Annotations & Personal Notebook Chapters (`annotations` module)
+
+> Personal annotations sit **beside** canonical course blocks (`ADR-0014`, `#block-id` primary + W3C `TextQuoteSelector` fallback). Inline 3-way theory overlays remain parked in `IDEA-002`.
+
+| Method | Path | Auth | Scope | Description |
+|---|---|---|---|---|
+| `GET` | `/v1/annotations` | Required | — | List caller's annotations (`targetType`, `targetId`, `kind`, `cursor`, `limit`) |
+| `POST` | `/v1/annotations` | Required | — | Create a `bookmark`, `highlight`, or side-by-side `note` with `{#block-id}` / `TextQuoteSelector` and auto-extracted `[[type:id]]` outbound links |
+| `PATCH` | `/v1/annotations/{id}` | Required | — | Update caller-owned annotation anchor, `noteMarkdown`, or `outboundLinks` (`403` on cross-user access) |
+| `DELETE` | `/v1/annotations/{id}` | Required | — | Soft-delete caller-owned annotation (`204`) |
+| `GET` | `/v1/annotations/backlinks` | Required | — | List caller's annotations whose `outboundLinks` reference `targetType` + `targetId` |
+| `GET` | `/v1/courses/{courseId}/chapters` | Required | — | List caller's personal notebook chapters pinned beside course units |
+| `POST` | `/v1/courses/{courseId}/chapters` | Required | — | Create a personal notebook chapter (compiles Markdown to ProseMirror JSONB; `409` on duplicate slug) |
+| `PATCH` | `/v1/courses/{courseId}/chapters/{chapterId}` | Required | — | Update caller-owned personal notebook chapter (`markdownSource` recompiles `compiledDoc`) |
+| `DELETE` | `/v1/courses/{courseId}/chapters/{chapterId}` | Required | — | Soft-delete caller-owned personal notebook chapter (`204`) |

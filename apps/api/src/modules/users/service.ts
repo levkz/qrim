@@ -2,6 +2,7 @@ import type { AccountExportBundle, UpdateUserProfile, UserProfile } from '@qrim/
 import type { Database } from '../../db/client';
 import { type OutboxEventInput, writeOutboxEvent } from '../../db/outbox';
 import { NotFoundError } from '../../lib/errors';
+import type { AnnotationsService } from '../annotations';
 import type { DecksService } from '../decks';
 import type { LoadoutsService } from '../loadouts';
 import type { SrsService } from '../srs';
@@ -24,6 +25,7 @@ export interface CreateUsersServiceDeps {
   decksService?: DecksService | (() => DecksService);
   srsService?: SrsService | (() => SrsService);
   loadoutsService?: LoadoutsService | (() => LoadoutsService);
+  annotationsService?: AnnotationsService | (() => AnnotationsService);
   writeOutbox?: (tx: DbExecutor, event: OutboxEventInput) => Promise<string>;
 }
 
@@ -91,16 +93,23 @@ export function createUsersService(deps: CreateUsersServiceDeps): UsersService {
       const getSrs = typeof deps.srsService === 'function' ? deps.srsService() : deps.srsService;
       const getLoadouts =
         typeof deps.loadoutsService === 'function' ? deps.loadoutsService() : deps.loadoutsService;
+      const getAnnotations =
+        typeof deps.annotationsService === 'function'
+          ? deps.annotationsService()
+          : deps.annotationsService;
 
       const profile = await this.getOrCreateProfile(user.id, user.name);
 
-      const [decks, smartTags, loadouts, srsCards, reviewLogs] = await Promise.all([
-        getDecks ? getDecks.getUserDecksForExport(user.id) : Promise.resolve([]),
-        getDecks ? getDecks.listSmartTags(user.id) : Promise.resolve([]),
-        getLoadouts ? getLoadouts.getUserLoadoutsForExport(user.id) : Promise.resolve([]),
-        getSrs ? getSrs.getAllUserCards(user.id) : Promise.resolve([]),
-        getSrs ? getSrs.exportReviewLogs(user.id) : Promise.resolve([]),
-      ]);
+      const [decks, smartTags, loadouts, srsCards, reviewLogs, annotations, userCourseChapters] =
+        await Promise.all([
+          getDecks ? getDecks.getUserDecksForExport(user.id) : Promise.resolve([]),
+          getDecks ? getDecks.listSmartTags(user.id) : Promise.resolve([]),
+          getLoadouts ? getLoadouts.getUserLoadoutsForExport(user.id) : Promise.resolve([]),
+          getSrs ? getSrs.getAllUserCards(user.id) : Promise.resolve([]),
+          getSrs ? getSrs.exportReviewLogs(user.id) : Promise.resolve([]),
+          getAnnotations ? getAnnotations.exportUserAnnotations(user.id) : Promise.resolve([]),
+          getAnnotations ? getAnnotations.exportUserCourseChapters(user.id) : Promise.resolve([]),
+        ]);
 
       return {
         version: '1.0',
@@ -116,6 +125,8 @@ export function createUsersService(deps: CreateUsersServiceDeps): UsersService {
         loadouts,
         srsCards,
         reviewLogs,
+        annotations,
+        userCourseChapters,
       };
     },
   };

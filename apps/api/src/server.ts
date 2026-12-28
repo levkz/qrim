@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { createDb } from './db/client';
 import { createLogger } from './lib/logger';
+import { createAnnotationsRepository, createAnnotationsService } from './modules/annotations';
 import { createCoursesRepository, createCoursesService } from './modules/courses';
 import { createDecksRepository, createDecksService } from './modules/decks';
 import {
@@ -45,6 +46,7 @@ const usersService = createUsersService({
   decksService: () => decksService,
   srsService: () => srsService,
   loadoutsService: () => loadoutsService,
+  annotationsService: () => annotationsService,
 });
 const inputService = createInputService();
 const lexiconService = createLexiconService({ db, repo: createLexiconRepository() });
@@ -71,6 +73,10 @@ const coursesService = createCoursesService({
   repo: createCoursesRepository(),
   srsService,
 });
+const annotationsService = createAnnotationsService({
+  db,
+  repo: createAnnotationsRepository(),
+});
 
 const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
@@ -86,6 +92,7 @@ const app = createApp({
   srsService,
   loadoutsService,
   coursesService,
+  annotationsService,
 });
 
 const server = Bun.serve({

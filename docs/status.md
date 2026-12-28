@@ -66,7 +66,12 @@
   - Added Drizzle schema & migration `0006_uneven_leper_queen.sql` for `courses`, `course_revisions`, `course_can_dos`, `course_units`, `course_lessons`, `theory_nodes`, `course_exercises`, and `user_lesson_progress` (UUIDv7 PKs, ProseMirror JSONB ASTs, `blockIds` JSONB, relational `theory <-> exercise` links).
   - Implemented `apps/api/src/modules/courses` (`schema.ts`, `repository.ts`, `service.ts`, `routes.ts`, `index.ts`) consuming only the `SrsService` public interface: transactional `POST /v1/courses/bundles` compiler validating `:theory[...]{ref}`, exercise, and unit file references (`422` diagnostics) + emitting `course.compiled` outbox events; `ETag`/`304` cached read endpoints (`/v1/courses`, `/{slugOrId}`, `/lessons/{lessonSlug}`, `/theory/{theorySlug}`); `POST .../progress` with optional SRS enrollment; and deterministic `GET .../competence` (`not_started` -> `in_progress` -> `covered` -> `demonstrated`).
   - Added unit and HTTP route tests (`service.test.ts`, `routes.test.ts`) and updated OpenAPI 3.1 / `@qrim/client` SDK.
-- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0006`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
+- **Phase 2, Slice 3 (Backend `annotations` Module & Resilient Block Anchors — `#10`):**
+  - Added `resolveAnnotationAnchor(markdown, { blockId?, selector? })` in `@qrim/markdown` (`packages/markdown/src/anchor-selector.ts`) with `{#block-id}` primary match, W3C `TextQuoteSelector` (`exact` + `prefix`/`suffix`) fallback, and `orphaned: true` preservation for the *"Archived Notes"* footer (`Spec 03`).
+  - Added `@qrim/shared` DTOs (`packages/shared/src/annotations.ts`) and extended `AccountExportBundleSchema` with `annotations` and `userCourseChapters`.
+  - Added Drizzle schema & migration `0007_living_kinsey_walden.sql` for `annotations` and `user_course_chapters` (zero `theory_overlays` or 3-way merge tables per `ADR-0014` / `IDEA-002`).
+  - Implemented `apps/api/src/modules/annotations` (`schema.ts`, `repository.ts`, `service.ts`, `routes.ts`, `index.ts`): CRUD for bookmarks/highlights/side-by-side notes, `[[type:id]]` wikilink extraction & `GET /v1/annotations/backlinks`, `/v1/courses/{courseId}/chapters` personal notebook chapters compiled to ProseMirror JSONB, strict per-user ownership (`403`/`404`), `outbox_events`, and integration into `GET /v1/me/export`.
+- **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
 
@@ -77,8 +82,7 @@
 1. **Phase 1 Complete (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - Core study workspace screens (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `/app/decks`, `/app/decks/[id]`, `/app/stats`) and data portability (CRDS/CSV import/export, review logs, full account backup) landed.
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
-   - `#10`: `annotations` backend module (`{#block-id}` + W3C `TextQuoteSelector` bookmarks, highlights, **side-by-side personal notes** per `ADR-0014`, backlinks, and personal notebook chapters — inline 3-way overlays parked in `IDEA-002`). (`#8` `@qrim/markdown` and `#9` `courses` backend module landed.)
-   - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes.
+   - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes. (`#8` `@qrim/markdown`, `#9` `courses`, and `#10` `annotations` backend modules landed.)
 3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 
 ---

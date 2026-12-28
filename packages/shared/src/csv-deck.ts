@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AnnotationSchema, UserCourseChapterSchema } from './annotations';
 import { expandVariants } from './crds-importer';
 import { CsvParseError, parseCsv, serializeCsv } from './csv';
 import {
@@ -56,6 +57,8 @@ export const AccountExportBundleSchema = z.object({
   loadouts: z.array(LoadoutSchema),
   srsCards: z.array(SrsCardSchema),
   reviewLogs: z.array(ReviewLogEntrySchema),
+  annotations: z.array(AnnotationSchema).default([]),
+  userCourseChapters: z.array(UserCourseChapterSchema).default([]),
 });
 export type AccountExportBundle = z.infer<typeof AccountExportBundleSchema>;
 
