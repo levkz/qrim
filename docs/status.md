@@ -71,6 +71,11 @@
   - Added `@qrim/shared` DTOs (`packages/shared/src/annotations.ts`) and extended `AccountExportBundleSchema` with `annotations` and `userCourseChapters`.
   - Added Drizzle schema & migration `0007_living_kinsey_walden.sql` for `annotations` and `user_course_chapters` (zero `theory_overlays` or 3-way merge tables per `ADR-0014` / `IDEA-002`).
   - Implemented `apps/api/src/modules/annotations` (`schema.ts`, `repository.ts`, `service.ts`, `routes.ts`, `index.ts`): CRUD for bookmarks/highlights/side-by-side notes, `[[type:id]]` wikilink extraction & `GET /v1/annotations/backlinks`, `/v1/courses/{courseId}/chapters` personal notebook chapters compiled to ProseMirror JSONB, strict per-user ownership (`403`/`404`), `outbox_events`, and integration into `GET /v1/me/export`.
+- **Phase 2, Slice 4 (Web TipTap MIT Note Editor & Block-Anchored Course Renderer — `#11`):**
+  - Added MIT-only TipTap v3 dependencies (`@tiptap/core`, `@tiptap/pm`, `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link`, `@tiptap/extension-placeholder`, `@tiptap/extension-image`, `@tiptap/extension-table` — zero `@tiptap-pro/*`) and linked `@qrim/markdown` in `@qrim/web`.
+  - Added `apps/web/app/editor/` (`extensions.ts`, `types.ts`, `index.ts`, `blocks/{WordRefChip,TheoryRefPill,AudioBlockPlayer,ExerciseBlockSlot,QrimInlineNodes}.vue`) matching `@qrim/markdown`'s pure ProseMirror JSON schema (`blockId`, `wordRef`, `theoryRef`, `inlineDirective`, `audioBlock`, `leafDirective`, `exerciseBlock`, `containerDirective`, `table`, `image`, `link`, marks) with URL scheme sanitization.
+  - Built SSR-safe read-only `QrimDocumentRenderer.vue` (`max-w-2xl`, `font-reading`, `leading-relaxed`, DOM `id` anchors + deep-scroll highlight, `min-h-11` gutter bookmark/note actions, `after-block` slot for `SideNoteCard`, prompt-first inline exercises hiding raw YAML/directives, safe `::audio` players hiding asset paths) and compact `QrimNoteEditor.vue` (TipTap MIT toolbar with `min-h-11` buttons for Bold/Italic/Code/BulletList/Link/Word reference, inline link/word bars, `Cmd/Ctrl+Enter` save, `Escape` cancel, and lossless Markdown round-tripping).
+  - Added Vitest suite (`apps/web/app/editor/editor.test.ts`) verifying MIT dependency hygiene, URL sanitization, TipTap schema round-tripping, `{#block-id}` anchoring, zero raw directive/YAML leakage, `:word`/`:theory`/gutter emissions, all 4 exercise types, and `QrimNoteEditor` Markdown round-tripping.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
@@ -82,7 +87,7 @@
 1. **Phase 1 Complete (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - Core study workspace screens (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `/app/decks`, `/app/decks/[id]`, `/app/stats`) and data portability (CRDS/CSV import/export, review logs, full account backup) landed.
 2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
-   - `#11`–`#12`: Web TipTap MIT note editor + clean block-anchored course renderer (`Spec 03` & `Spec 04`), non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), and `SideNoteCard` personal notes. (`#8` `@qrim/markdown`, `#9` `courses`, and `#10` `annotations` backend modules landed.)
+   - `#12`: Non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), `SideNoteCard` personal notes, and full `/app/courses/[slug]` reader wiring. (`#8` `@qrim/markdown`, `#9` `courses`, `#10` `annotations` backend modules, and `#11` TipTap MIT note editor + `QrimDocumentRenderer` landed.)
 3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 
 ---

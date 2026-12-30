@@ -117,7 +117,7 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
   - [ ] Bidirectional **Theory ↔ Exercise** linking (`Why?` drawer/split-pane inside quizzes via `Ctrl+/`; `Practice this` launcher from theory pages).
   - [ ] Cloze exercises, scaffolding ladder (MC → word bank → typed), prompt-first corrective feedback, and on-screen accent/script bar.
 - **Personal Workspace (Conflict-Free Side-by-Side Model per `ADR-0014`):**
-  - [ ] [difficult] **TipTap (MIT core)** personal note editor (`QrimEditor`) & clean block-anchored course renderer (`QrimDocumentRenderer`, hiding raw Markdown/YAML from learners) round-tripping through `@qrim/markdown`.
+  - [x] [difficult] **TipTap (MIT core)** personal note editor (`QrimEditor`) & clean block-anchored course renderer (`QrimDocumentRenderer`, hiding raw Markdown/YAML from learners) round-tripping through `@qrim/markdown`.
   - [ ] [difficult] Anchored bookmarks, highlights, **side-by-side personal notes (`SideNoteCard` sitting beside canonical `{#block-id}` blocks + `TextQuoteSelector` fallback)**, bidirectional backlinks, and standalone personal notebook chapters. *(Inline canonical theory overlays & 3-way merge parked in [`IDEA-002`](./ideas/IDEA-002-inline-theory-overlays-3way-merge.md).)*
 - **Content Milestone:**
   - [ ] [human] Publish the pilot French A1 course authored as Markdown + YAML under the hood and rendered cleanly in `/app/courses/[slug]`.
