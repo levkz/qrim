@@ -92,6 +92,19 @@ const mockFlushNow = vi
   .mockResolvedValue({ status: 'idle', flushedCount: 0, pendingCount: 0 });
 const mockReload = vi.fn().mockResolvedValue(undefined);
 
+vi.mock('~/composables/use-annotations', () => ({
+  useAnnotations: () => ({
+    annotations: computed(() => []),
+    isLoading: computed(() => false),
+    error: computed(() => null),
+    isMutating: computed(() => false),
+    createAnnotation: vi.fn(),
+    updateAnnotation: vi.fn(),
+    deleteAnnotation: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
 vi.mock('~/composables/use-review-session', () => ({
   useReviewSession: () => ({
     state: computed<ReviewSessionState>(() => {

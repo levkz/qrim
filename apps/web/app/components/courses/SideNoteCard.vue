@@ -1,20 +1,32 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import ShortcutKbd from '../ui/ShortcutKbd.vue';
+import { markdownToProseMirrorDoc } from '@qrim/markdown';
+import { computed, ref, watch } from 'vue';
+import QrimDocumentRenderer from '~/editor/QrimDocumentRenderer.vue';
+import QrimNoteEditor from '~/editor/QrimNoteEditor.vue';
+import type { WordRefPayload } from '~/editor/types';
 
-const props = defineProps<{
-  noteId?: string;
-  anchorId: string;
-  content: string;
-  archived?: boolean;
-  editing?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    noteId?: string;
+    anchorId: string;
+    content: string;
+    archived?: boolean;
+    editing?: boolean;
+    languageCode?: string;
+  }>(),
+  {
+    archived: false,
+    editing: false,
+    languageCode: 'fr',
+  },
+);
 
 const emit = defineEmits<{
   save: [payload: { anchorId: string; content: string; noteId?: string }];
   delete: [noteId: string];
   editStart: [];
   editCancel: [];
+  selectWord: [payload: WordRefPayload];
 }>();
 
 const draft = ref(props.content);
@@ -26,8 +38,10 @@ watch(
   },
 );
 
-function handleSave(): void {
-  const trimmed = draft.value.trim();
+const renderedDoc = computed(() => markdownToProseMirrorDoc(props.content || '').doc);
+
+function handleSave(markdown: string): void {
+  const trimmed = markdown.trim();
   if (trimmed.length === 0) {
     return;
   }
@@ -35,16 +49,6 @@ function handleSave(): void {
     emit('save', { anchorId: props.anchorId, content: trimmed, noteId: props.noteId });
   } else {
     emit('save', { anchorId: props.anchorId, content: trimmed });
-  }
-}
-
-function handleKeydown(event: KeyboardEvent): void {
-  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-    event.preventDefault();
-    handleSave();
-  } else if (event.key === 'Escape') {
-    event.preventDefault();
-    emit('editCancel');
   }
 }
 </script>
@@ -55,7 +59,7 @@ function handleKeydown(event: KeyboardEvent): void {
     aria-label="Personal note"
   >
     <div class="mb-1.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
           My Note
         </span>
@@ -87,35 +91,23 @@ function handleKeydown(event: KeyboardEvent): void {
       </div>
     </div>
 
-    <div v-if="editing" class="flex flex-col gap-2.5">
-      <textarea
-        v-model="draft"
-        rows="3"
-        placeholder="Write your mnemonic or personal note..."
-        class="w-full rounded-lg border border-zinc-300 bg-surface-card p-2.5 text-base leading-relaxed text-zinc-900 focus:border-accent-primary focus:outline-none dark:border-zinc-700 dark:text-zinc-100"
-        @keydown="handleKeydown"
-      />
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button
-          type="button"
-          class="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 bg-surface-card px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          @click="emit('editCancel')"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent-primary px-3.5 text-xs font-semibold text-white hover:opacity-90 dark:text-zinc-950"
-          @click="handleSave"
-        >
-          <span>Save Note</span>
-          <ShortcutKbd :keys="['Ctrl', 'Enter']" />
-        </button>
-      </div>
-    </div>
+    <QrimNoteEditor
+      v-if="editing"
+      v-model="draft"
+      :autofocus="true"
+      placeholder="Write your mnemonic or personal note..."
+      save-label="Save Note"
+      @save="handleSave"
+      @cancel="emit('editCancel')"
+    />
 
-    <p v-else class="text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
-      {{ content }}
-    </p>
+    <QrimDocumentRenderer
+      v-else
+      :doc="renderedDoc"
+      :compact="true"
+      :show-gutter-actions="false"
+      :language-code="languageCode"
+      @select-word="emit('selectWord', $event)"
+    />
   </aside>
 </template>
