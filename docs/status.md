@@ -76,6 +76,11 @@
   - Added `apps/web/app/editor/` (`extensions.ts`, `types.ts`, `index.ts`, `blocks/{WordRefChip,TheoryRefPill,AudioBlockPlayer,ExerciseBlockSlot,QrimInlineNodes}.vue`) matching `@qrim/markdown`'s pure ProseMirror JSON schema (`blockId`, `wordRef`, `theoryRef`, `inlineDirective`, `audioBlock`, `leafDirective`, `exerciseBlock`, `containerDirective`, `table`, `image`, `link`, marks) with URL scheme sanitization.
   - Built SSR-safe read-only `QrimDocumentRenderer.vue` (`max-w-2xl`, `font-reading`, `leading-relaxed`, DOM `id` anchors + deep-scroll highlight, `min-h-11` gutter bookmark/note actions, `after-block` slot for `SideNoteCard`, prompt-first inline exercises hiding raw YAML/directives, safe `::audio` players hiding asset paths) and compact `QrimNoteEditor.vue` (TipTap MIT toolbar with `min-h-11` buttons for Bold/Italic/Code/BulletList/Link/Word reference, inline link/word bars, `Cmd/Ctrl+Enter` save, `Escape` cancel, and lossless Markdown round-tripping).
   - Added Vitest suite (`apps/web/app/editor/editor.test.ts`) verifying MIT dependency hygiene, URL sanitization, TipTap schema round-tripping, `{#block-id}` anchoring, zero raw directive/YAML leakage, `:word`/`:theory`/gutter emissions, all 4 exercise types, and `QrimNoteEditor` Markdown round-tripping.
+- **Phase 2, Slice 5 (Web Course Reader, CEFR Tree, Non-Modal `TheorySplitPane` & `SideNoteCard` UI — `#12`):**
+  - Extended `queryKeys` (`courses`, `annotations`) and added `courses.queries.ts`, `annotations.queries.ts`, `useCourses`/`useCourseTree`/`useCourseLesson`/`useTheoryNode`, and optimistic `useAnnotations`/`useAnnotationBacklinks`/`useCourseChapters` composables.
+  - Upgraded `SideNoteCard.vue` (backed by `QrimNoteEditor` + `QrimDocumentRenderer` with `Archived Notes from Earlier Edition` fallback) and `TheorySplitPane.vue` (non-modal `42%` right split column on `lg:`+ / `UDrawer` bottom sheet on `< 1024px`, compiled ProseMirror deep-anchoring, and `card_without_course_theory` ad-hoc card notes), plus `CourseTree.vue` and `InlineExerciseRunner.vue`.
+  - Built public SSR routes (`/courses`, `/courses/[slug]`), workspace routes (`/app/courses`, `/app/courses/[slug]`, `/app/courses/[slug]/lessons/[lessonSlug]`, `/app/courses/[slug]/theory/[theorySlug]`, `/app/courses/[slug]/chapters/[chapterId]`), and wired `TheorySplitPane` (`Why?` / `Ctrl+/`) into `/app/study/[loadoutId]` without resetting active quiz state.
+  - Added Vitest coverage in `apps/web/app/components/courses/courses.test.ts`.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
@@ -86,8 +91,8 @@
 
 1. **Phase 1 Complete (Touch-First + Keyboard-Enhanced Core Study Loop):**
    - Core study workspace screens (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `/app/decks`, `/app/decks/[id]`, `/app/stats`) and data portability (CRDS/CSV import/export, review logs, full account backup) landed.
-2. **Phase 2 Completion (Bidirectional Theory, Side-by-Side Notes & Pilot Course):**
-   - `#12`: Non-modal `TheorySplitPane` (right pane on desktop, bottom sheet on mobile), `SideNoteCard` personal notes, and full `/app/courses/[slug]` reader wiring. (`#8` `@qrim/markdown`, `#9` `courses`, `#10` `annotations` backend modules, and `#11` TipTap MIT note editor + `QrimDocumentRenderer` landed.)
+2. **Phase 2 Completion (Pilot Course):**
+   - `#8`–`#12` (course engine, `annotations` backend, TipTap MIT editor/renderer, course reader, CEFR tree, `TheorySplitPane`, and `SideNoteCard`) landed; remaining `[human]` milestone is publishing the pilot French A1 course.
 3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 
 ---

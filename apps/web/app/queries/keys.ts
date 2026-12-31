@@ -23,6 +23,20 @@ export type LexiconSearchFilters = {
 
 export type ReviewStatsRange = '7d' | '30d' | 'all';
 
+export type CourseListFilters = {
+  targetLanguage?: string;
+  cursor?: string;
+  limit?: number;
+};
+
+export type AnnotationListFilters = {
+  targetType?: 'lesson' | 'theory' | 'sense' | 'card';
+  targetId?: string;
+  kind?: 'bookmark' | 'highlight' | 'note';
+  cursor?: string;
+  limit?: number;
+};
+
 /**
  * Centralized TanStack Query key factory.
  * Every query and invalidation must reference this factory to avoid key mismatches.
@@ -67,6 +81,26 @@ export const queryKeys = {
   notes: {
     all: ['notes'] as const,
     byTarget: (targetId: string) => [...queryKeys.notes.all, 'target', targetId] as const,
+  },
+  courses: {
+    all: ['courses'] as const,
+    lists: () => [...queryKeys.courses.all, 'list'] as const,
+    list: (filters: CourseListFilters) => [...queryKeys.courses.lists(), filters] as const,
+    trees: () => [...queryKeys.courses.all, 'tree'] as const,
+    tree: (slugOrId: string) => [...queryKeys.courses.trees(), slugOrId] as const,
+    lesson: (slugOrId: string, lessonSlug: string) =>
+      [...queryKeys.courses.all, 'lesson', slugOrId, lessonSlug] as const,
+    theory: (slugOrId: string, theorySlug: string) =>
+      [...queryKeys.courses.all, 'theory', slugOrId, theorySlug] as const,
+    competence: (slugOrId: string) => [...queryKeys.courses.all, 'competence', slugOrId] as const,
+    chapters: (courseId: string) => [...queryKeys.courses.all, 'chapters', courseId] as const,
+  },
+  annotations: {
+    all: ['annotations'] as const,
+    lists: () => [...queryKeys.annotations.all, 'list'] as const,
+    list: (filters: AnnotationListFilters) => [...queryKeys.annotations.lists(), filters] as const,
+    backlinks: (targetType: 'lesson' | 'theory' | 'sense' | 'card', targetId: string) =>
+      [...queryKeys.annotations.all, 'backlinks', targetType, targetId] as const,
   },
   lexicon: {
     all: ['lexicon'] as const,

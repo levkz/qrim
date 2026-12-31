@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { ReviewRating, TypedAnswerGradeResult } from '@qrim/shared';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import TheorySplitPane, {
+  type CardTheoryFallback,
+  type PersonalNoteItem,
+} from '~/components/courses/TheorySplitPane.vue';
 import FlashcardPrompt from '~/components/practice/FlashcardPrompt.vue';
 import GradeBar, { type GradeRating } from '~/components/practice/GradeBar.vue';
 import StudyCardShell from '~/components/practice/StudyCardShell.vue';
@@ -8,6 +12,7 @@ import TypingQuiz from '~/components/practice/TypingQuiz.vue';
 import { buildGradePreviews } from '~/components/practice/grade-previews';
 import ShortcutKbd from '~/components/ui/ShortcutKbd.vue';
 import type { SyncBadgeState } from '~/components/ui/SyncStatusBadge.vue';
+import { useAnnotations } from '~/composables/use-annotations';
 import { useReviewSession } from '~/composables/use-review-session';
 import { useKeyboardShortcuts } from '~/lib/shortcuts';
 import { useWorkspaceStore } from '~/stores/workspace';
@@ -172,15 +177,97 @@ async function handleGrade(
 }
 
 function exitSession(): void {
+  workspaceStore.theoryDrawerOpen = false;
   void flushNow();
   void router.push('/app');
 }
 
+const editingNoteAnchorId = ref<string | null>(null);
+const activeCardId = computed(() => currentCard.value?.id ?? '');
+
+const {
+  annotations: cardAnnotations,
+  createAnnotation: createCardAnnotation,
+  updateAnnotation: updateCardAnnotation,
+  deleteAnnotation: deleteCardAnnotation,
+} = useAnnotations(
+  () => ({ targetType: 'card' as const, targetId: activeCardId.value }),
+  () => workspaceStore.theoryDrawerOpen && activeCardId.value.length > 0,
+);
+
+const cardNotes = computed<ReadonlyArray<PersonalNoteItem>>(() =>
+  cardAnnotations.value
+    .filter((a) => a.kind === 'note' && a.noteMarkdown !== null)
+    .map((a) => ({
+      id: a.id,
+      anchorId: a.blockId ?? activeCardId.value,
+      content: a.noteMarkdown ?? '',
+    })),
+);
+
+const cardFallback = computed<CardTheoryFallback | null>(() => {
+  const card = currentCard.value;
+  if (!card) {
+    return null;
+  }
+  return {
+    anchorId: card.id,
+    prompt: card.content.front,
+    answer: card.content.back,
+    acceptedAnswers: card.content.acceptedAnswers,
+    languageCode: card.content.languageCode,
+  };
+});
+
+function toggleTheoryPane(): void {
+  if (workspaceStore.theoryDrawerOpen) {
+    workspaceStore.theoryDrawerOpen = false;
+    editingNoteAnchorId.value = null;
+  } else if (currentCard.value) {
+    workspaceStore.openTheory(currentCard.value.id);
+  }
+}
+
+async function handleSaveCardNote(payload: {
+  anchorId: string;
+  content: string;
+  noteId?: string;
+}): Promise<void> {
+  if (!activeCardId.value) {
+    return;
+  }
+  if (payload.noteId) {
+    await updateCardAnnotation(payload.noteId, { noteMarkdown: payload.content });
+  } else {
+    await createCardAnnotation({
+      kind: 'note',
+      targetType: 'card',
+      targetId: activeCardId.value,
+      blockId: payload.anchorId,
+      noteMarkdown: payload.content,
+    });
+  }
+  editingNoteAnchorId.value = null;
+}
+
 useKeyboardShortcuts([
+  {
+    key: '/',
+    ctrlOrMeta: true,
+    allowInInput: true,
+    handler: () => toggleTheoryPane(),
+  },
   {
     key: 'Escape',
     allowInInput: true,
-    handler: () => exitSession(),
+    handler: () => {
+      if (workspaceStore.theoryDrawerOpen) {
+        workspaceStore.theoryDrawerOpen = false;
+        editingNoteAnchorId.value = null;
+      } else {
+        exitSession();
+      }
+    },
   },
   {
     key: 'p',
@@ -278,16 +365,23 @@ useKeyboardShortcuts([
 
 <template>
   <div class="min-h-dvh bg-surface-canvas px-3 py-4 sm:px-6 sm:py-6">
-    <div class="mx-auto max-w-3xl">
-      <StudyCardShell
-        :title="sessionTitle"
-        :remaining-count="remainingCount"
-        :completed-count="completedCount"
-        :has-theory-or-notes="false"
-        :sync-state="syncBadgeState"
-        @exit="exitSession"
-        @flush-sync="flushNow"
-      >
+    <div
+      class="mx-auto transition-[max-width] duration-200"
+      :class="workspaceStore.theoryDrawerOpen ? 'max-w-6xl' : 'max-w-3xl'"
+    >
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div class="min-w-0 flex-1">
+          <StudyCardShell
+            :title="sessionTitle"
+            :remaining-count="remainingCount"
+            :completed-count="completedCount"
+            :has-theory-or-notes="Boolean(currentCard)"
+            :theory-open="workspaceStore.theoryDrawerOpen"
+            :sync-state="syncBadgeState"
+            @exit="exitSession"
+            @toggle-theory="toggleTheoryPane"
+            @flush-sync="flushNow"
+          >
         <!-- Loading State -->
         <div
           v-if="state.status === 'loading'"
@@ -392,6 +486,23 @@ useKeyboardShortcuts([
           </div>
         </template>
       </StudyCardShell>
+        </div>
+
+        <TheorySplitPane
+          :open="workspaceStore.theoryDrawerOpen && Boolean(currentCard)"
+          title="Notes &amp; Reference"
+          :chapter-title="sessionTitle"
+          :card-fallback="cardFallback"
+          :notes="cardNotes"
+          :editing-note-anchor-id="editingNoteAnchorId"
+          :show-open-chapter="false"
+          @close="workspaceStore.theoryDrawerOpen = false"
+          @save-note="handleSaveCardNote"
+          @delete-note="deleteCardAnnotation"
+          @start-edit-note="(anchorId) => { editingNoteAnchorId = anchorId; }"
+          @cancel-edit-note="editingNoteAnchorId = null"
+        />
+      </div>
     </div>
   </div>
 </template>
