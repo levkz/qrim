@@ -9,6 +9,14 @@ export default defineNuxtConfig({
     strict: true,
     typeCheck: false,
   },
+  build: {
+    transpile: ['@qrim/shared', 'zod'],
+  },
+  vite: {
+    ssr: {
+      noExternal: ['@qrim/shared', 'zod'],
+    },
+  },
   runtimeConfig: {
     public: {
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8080',
