@@ -81,6 +81,9 @@
   - Upgraded `SideNoteCard.vue` (backed by `QrimNoteEditor` + `QrimDocumentRenderer` with `Archived Notes from Earlier Edition` fallback) and `TheorySplitPane.vue` (non-modal `42%` right split column on `lg:`+ / `UDrawer` bottom sheet on `< 1024px`, compiled ProseMirror deep-anchoring, and `card_without_course_theory` ad-hoc card notes), plus `CourseTree.vue` and `InlineExerciseRunner.vue`.
   - Built public SSR routes (`/courses`, `/courses/[slug]`), workspace routes (`/app/courses`, `/app/courses/[slug]`, `/app/courses/[slug]/lessons/[lessonSlug]`, `/app/courses/[slug]/theory/[theorySlug]`, `/app/courses/[slug]/chapters/[chapterId]`), and wired `TheorySplitPane` (`Why?` / `Ctrl+/`) into `/app/study/[loadoutId]` without resetting active quiz state.
   - Added Vitest coverage in `apps/web/app/components/courses/courses.test.ts`.
+- **Phase 1 Follow-Up (Editorial `/` Landing Page & Workspace Nav Fix — `#35`):**
+  - Replaced the `/` debug scaffold and `/v1/capabilities` JSON dump in `apps/web/app/pages/index.vue` with a calm, editorial landing page using Nuxt UI v4 (`UButton`, `UCard`), `@theme` tokens, `min-h-11` touch targets linking to `/app`, `/login`, and `/courses`, and zero nested `<main>` landmarks.
+  - Updated `apps/web/app/layouts/default.vue` header `Workspace` link from `/app/settings` to `/app`, with Vitest smoke tests in `pages/index.test.ts` and `layouts/default.test.ts`.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---
