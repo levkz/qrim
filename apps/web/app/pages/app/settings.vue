@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import ApiTokensCard from '~/components/settings/ApiTokensCard.vue';
 import { useProfile } from '~/composables/use-profile';
 import { useSession } from '~/composables/use-session';
 
@@ -136,5 +137,7 @@ async function handleSave(): Promise<void> {
         </div>
       </form>
     </UCard>
+
+    <ApiTokensCard v-if="!sessionPending && isAuthenticated" />
   </div>
 </template>
