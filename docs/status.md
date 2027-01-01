@@ -103,7 +103,9 @@
    - Core study workspace screens (`/app`, `/app/loadouts`, `/app/study/[loadoutId]`, `/app/decks`, `/app/decks/[id]`, `/app/stats`) and data portability (CRDS/CSV import/export, review logs, full account backup) landed.
 2. **Phase 2 Completion (Pilot Course):**
    - `#8`–`#12` (course engine, `annotations` backend, TipTap MIT editor/renderer, course reader, CEFR tree, `TheorySplitPane`, and `SideNoteCard`) landed; remaining `[human]` milestone is publishing the pilot French A1 course.
-3. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
+3. **Phase 2.5 (Zero-Friction UX & Interaction Overhaul — promoted `IDEA-016`):**
+   - Research report, `apps/web` friction audit, `<= 1 click / <= 2 keystrokes` interaction budget, and shortcut map documented in [`docs/research/zero-friction-ux-ui.md`](research/zero-friction-ux-ui.md) and promoted via [`IDEA-016`](ideas/IDEA-016-zero-friction-ux-and-command-system.md) into [`docs/plan.md` §4.5](plan.md#45-phase-25-zero-friction-ux--interaction-overhaul) (`#42`).
+4. **Post-v1 Horizon:** Parked in [`docs/ideas/`](ideas/README.md) (`IDEA-001`–`IDEA-015`) with explicit risk factors and unlock triggers.
 
 ---
 

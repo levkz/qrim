@@ -1,6 +1,6 @@
 # Parked Ideas & Risk Registry (`docs/ideas/`)
 
-> **Rule for AI Agents (`AGENTS.md`):** Every document in `docs/ideas/` with `status: parked` is **strictly out of scope for v1**. Do **not** implement, scaffold tables/endpoints for, or add UI hooks for parked ideas until a human maintainer flips `status: promoted`, authors a screen/API spec in `docs/specs/`, and opens atomic GitHub Issues.
+> **Rule for AI Agents (`AGENTS.md`):** Every document in `docs/ideas/` with `status: parked` is **strictly out of scope for v1**. Do **not** implement, scaffold tables/endpoints for, or add UI hooks for parked ideas until a human maintainer flips `status: promoted`, authors a screen/API spec in `docs/specs/`, and opens atomic GitHub Issues. Entries marked `status: promoted` are active roadmap tracks (tracked in [`docs/plan.md`](../plan.md)).
 
 Qrim's long-term vision spans community curricula, plugins, open corpora, pronunciation tooling, and a creator marketplace. To ship a cohesive, mobile-ready **v1 MVP** (Core Study Loop + Bidirectional Theory ↔ Practice + Side-by-Side Personal Notes + 1 Pilot Course) without losing any long-term thinking, post-v1 features live here with explicit **Risk Factors** and **Unlock Triggers**.
 
@@ -30,6 +30,7 @@ Qrim's long-term vision spans community curricula, plugins, open corpora, pronun
 | [IDEA-013](./IDEA-013-horizon-explorations.md) | **Horizon Explorations** (Browser Extension, Tandems, Live Rooms, Bots, Federation) | `—` | `very-high` | Real-time safety/moderation liability (tandems/rooms), cross-browser maintenance, and distributed federation complexity. | Post-v2 maturity with dedicated moderation and engineering bandwidth. |
 | [IDEA-014](./IDEA-014-open-production-writing-studio.md) | **Open Production Writing Studio** (AI-Assisted & Peer-Reviewed Essays, Journals & Roleplay) | `medium` | `medium` | LLM hallucination/over-correction in low-resource languages; hosted inference costs unless BYOK/MCP/quota-gated. | Core v1 study loop proves retention (H4) and learners graduate beyond A1 single-sentence drills into free production. |
 | [IDEA-015](./IDEA-015-extended-structured-exercise-formats.md) | **Extended Structured Exercise Formats** (Grammar Mechanics, Context Drills, Morphology & Voice Memos) | `low` | `low` | Expanding directive/template schemas too early complicates authoring, touch UX, and grading consistency. | Pilot A1 course succeeds with core recall/Cloze drills and learners/authors request richer deterministic variety. |
+| [IDEA-016](./IDEA-016-zero-friction-ux-and-command-system.md) | **Zero-Friction UX, Command Palette & Inline Workspace Overhaul** *(status: `promoted` → Phase 2.5)* | `high` | `low` | Shortcut collisions with typing/IME, mobile touch-parity gaps, optimistic rollback with IndexedDB offline queue. | **Met** — promoted to active roadmap track ([`docs/plan.md` Phase 2.5](../plan.md#45-phase-25-zero-friction-ux--interaction-overhaul), [UX research](../research/zero-friction-ux-ui.md)). |
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Phased roadmap combining early market validation with incremental engineering delivery—starting from a working single-player tool before expanding into courses, community collaboration, plugins, and a marketplace.
 
-Related documents: [Product Vision](./vision.md) · [Design System](./design-system.md) · [Screen Specs](./specs/README.md) · [Parked Ideas & Risk Registry (`docs/ideas/`)](./ideas/README.md) · [System Architecture](./architecture.md) · [Project Status](./status.md)
+Related documents: [Product Vision](./vision.md) · [Design System](./design-system.md) · [UX Research](./research/zero-friction-ux-ui.md) · [Screen Specs](./specs/README.md) · [Parked Ideas & Risk Registry (`docs/ideas/`)](./ideas/README.md) · [System Architecture](./architecture.md) · [Project Status](./status.md)
 
 > **Hybrid Roadmap & Agent Queue (see [`AGENTS.md`](../AGENTS.md#hybrid-roadmap--automated-agent-workflow-scriptspmts)):**
 > This document tracks **Phases (`P0`–`P7`), validation hypotheses, and Epics**. Atomic, single-PR engineering slices live in **[GitHub Issues](https://github.com/levkz/qrim/issues) + GitHub Projects v2 (`Qrim Agent Roadmap`)** (`bun run pm:list`) using strict tier routing:
@@ -21,7 +21,8 @@ Related documents: [Product Vision](./vision.md) · [Design System](./design-sys
 flowchart LR
     P0["Phase 0: Validation & Foundations"] --> P1["Phase 1: Core Study Loop (Touch + Keyboard)"]
     P1 --> P2["Phase 2: Bidirectional Theory, Side Notes & Pilot Course"]
-    P2 -.->|"Unlock Triggers Met"| Ideas["Parked Horizon (docs/ideas/ IDEA-001..015)"]
+    P2 --> P25["Phase 2.5: Zero-Friction UX & Command Polish"]
+    P25 -.->|"Unlock Triggers Met"| Ideas["Parked Horizon (docs/ideas/ IDEA-001..015)"]
 ```
 
 ---
@@ -127,6 +128,23 @@ Bootstrap the **Bun + Drizzle + Hono + Nuxt 4** monorepo ([Architecture §Decide
 
 ---
 
+## 4.5 Phase 2.5: Zero-Friction UX & Interaction Overhaul
+
+**Goal:** Turn the functional Phase 1–2 screens into a fast, effortless, low-chrome workspace where every frequent learner action is **1 click or 1–2 keystrokes away** on both desktop and mobile (`ADR-0013`). Promoted from **[`IDEA-016`](./ideas/IDEA-016-zero-friction-ux-and-command-system.md)** and detailed in **[`docs/research/zero-friction-ux-ui.md`](./research/zero-friction-ux-ui.md)**.
+
+- [ ] [difficult] **Command Palette, Chord Shortcuts & `?` Sheet:** Extend `apps/web/app/lib/shortcuts.ts` with 2-key `G` navigation chords (`G T/C/D/L/S/,`), context registry for a `?` shortcut overlay, global `Cmd/Ctrl+K` palette (frecency-ranked jumps + scoped actions) with a mobile header trigger, and clean mobile access to `Loadouts`.
+- [ ] **Global Toast & Optimistic UI Layer:** Wire Nuxt UI `useToast()` with instant optimistic mutations and 5-second Undo toasts, eliminating all `window.confirm(...)` dialogs (`decks/index.vue`, `decks/[id].vue`) and silent irreversible deletes (`loadouts/index.vue`).
+- [ ] [difficult] **Study Session Zero-Friction Upgrade:** Full-viewport distraction-free `StudyCardShell` with fixed bottom dock; in-session **Undo last review (`Z` / `Cmd+Z`)**, **Quick Edit (`Shift+E`)**, **Bury (`B`)**, **1-click `"Accept & add synonym"` (`+`)** inside `TypingQuiz` `DiffFeedback`, **1-key `N`** note editor autofocus in `TheorySplitPane`, and resolving linked course theory nodes in `Why?` when available.
+- [ ] **Decks, Rapid Capture & Complete Loadouts:** 1-click **"Study this deck"** button on `/app/decks` and `/app/decks/[id]`, automatic invisible SRS enrollment (removing `Sync SRS` clutter), `···` overflow menus replacing row/header action soup, inline card editing + sticky rapid-entry bar (`Front → Tab → Back → Enter`) + universal `C` quick-capture, real deck/facet/smart-tag pickers in Loadouts + **"Save filter as Loadout"** from `FacetFilterBar`, `J`/`K`/`Enter`/`/` list shortcuts, and `LoadoutCard` real language code + practice-anyway option.
+- [ ] [minor] **Reader, Layout & Jargon Cleanup:** Fix `layouts/app.vue` `max-w-4xl` clipping when `TheorySplitPane` opens (`max-w-6xl`), convert `:word` lesson banners into anchored `UPopover` glosses, add 1-click **`"Next Lesson →"`** completion CTA, replace leaked developer strings (`topic:*`, `grammar:*`, `fra` free-text inputs, `Lexicon ref:`, raw minute cutoff integer, free-text `Timezone`) with human-readable pickers, add theme + study defaults to `/app/settings` (removing stray `Home` button), and standardize interactive buttons on `<UButton>`.
+
+**Phase 2.5 Exit Criteria:**
+- Zero `window.confirm(...)` popups or silent irreversible deletes in `apps/web`.
+- All 12 core flows in [`zero-friction-ux-ui.md` §3.1](./research/zero-friction-ux-ui.md#31-interaction-budget-before-vs-after) meet the `<= 1 click / <= 2 keystrokes` target with full `>= 44px` mobile touch parity (`ADR-0013`).
+- Zero leaked developer syntax visible in learner-facing default views.
+
+---
+
 ## 5. Parked Post-v1 Horizon (`docs/ideas/`)
 
 To prevent scope creep from stalling v1, all former **Phases 3–7** capabilities (plus inline 3-way overlays, visual WYSIWYG course builder, and public 3rd-party/self-hosted ecosystems) are preserved with full architectural notes, **Risk Levels**, **Risk Factors**, and explicit **Unlock Triggers** in **[`docs/ideas/README.md`](./ideas/README.md)**:
@@ -146,6 +164,7 @@ To prevent scope creep from stalling v1, all former **Phases 3–7** capabilitie
 - **[`IDEA-013`](./ideas/IDEA-013-horizon-explorations.md)** — Horizon Explorations (Browser Extension, Tandems, Live Rooms, Bots, Federation) · *Risk: Very High*
 - **[`IDEA-014`](./ideas/IDEA-014-open-production-writing-studio.md)** — Open Production Writing Studio (AI-Assisted & Peer-Reviewed Essays, Journals & Roleplay) · *Priority: Medium · Risk: Medium*
 - **[`IDEA-015`](./ideas/IDEA-015-extended-structured-exercise-formats.md)** — Extended Structured Exercise Formats (Grammar Mechanics, Context Drills, Morphology & Voice Memos) · *Priority: Low · Risk: Low*
+- *(Promoted to [Phase 2.5](#45-phase-25-zero-friction-ux--interaction-overhaul): **[`IDEA-016`](./ideas/IDEA-016-zero-friction-ux-and-command-system.md)** — Zero-Friction UX, Global Command Palette & Inline Workspace Overhaul.)*
 
 ---
 
