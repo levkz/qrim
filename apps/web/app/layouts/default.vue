@@ -10,7 +10,7 @@
         </NuxtLink>
 
         <nav aria-label="Primary" class="flex items-center gap-2">
-          <UButton to="/app/settings" variant="ghost" color="neutral" class="min-h-11">
+          <UButton to="/app" variant="ghost" color="neutral" class="min-h-11">
             Workspace
           </UButton>
           <UButton to="/login" variant="soft" color="primary" class="min-h-11">
