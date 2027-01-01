@@ -47,8 +47,8 @@ const optimizationProgress = computed(() => {
 <template>
   <div class="space-y-8">
     <!-- Header -->
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <div>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           Retention & Data Ownership
         </h1>
@@ -59,10 +59,10 @@ const optimizationProgress = computed(() => {
 
       <UButton
         type="button"
-        variant="ghost"
+        variant="outline"
         color="neutral"
         size="sm"
-        class="min-h-11 sm:min-h-9"
+        class="min-h-11 self-start whitespace-nowrap shrink-0 font-medium sm:min-h-9 sm:self-auto"
         icon="i-lucide-refresh-cw"
         :loading="isLoading"
         @click="refresh"

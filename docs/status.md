@@ -84,6 +84,10 @@
 - **Phase 1 Follow-Up (Editorial `/` Landing Page & Workspace Nav Fix — `#35`):**
   - Replaced the `/` debug scaffold and `/v1/capabilities` JSON dump in `apps/web/app/pages/index.vue` with a calm, editorial landing page using Nuxt UI v4 (`UButton`, `UCard`), `@theme` tokens, `min-h-11` touch targets linking to `/app`, `/login`, and `/courses`, and zero nested `<main>` landmarks.
   - Updated `apps/web/app/layouts/default.vue` header `Workspace` link from `/app/settings` to `/app`, with Vitest smoke tests in `pages/index.test.ts` and `layouts/default.test.ts`.
+- **Phase 1 Follow-Up (`1280×800` Responsive Layout Fixes — `#36`):**
+  - Kept `/app/decks` header actions (`Import (CRDS / CSV)` and `New Deck`), table `Deck` column (`min-w-56`), and row action buttons (`Sync SRS`, `Open`) single-line and aligned without awkward wrapping while preserving `< 768px` stacked `min-h-11` touch cards.
+  - Updated `/app/stats` `Refresh Stats` button to a bordered Nuxt UI `<UButton variant="outline">` with `whitespace-nowrap shrink-0`.
+  - Bounded `apps/web/app/layouts/app.vue` desktop navigation rail to `sticky top-0 h-screen` with `overflow-y-auto` on the middle nav so `Settings` remains visible at `1280×800`.
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---

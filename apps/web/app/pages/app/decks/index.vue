@@ -132,7 +132,7 @@ function handleDeckImported(deckId: string): void {
   <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
+      <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           Decks
         </h1>
@@ -141,12 +141,12 @@ function handleDeckImported(deckId: string): void {
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:shrink-0">
         <UButton
           type="button"
           variant="outline"
           color="neutral"
-          class="min-h-11 font-medium sm:min-h-9"
+          class="min-h-11 whitespace-nowrap shrink-0 font-medium sm:min-h-9"
           icon="i-lucide-upload"
           @click="isImportModalOpen = true"
         >
@@ -155,7 +155,7 @@ function handleDeckImported(deckId: string): void {
         <UButton
           type="button"
           color="primary"
-          class="min-h-11 font-semibold sm:min-h-9"
+          class="min-h-11 whitespace-nowrap shrink-0 font-semibold sm:min-h-9"
           icon="i-lucide-plus"
           @click="openCreateModal"
         >
@@ -209,12 +209,12 @@ function handleDeckImported(deckId: string): void {
       <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
         Get started by creating your first vocabulary deck or importing an existing file.
       </p>
-      <div class="mt-5 flex justify-center gap-3">
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
         <UButton
           type="button"
           variant="outline"
           color="neutral"
-          class="min-h-11 font-medium sm:min-h-9"
+          class="min-h-11 whitespace-nowrap shrink-0 font-medium sm:min-h-9"
           @click="isImportModalOpen = true"
         >
           Import Deck
@@ -222,7 +222,7 @@ function handleDeckImported(deckId: string): void {
         <UButton
           type="button"
           color="primary"
-          class="min-h-11 font-semibold sm:min-h-9"
+          class="min-h-11 whitespace-nowrap shrink-0 font-semibold sm:min-h-9"
           @click="openCreateModal"
         >
           New Deck
@@ -243,11 +243,11 @@ function handleDeckImported(deckId: string): void {
             <div class="flex items-start justify-between gap-2">
               <NuxtLink
                 :to="`/app/decks/${deck.id}`"
-                class="font-semibold text-zinc-900 hover:text-accent-primary dark:text-zinc-100"
+                class="min-w-0 break-words font-semibold text-zinc-900 hover:text-accent-primary dark:text-zinc-100"
               >
                 {{ deck.title }}
               </NuxtLink>
-              <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-mono font-medium text-zinc-600 uppercase dark:bg-zinc-800 dark:text-zinc-300">
+              <span class="shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-mono font-medium text-zinc-600 uppercase dark:bg-zinc-800 dark:text-zinc-300">
                 {{ deck.languageCode }}
               </span>
             </div>
@@ -301,7 +301,7 @@ function handleDeckImported(deckId: string): void {
                 variant="soft"
                 color="primary"
                 size="sm"
-                class="min-h-11 px-3 text-xs font-medium"
+                class="min-h-11 whitespace-nowrap shrink-0 px-3 text-xs font-medium"
                 @click="handleEnrollSrs(deck)"
               >
                 Enroll SRS
@@ -310,7 +310,7 @@ function handleDeckImported(deckId: string): void {
                 :to="`/app/decks/${deck.id}`"
                 color="primary"
                 size="sm"
-                class="min-h-11 px-3 text-xs font-semibold"
+                class="min-h-11 whitespace-nowrap shrink-0 px-3 text-xs font-semibold"
               >
                 Open
               </UButton>
@@ -320,14 +320,14 @@ function handleDeckImported(deckId: string): void {
       </div>
 
       <!-- Desktop View (>= 768px): Structured Table -->
-      <div class="hidden overflow-hidden rounded-xl border border-zinc-200/80 bg-surface-card shadow-xs md:block dark:border-zinc-800/80">
+      <div class="hidden overflow-x-auto rounded-xl border border-zinc-200/80 bg-surface-card shadow-xs md:block dark:border-zinc-800/80">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-zinc-200 bg-surface-subtle text-xs font-semibold uppercase text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
             <tr>
-              <th scope="col" class="px-5 py-3.5">Deck</th>
-              <th scope="col" class="px-3 py-3.5">Language</th>
-              <th scope="col" class="px-3 py-3.5">Visibility</th>
-              <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
+              <th scope="col" class="min-w-56 px-5 py-3.5">Deck</th>
+              <th scope="col" class="whitespace-nowrap px-3 py-3.5">Language</th>
+              <th scope="col" class="whitespace-nowrap px-3 py-3.5">Visibility</th>
+              <th scope="col" class="whitespace-nowrap px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
@@ -336,7 +336,7 @@ function handleDeckImported(deckId: string): void {
               :key="deck.id"
               class="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors"
             >
-              <td class="px-5 py-3.5">
+              <td class="min-w-56 px-5 py-3.5">
                 <NuxtLink
                   :to="`/app/decks/${deck.id}`"
                   class="font-semibold text-zinc-900 hover:text-accent-primary dark:text-zinc-100"
@@ -346,16 +346,16 @@ function handleDeckImported(deckId: string): void {
                 <p v-if="deck.description" class="text-xs text-zinc-500 line-clamp-1 dark:text-zinc-400">
                   {{ deck.description }}
                 </p>
-                <span v-if="enrollNotice && enrollNotice.deckId === deck.id" class="text-xs text-teal-600 dark:text-teal-400">
+                <span v-if="enrollNotice && enrollNotice.deckId === deck.id" class="block text-xs text-teal-600 dark:text-teal-400">
                   {{ enrollNotice.message }}
                 </span>
               </td>
-              <td class="px-3 py-3.5">
+              <td class="whitespace-nowrap px-3 py-3.5">
                 <span class="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-mono font-medium text-zinc-700 uppercase dark:bg-zinc-800 dark:text-zinc-300">
                   {{ deck.languageCode }}
                 </span>
               </td>
-              <td class="px-3 py-3.5 text-xs text-zinc-600 dark:text-zinc-400">
+              <td class="whitespace-nowrap px-3 py-3.5 text-xs text-zinc-600 dark:text-zinc-400">
                 <span v-if="deck.isPublic" class="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
                   Public
                 </span>
@@ -363,13 +363,14 @@ function handleDeckImported(deckId: string): void {
                   Private
                 </span>
               </td>
-              <td class="px-5 py-3.5 text-right">
-                <div class="flex items-center justify-end gap-1.5">
+              <td class="whitespace-nowrap px-5 py-3.5 text-right">
+                <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
                   <UButton
                     type="button"
                     variant="ghost"
                     color="neutral"
                     size="xs"
+                    class="shrink-0"
                     icon="i-lucide-download"
                     title="Export CSV"
                     :loading="isExporting"
@@ -380,6 +381,7 @@ function handleDeckImported(deckId: string): void {
                     variant="ghost"
                     color="neutral"
                     size="xs"
+                    class="shrink-0"
                     icon="i-lucide-file-code"
                     title="Export JSON"
                     :loading="isExporting"
@@ -390,6 +392,7 @@ function handleDeckImported(deckId: string): void {
                     variant="soft"
                     color="primary"
                     size="xs"
+                    class="whitespace-nowrap shrink-0"
                     @click="handleEnrollSrs(deck)"
                   >
                     Sync SRS
@@ -399,6 +402,7 @@ function handleDeckImported(deckId: string): void {
                     variant="ghost"
                     color="neutral"
                     size="xs"
+                    class="shrink-0"
                     icon="i-lucide-pencil"
                     title="Edit"
                     @click="openEditModal(deck)"
@@ -408,6 +412,7 @@ function handleDeckImported(deckId: string): void {
                     variant="ghost"
                     color="error"
                     size="xs"
+                    class="shrink-0"
                     icon="i-lucide-trash-2"
                     title="Delete"
                     @click="handleDeleteDeck(deck)"
@@ -416,7 +421,7 @@ function handleDeckImported(deckId: string): void {
                     :to="`/app/decks/${deck.id}`"
                     color="primary"
                     size="xs"
-                    class="font-semibold"
+                    class="whitespace-nowrap shrink-0 font-semibold"
                   >
                     Open
                   </UButton>
