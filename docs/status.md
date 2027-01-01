@@ -88,6 +88,9 @@
   - Kept `/app/decks` header actions (`Import (CRDS / CSV)` and `New Deck`), table `Deck` column (`min-w-56`), and row action buttons (`Sync SRS`, `Open`) single-line and aligned without awkward wrapping while preserving `< 768px` stacked `min-h-11` touch cards.
   - Updated `/app/stats` `Refresh Stats` button to a bordered Nuxt UI `<UButton variant="outline">` with `whitespace-nowrap shrink-0`.
   - Bounded `apps/web/app/layouts/app.vue` desktop navigation rail to `sticky top-0 h-screen` with `overflow-y-auto` on the middle nav so `Settings` remains visible at `1280×800`.
+- **Phase 1 Follow-Up (Personal Access Tokens Management UI on `/app/settings` — `#37`):**
+  - Added `queryKeys.me.tokens()`, `apps/web/app/queries/tokens.queries.ts`, and `useTokens()` composable (`apps/web/app/composables/use-tokens.ts`) wrapping `/v1/me/tokens*` via `@qrim/client` with automatic TanStack Query cache invalidation.
+  - Added `apps/web/app/components/settings/ApiTokensCard.vue` and mounted it on `/app/settings` with touch-first `min-h-11` controls, scoped PAT creation (`PAT_SCOPES` + expiration presets), one-time `qrim_pat_*` secret reveal + copy/dismiss banner, inline revoke confirmation, and Vitest coverage (`use-tokens.test.ts`, `ApiTokensCard.test.ts`).
 - **Verified Baseline:** `bun run verify` passes end-to-end (`openapi:generate`, `db:migrate` through `0007`, `typecheck` across root scripts + 6 workspaces, Biome `lint`, all unit + live-Postgres integration tests, and `@qrim/web` Vitest tests).
 
 ---

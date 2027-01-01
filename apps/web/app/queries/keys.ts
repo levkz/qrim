@@ -49,6 +49,7 @@ export const queryKeys = {
   me: {
     all: ['me'] as const,
     profile: () => [...queryKeys.me.all, 'profile'] as const,
+    tokens: () => [...queryKeys.me.all, 'tokens'] as const,
   },
   decks: {
     all: ['decks'] as const,
