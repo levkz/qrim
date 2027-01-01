@@ -83,9 +83,9 @@ function isActive(target: string): boolean {
     <aside
       :class="railWidthClass"
       aria-label="Workspace navigation"
-      class="hidden shrink-0 flex-col border-r border-zinc-200/80 bg-surface-card transition-[width] duration-150 md:flex dark:border-zinc-800/80"
+      class="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-zinc-200/80 bg-surface-card transition-[width] duration-150 md:flex dark:border-zinc-800/80"
     >
-      <div class="flex h-14 items-center justify-between border-b border-zinc-200/70 px-3 dark:border-zinc-800/70">
+      <div class="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/70 px-3 dark:border-zinc-800/70">
         <NuxtLink
           v-if="!railCollapsed"
           to="/app"
@@ -103,7 +103,7 @@ function isActive(target: string): boolean {
         />
       </div>
 
-      <nav class="flex flex-1 flex-col gap-1 p-2">
+      <nav class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
         <UButton
           v-for="item in primaryNav"
           :key="item.to"
@@ -112,14 +112,14 @@ function isActive(target: string): boolean {
           :variant="isActive(item.to) ? 'soft' : 'ghost'"
           :color="isActive(item.to) ? 'primary' : 'neutral'"
           :aria-label="railCollapsed ? item.label : undefined"
-          class="min-h-11 justify-start"
+          class="min-h-11 shrink-0 justify-start"
           :class="railCollapsed ? 'justify-center px-0' : ''"
         >
           <span v-if="!railCollapsed">{{ item.label }}</span>
         </UButton>
       </nav>
 
-      <div class="space-y-2 border-t border-zinc-200/70 p-2 dark:border-zinc-800/70">
+      <div class="shrink-0 space-y-2 border-t border-zinc-200/70 p-2 dark:border-zinc-800/70">
         <div v-if="!railCollapsed" class="px-1">
           <SyncStatusBadge :state="syncBadgeState" @flush="flushNow" />
         </div>
